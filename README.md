@@ -23,13 +23,14 @@
 
 Нужны JDK 17 или новее, команды `java` и `javac` в PATH и графическая среда для окна Swing. Внешних библиотек нет.
 
-В этих версиях используется исходный редактор. Команды для PowerShell из корня проекта
+Сборка, автоматические тесты и запуск из корня проекта в PowerShell
 
 ```powershell
-$src = (Get-ChildItem -Recurse -Filter *.java).FullName
-javac --release 17 -encoding UTF-8 -d out $src
+.\build.ps1
 java -cp out gui.DrawGUI
 ```
+
+В Linux и macOS выполните `sh build.sh`, затем `java -cp out gui.DrawGUI`.
 
 Пример рисунка — [esimerkki.draw](examples/esimerkki.draw).
 

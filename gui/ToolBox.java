@@ -25,8 +25,8 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import logic.DrawingController;
-import logic.Tool;
+
+
 
 public class ToolBox extends JToolBar implements ActionListener,
 		ChangeListener, ItemListener {
@@ -168,7 +168,7 @@ public class ToolBox extends JToolBar implements ActionListener,
 			c.setTool(Tool.SELECT);
 		}
 		else if (!source.equals(colorbutton)) {
-			c.getSelection().empty();
+			c.getSelection().clear();
 			c.getDrawing().repaint();
 		}
 
@@ -219,7 +219,7 @@ public class ToolBox extends JToolBar implements ActionListener,
 			fill = true;
 		}
 
-		c.toggleFilled();
+		c.fill(fill);
 		c.getDrawing().repaint();
 
 	}
@@ -231,7 +231,9 @@ public class ToolBox extends JToolBar implements ActionListener,
 
 	public void setFill(boolean f) {
 		fill = f;
+		fillCheckBox.removeItemListener(this);
 		fillCheckBox.setSelected(f);
+		fillCheckBox.addItemListener(this);
 	}
 
 	public void setFontSize(int size) {

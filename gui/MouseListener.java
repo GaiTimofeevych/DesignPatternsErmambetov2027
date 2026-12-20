@@ -1,161 +1,74 @@
 package gui;
 
-import java.awt.Point;
-import java.awt.event.InputEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-
-import logic.DrawingController;
-import logic.Tool;
-import shapes.Circle;
-import shapes.FillableShape;
-import shapes.Line;
-import shapes.Rectangle;
-import shapes.Shape;
-import shapes.Text;
-
-/**
- * MouseListener listens to the mouse events in a drawing and modifies the
- * Drawing through a DrawingController
- * 
- * @author Alex Lagerstedt
- * 
- */
+import java.awt.Font;
+import java.awt.event.*;
+import javax.swing.JOptionPane;
+import logic.*;
+import shapes.*;
 
 public class MouseListener extends MouseAdapter {
-
-	private DrawingController c;
-	private ToolBox tools;
-
-	boolean isDrawing;
-	boolean multiSelect;
-
-	private Point startPos;
-	private Point lastPos;
-
-	private Point mouseDelta;
-
-	private Shape newShape;
-
-	/**
-	 * Constructs a new MouseListener
-	 * 
-	 * @param c
-	 *            the DrawingController through which the modifications will be
-	 *            done
-	 * @param t
-	 *            the ToolBox
-	 */
-	public MouseListener(DrawingController c, ToolBox t) {
-		this.tools = t;
-		this.c = c;
-		this.newShape = null;
-		this.mouseDelta = new Point(0, 0);
-
-	}
-
-	public void mouseDragged(MouseEvent m) {
-
-		mouseDelta.x = m.getPoint().x - lastPos.x;
-		mouseDelta.y = m.getPoint().y - lastPos.y;
-
-		if (isDrawing && (newShape != null)) {
-			newShape.setPoint2(lastPos);
-		}
-
-		if (c.getTool() == Tool.SELECT) {
-			for (Shape s : c.getSelection()) {
-				s.move(mouseDelta.x, mouseDelta.y);
-			}
-		}
-
-		c.getDrawing().repaint();
-
-		lastPos = m.getPoint();
-
-	}
-
-	public void mouseMoved(MouseEvent m) {
-		lastPos = m.getPoint();
-	}
-
-	public void mousePressed(MouseEvent m) {
-		startPos = lastPos;
-
-		Tool t = c.getTool();
-		isDrawing = true;
-
-		if (t == Tool.SELECT) {
-
-			Shape tmp = c.getDrawing().getShapeAt(startPos);
-
-			if (((m.getModifiersEx() & InputEvent.SHIFT_DOWN_MASK) == 0)
-					&& !c.getSelection().contains(tmp)) {
-				c.getSelection().empty();
-			}
-
-			if ((tmp != null) && (!c.getSelection().contains(tmp))) {
-
-				// empty the selection before selecting a new shape if shift is
-				// not down
-
-				tools.setColor(tmp.getColor());
-
-				if ((c.getSelection().isEmpty())
-						&& (tmp instanceof FillableShape)) {
-					tools.setFill(((FillableShape) tmp).getFilled());
-				}
-
-				if (tmp instanceof Text) {
-					tools.setFontSize(((Text) tmp).getFont().getSize());
-				}
-
-				c.getSelection().add(tmp);
-
-			}
-
-			c.getDrawing().repaint();
-
-		}
-		else if (t == Tool.RECTANGLE) {
-			newShape = new Rectangle(startPos.x, startPos.y, tools.getFill());
-		}
-		else if (t == Tool.CIRCLE) {
-			newShape = new Circle(startPos.x, startPos.y, tools.getFill());
-		}
-		else if (t == Tool.LINE) {
-			newShape = new Line(startPos.x, startPos.y);
-		}
-		else if (t == Tool.TEXT) {
-			try {
-				newShape = new Text(startPos.x, startPos.y, tools.getFontSize());
-			}
-			catch (IllegalArgumentException e) {
-			}
-			c.getDrawing().repaint();
-		}
-
-		if (newShape != null) {
-			newShape.setColor(tools.getColor());
-			c.addShape(newShape);
-		}
-
-	}
-
-	public void mouseReleased(MouseEvent m) {
-		isDrawing = false;
-		newShape = null;
-
-		if (c.getTool() == Tool.SELECT) {
-
-			Point total = new Point(m.getPoint().x - startPos.x, m.getPoint().y
-					- startPos.y);
-
-			if ((total.x != 0) || (total.y != 0)) {
-				c.recordMovement(total);
-			}
-
-		}
-	}
-
+    private final DrawingController c;
+    private final ToolBox tools;
+    private Pt start;
+    public MouseListener(DrawingController c, ToolBox tools) { this.c=c; this.tools=tools; }
+    @Override public void mousePressed(MouseEvent e) {
+        start=new Pt(e.getX(),e.getY());
+        if (c.getTool()==Tool.SELECT) {
+            int i=c.model().hit(start);
+            var group=c.getSelection();
+            if (!e.isShiftDown() && !group.contains(i)) group.clear();
+            if (i>=0) {
+                Shape s=c.model().get(i);
+                tools.setColor(new java.awt.Color(s.rgb()));
+                if (group.isEmpty() && s.fillable()) tools.setFill(s.filled());
+                if (s instanceof Text t) tools.setFontSize(Math.max(6,Math.min(96,t.size())));
+                group.add(i);
+            }
+            c.getDrawing().repaint();
+        } else if(c.getTool()==Tool.TEXT) {
+            String text=JOptionPane.showInputDialog("Text");
+            int size=tools.getFontSize();
+            if(text!=null && !text.isBlank()) {
+                int w=e.getComponent().getFontMetrics(new Font(null,0,size)).stringWidth(text);
+                try { c.model().add(new Text(start,start.plus(Math.max(1,w),-size),tools.getColor().getRGB(),size,text)); }
+                catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(c.getDrawing(),ex.getMessage()); }
+            }
+            start=null;
+        }
+    }
+    @Override public void mouseDragged(MouseEvent e) {
+        if(start==null) return;
+        Pt end=new Pt(e.getX(),e.getY());
+        if(end.equals(start) && c.getTool()!=Tool.SELECT) end=start.plus(25,25);
+        var panel=c.getDrawing();
+        int rgb=tools.getColor().getRGB();
+        panel.draft=null;
+        if ((c.getTool()==Tool.CIRCLE || c.getTool()==Tool.RECTANGLE)
+                && (start.x()==end.x() || start.y()==end.y())) {
+            panel.repaint();
+            return;
+        }
+        switch(c.getTool()) {
+            case SELECT -> { panel.dx=end.x()-start.x(); panel.dy=end.y()-start.y(); }
+            case RECTANGLE -> panel.draft=new Rectangle(start,end,rgb,tools.getFill());
+            case CIRCLE -> panel.draft=new Circle(start,end,rgb,tools.getFill());
+            case LINE -> panel.draft=new Line(start,end,rgb);
+            default -> { }
+        }
+        panel.repaint();
+    }
+    @Override public void mouseReleased(MouseEvent e) {
+        if(start==null) return;
+        mouseDragged(e);
+        var panel=c.getDrawing();
+        if(panel.draft!=null) c.model().add(panel.draft);
+        else if (c.getTool()==Tool.SELECT) {
+            try { c.model().move(c.getSelection(),panel.dx,panel.dy); }
+            catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(panel,ex.getMessage()); }
+        }
+        panel.dx=panel.dy=0;
+        panel.draft=null;
+        start=null;
+        panel.repaint();
+    }
 }

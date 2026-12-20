@@ -1,27 +1,15 @@
 package shapes;
 
-import java.awt.BasicStroke;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Point;
+import java.util.List;
 
-public class Line extends Shape {
+public final class Line extends Shape {
+    public Line(Pt a, Pt b, int rgb) { super(List.of(a,b), rgb); }
 
-	public Line(int x, int y) {
-		super(new Point(x, y));
-	}
+    @Override protected Line copy(List<Pt> p, int rgb, boolean fill) {
+        return new Line(p.get(0), p.get(1), rgb);
+    }
 
-	public void drawShape(Graphics g) {
-
-		((Graphics2D) g).setStroke(new BasicStroke((float) strokeWidth));
-
-		g.drawLine(point1.x, point1.y, point2.x, point2.y);
-
-	}
-
-	@Override
-	public String toString() {
-		return "line;" + super.toString();
-	}
-
+    @Override public boolean includes(Pt p) {
+        return p.distanceTo(first(), points().get(1)) <= 3;
+    }
 }

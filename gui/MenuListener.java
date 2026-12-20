@@ -12,8 +12,7 @@ import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
-import logic.DrawIO;
-import logic.DrawingController;
+
 
 /**
  * Listens to actions from the buttons in a menu and modifies the Drawing
@@ -39,10 +38,6 @@ public class MenuListener implements ActionListener {
 			System.exit(0);
 		}
 
-		else if (cmd.equals("Save")) {
-			controller.getDrawing().listShapes();
-		}
-
 		else if (cmd.equals("Undo")) {
 			controller.undo();
 		}
@@ -57,7 +52,7 @@ public class MenuListener implements ActionListener {
 		}
 
 		else if (cmd.equals("Clear selection")) {
-			controller.getSelection().empty();
+			controller.getSelection().clear();
 			controller.getDrawing().repaint();
 		}
 
@@ -81,7 +76,7 @@ public class MenuListener implements ActionListener {
 
 		}
 
-		else if (cmd.equals("Save as")) {
+		else if (cmd.equals("Save as") || cmd.equals("Save")) {
 			fileDialog = new JFileChooser();
 			fileDialog.setFileSelectionMode(JFileChooser.FILES_ONLY);
 

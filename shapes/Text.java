@@ -1,74 +1,36 @@
 package shapes;
 
-import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Point;
-import java.awt.RenderingHints;
+import java.util.List;
 
-import javax.swing.JOptionPane;
+/** First point is the bottom left and the other is the top right of the glyph box. */
+public final class Text extends Shape {
+    private final int size;
+    private final String value;
 
-public class Text extends Shape {
+    public Text(Pt bottom, Pt corner, int rgb, int size, String value) {
+        super(List.of(bottom,corner), rgb);
+        if (size < 1 || size > 512 || value == null || !valid(value) || corner.x() <= bottom.x() || corner.y() >= bottom.y()
+                || value.contains("\n") || value.contains("\r"))
+            throw new IllegalArgumentException("Неверная строка или кегль");
+        this.size = size;
+        this.value = value;
+    }
 
-	private String text;
-	private Font font;
+    private static boolean valid(String value) {
+        return java.nio.charset.StandardCharsets.UTF_8.newEncoder().canEncode(value)
+                && value.codePoints().anyMatch(c -> !Character.isSpaceChar(c)
+                    && !Character.isISOControl(c) && Character.getType(c)!=Character.FORMAT);
+    }
 
-	/**
-	 * Constructs a new Text shape and asks the user for the text with a dialog
-	 * box
-	 * 
-	 * @param x
-	 *            x-coordinate
-	 * @param y
-	 *            y-coordinate
-	 * @param fontSize
-	 *            font size
-	 */
-	public Text(int x, int y, int fontSize) {
-		super(new Point(x, y));
-		font = new Font(null, Font.PLAIN, fontSize);
-		text = JOptionPane.showInputDialog("Text to be inserted:");
-		if ((text == null) || (text.length() == 0)) {
-			throw new IllegalArgumentException("Empty text");
-		}
-	}
+    public int size() { return size; }
+    public String value() { return value; }
 
-	/**
-	 * Constructs a new Text shape with the given string as the text.
-	 * 
-	 * @param x
-	 *            x-coordinate
-	 * @param y
-	 *            y-coordinate
-	 * @param fontSize
-	 *            font size
-	 * @param str
-	 *            the text for the shape
-	 */
-	public Text(int x, int y, int fontSize, String str) {
-		super(new Point(x, y));
-		font = new Font(null, Font.PLAIN, fontSize);
-		text = str;
+    @Override protected Text copy(List<Pt> p, int rgb, boolean fill) {
+        return new Text(p.get(0), p.get(1), rgb, size, value);
+    }
 
-	}
-
-	public void drawShape(Graphics g) {
-
-		g.setFont(font);
-		int w = g.getFontMetrics().stringWidth(text);
-		setPoint2(new Point(point1.x + w, point1.y - font.getSize()));
-		((Graphics2D) g).setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-				RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-		g.drawString(text, point1.x, point1.y);
-	}
-
-	public Font getFont() {
-		return font;
-	}
-
-	public String toString() {
-		return "text;" + super.toString() + ";" + font.getSize() + ";"
-				+ text.replace(';', '?');
-	}
-
+    @Override public boolean includes(Pt p) {
+        Pt a = first(), b = points().get(1);
+        return p.x() >= a.x()-2 && p.x() <= b.x()+2 && p.y() <= a.y()+2 && p.y() >= b.y()-2;
+    }
 }

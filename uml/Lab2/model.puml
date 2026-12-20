@@ -1,0 +1,45 @@
+@startuml
+title ЛР2 • Независимый рисунок
+interface "Consumer<Diff>" as Subscriber
+interface "Iterable<Shape>" as IteratorSource
+class Drawing {
+  - version : long
+  + add(shape)
+  + move(group, dx, dy)
+  + delete(group)
+  + subscribe(listener)
+  + iterator()
+}
+class ShapeList {
+  - layers
+  ~ plan(group, operation)
+  ~ apply(changes)
+  ~ snapshot()
+}
+abstract class Shape {
+  - points
+  - filled : boolean
+  + fillable()
+  + filled()
+  + style(color,fill)
+  + move(dx,dy)
+  {abstract} # copy(points,rgb,fill)
+  {abstract} + includes(point)
+}
+class Diff {
+  + from
+  + to
+  + changes
+}
+Drawing ..|> IteratorSource
+Drawing *-- "1" ShapeList
+ShapeList --> "0..*" Shape : {ordered}
+Drawing --> "0..*" Subscriber : listeners
+Drawing ..> Diff
+DrawFormat ..> Drawing : encode / decode
+Shape --> "1..*" Pt : опорные точки
+Shape <|-- Line
+Shape <|-- Text
+Shape <|-- Circle
+Shape <|-- Rectangle
+@enduml

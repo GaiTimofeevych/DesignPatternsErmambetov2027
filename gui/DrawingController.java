@@ -1,0 +1,47 @@
+package gui;
+
+import logic.*;
+import gui.DrawGUI;
+import gui.CanvasPanel;
+import java.util.*;
+import java.awt.Color;
+import java.awt.Dimension;
+import shapes.Shape;
+
+/** Transitional adapter for the existing menus and history, removed after the split. */
+public class DrawingController {
+    private final DrawGUI gui;
+    private Tool tool = Tool.LINE;
+    private CanvasPanel panel;
+    private Drawing drawing;
+    private LegacyHistory history;
+    private final Set<Integer> selection = new TreeSet<>();
+
+
+    public DrawingController(DrawGUI gui) { this.gui = gui; }
+
+    public void newDrawing(Dimension size) { install(new Drawing(size.width,size.height)); }
+    public void install(Drawing next) {
+        drawing = next;
+        history = new LegacyHistory(next);
+        selection.clear();
+        panel = new CanvasPanel(this);
+        drawing.subscribe(diff -> panel.repaint());
+        gui.updateDrawing();
+    }
+
+    public CanvasPanel getDrawing() { return panel; }
+    public Drawing model() { return drawing; }
+    public Set<Integer> getSelection() { return selection; }
+    public Tool getTool() { return tool; }
+    public void setTool(Tool t) { tool = t; }
+    public void selectAll() {
+        for (int i=0; i<drawing.size(); i++) selection.add(i);
+        panel.repaint();
+    }
+    public void deleteSelectedShapes() { drawing.delete(selection); selection.clear(); }
+    public void colorSelectedShapes(Color c) { drawing.style(selection, c.getRGB(), null); }
+    public void fill(boolean value) { drawing.style(selection, null, value); }
+    public void undo() { selection.clear(); history.undo(); }
+    public void redo() { selection.clear(); history.redo(); }
+}

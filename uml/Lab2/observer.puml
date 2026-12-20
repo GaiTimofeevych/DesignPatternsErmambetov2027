@@ -1,0 +1,20 @@
+@startuml
+title ЛР2 • Перенос без изменения фигур на месте
+participant MouseListener as UI
+participant Drawing as D
+participant ShapeList as L
+participant Shape as S
+participant "listener : Consumer" as V
+UI -> D : move(group, dx, dy)
+D -> L : plan(group, operation)
+loop уникальные индексы
+L -> S : move(dx,dy)
+S --> L : новое или прежнее значение
+end
+alt есть изменения
+D -> L : apply(changes)
+D -> V : accept(Diff)
+else пустая группа или нулевой сдвиг
+D --> UI : без события
+end
+@enduml
