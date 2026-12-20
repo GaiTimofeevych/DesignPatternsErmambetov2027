@@ -1,0 +1,45 @@
+@startuml
+title ЛР4 • Парная регистрация до создания палитры
+class Catalog {
+  - add(tool,tag,fields,reader,writer)
+  + tools()
+  + format()
+}
+class Tools {
+  + all()
+  + forShape(shape)
+  + seal(types)
+}
+class DrawFormat {
+  + register(tag,type,fields,read,write)
+  + types()
+  + seal()
+}
+abstract class "Tool<S>" as Tool {
+  + type()
+  + fillable()
+  + begin(start,style)
+  + paint(shape,ink)
+}
+abstract class "DragTool<S>" as Drag {
+  # create(start,end,style)
+}
+interface "Tool.Draft<S>" as Draft {
+  + release(point)
+  + finish()
+  + result() : Optional<S>
+}
+DrawGUI ..> Catalog : один комплект для панели и PNG
+Catalog --> "1" Tools
+Catalog --> "1" DrawFormat
+Tools --> "1..*" Tool : после сборки
+Tool <|-- Drag
+Tool <|-- TextTool
+Tool ..> Draft : создаёт
+ToolBox ..> Tools : all()
+Interaction ..> Draft : ведёт жест
+note bottom of DrawFormat
+  Ключ типа совпадает с Tool.type().
+  Формат не зависит от View.
+end note
+@enduml

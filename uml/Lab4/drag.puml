@@ -1,0 +1,38 @@
+@startuml
+title ЛР4 • От жеста до публикации
+actor Пользователь as U
+participant CanvasPanel as UI
+participant Interaction as I
+participant DragTool as T
+participant "draft : Draft" as B
+participant Controller as C
+participant Drawing as D
+participant DrawGUI as V
+U -> UI : нажать мышь
+UI -> I : press(start,shift,style)
+I -> T : begin(start,style)
+T --> I : черновик
+I -> C : beginGesture()
+loop движение
+UI -> I : hover(p)
+I -> B : hover(p)
+I -> B : preview(ink) при показе
+end
+alt Esc
+U -> UI : отменить
+UI -> I : cancel()
+I -> C : endGesture(owner)
+else отпускание на допустимой точке
+U -> UI : отпустить
+UI -> I : release(end)
+I -> B : release(end)
+I -> B : result()
+B --> I : Rectangle
+I -> C : endGesture(owner)
+I -> C : add(shape)
+note over I,C : Сеанс активен, контроллер повторно проверяет доступ
+C -> D : add(shape)
+D -> V : changed(diff) через подписку
+C -> V : onStateChange после рассылки
+end
+@enduml

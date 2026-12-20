@@ -1,0 +1,33 @@
+@startuml
+title ЛР4 • Один и тот же ввод в трёх состояниях
+class Interaction {
+  + press(point,shift,style)
+  + release(point)
+  + cancel()
+  + choose(tool)
+}
+interface State {
+  + press(point,shift,style)
+  + hover(point)
+  + release(point)
+  + finish()
+}
+class Moving {
+  - start : Pt
+  - preview
+  + display(index,shape)
+}
+class Building {
+  - commit()
+}
+Interaction *-- "1" State : текущий режим жеста
+State <|.. Ready
+State <|.. Moving
+State <|.. Building
+interface "Tool.Draft" as Draft
+Building --> "1" Draft
+Ready ..> Moving : попадание
+Ready ..> Building : начало ввода
+Moving ..> Controller : move
+Building ..> Controller : add
+@enduml

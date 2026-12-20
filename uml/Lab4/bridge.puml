@@ -1,0 +1,25 @@
+@startuml
+title ЛР4 • Две оси изменения представления
+class Scene {
+  # ink : Ink
+  + render(layers)
+  # layer(i,shape)
+}
+class "Scene.Editor" as Editor {
+  + render(layers)
+  # layer(i,shape)
+}
+interface Ink {
+  + path(points,closed,rgb,fill)
+  + oval(a,b,rgb,fill)
+  + text(text)
+  + mark(points)
+}
+Scene <|-- Editor
+Scene --> "1" Ink
+Editor --> "1" Interaction
+Scene --> "1" Tools
+Tools ..> Ink
+Ink <|.. SwingInk
+Ink <|.. "ViewTest.Trace" : тест
+@enduml

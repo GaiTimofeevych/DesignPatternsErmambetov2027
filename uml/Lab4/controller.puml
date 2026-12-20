@@ -1,0 +1,49 @@
+@startuml
+title ЛР4 • Права записи и границы документа
+class Controller {
+  - drawing : Drawing
+  - saved : long
+  + selection() : Selection
+  + beginGesture()
+  + endGesture(owner)
+  + style(group,rgb,fill)
+  + document() : Drawing.Read
+  + available(action)
+  + add(shape)
+  + move(group,dx,dy)
+  + undo()
+  - edit(action,request)
+}
+class Drawing {
+  + read() : Read
+  + add(shape)
+  + move(group,dx,dy)
+  + undo()
+}
+class "Drawing.Read" as Read {
+  + get(index)
+  + hit(point)
+  + version()
+  + subscribe(listener)
+  + unsubscribe(listener)
+}
+class "Controller.Selection" as Choice <<record>> {
+  + document : Read
+  + version : long
+  + indices : Set
+}
+Controller --> "1" Choice : актуальный выбор
+Controller --> "0..1" Gesture : блокировка стиля
+Interaction --> Gesture : владелец
+Controller --> "1" Drawing : текущий
+Drawing *-- "1" Read
+DrawGUI --> Controller
+DrawGUI --> Read : подписка
+Interaction --> Read : показ
+Interaction --> Controller : запрос правки
+ToolBox --> Controller : стиль
+note bottom of Read
+  Отдельный объект.
+  Нет метода возврата Drawing.
+end note
+@enduml

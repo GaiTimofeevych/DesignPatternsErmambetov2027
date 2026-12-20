@@ -15,6 +15,24 @@ public final class Drawing implements Iterable<Shape> {
     private final Deque<Command> done = new ArrayDeque<>();
     private final Deque<Command> undone = new ArrayDeque<>();
 
+    private final Read read = new Read();
+    public Read read() { return read; }
+
+    /** Stable live projection. This is a different object, never a castable Drawing. */
+    public final class Read implements Iterable<Shape> {
+        private Read() {}
+        public int width() { return width; }
+        public int height() { return height; }
+        public int size() { return layers.size(); }
+        public Shape get(int index) { return layers.get(index); }
+        public int hit(Pt p) { return layers.hit(p); }
+        public long version() { return version; }
+        public List<Shape> snapshot() { return layers.snapshot(); }
+        public Iterator<Shape> iterator() { return Drawing.this.iterator(); }
+        public void subscribe(Consumer<Diff> listener) { Drawing.this.subscribe(listener); }
+        public void unsubscribe(Consumer<Diff> listener) { Drawing.this.unsubscribe(listener); }
+    }
+
     public Drawing(int width, int height) {
         if (width < 1 || height < 1 || width > 4096 || height > 4096)
             throw new IllegalArgumentException("Размер холста вне 1–4096");

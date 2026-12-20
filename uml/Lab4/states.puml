@@ -1,0 +1,25 @@
+@startuml
+title ЛР4 • Автомат приложения
+[*] --> CLEAN
+CLEAN --> DIRTY : правка или уход с сохранённой версии
+DIRTY --> CLEAN : undo / redo к сохранённой версии
+CLEAN --> BUSY : NEW, OPEN, SAVE, SAVE_AS, EXPORT, QUIT
+DIRTY --> BUSY : NEW, OPEN, SAVE, SAVE_AS, EXPORT, QUIT
+BUSY --> CLOSED : QUIT разрешён
+BUSY --> CLEAN : текущая версия сохранена
+BUSY --> DIRTY : текущая версия не сохранена
+CLOSED --> [*]
+note right of BUSY
+  Вложенные действия заблокированы.
+  NEW и OPEN при успехе дают CLEAN.
+  При отмене и ошибке статус
+  определяется по текущему документу.
+end note
+note bottom of DIRTY
+  CLEAN и DIRTY вычисляются по версии.
+  При editing, включая доставку Diff,
+  available возвращает false.
+  До завершения жеста недоступны
+  стиль, команды истории и группа.
+end note
+@enduml

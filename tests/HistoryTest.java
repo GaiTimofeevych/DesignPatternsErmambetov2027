@@ -74,7 +74,7 @@ final class HistoryTest {
                 "no reentrant history during planning");
         batch.undo();
         check(batch.version()==5 && batch.size()==4, "guard released after failure");
-        Drawing loaded=DrawFormat.standard().decode(DrawFormat.standard().encode(d));
+        Drawing loaded=format().decode(format().encode(d));
         check(loaded.size()==4 && loaded.version()==0 && !loaded.canUndo(), "no persisted history");
     }
 }

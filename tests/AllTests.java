@@ -29,6 +29,8 @@ public final class AllTests {
         throw new AssertionError("Expected " + type);
     }
 
+    static DrawFormat format() { return new setup.Catalog(Optional::empty).format(); }
+
     static void model() throws Exception {
         Drawing d = new Drawing(200,100);
         List<Diff> events = new ArrayList<>();
@@ -56,7 +58,7 @@ public final class AllTests {
         d.unsubscribe(log);
         d.delete(List.of(0,1));
         check(d.size()==0 && events.size()==3, "unsubscribe");
-        var f = DrawFormat.standard();
+        var f = format();
         for (Shape s : List.of(LINE,BOX,OVAL,TEXT)) {
             d.add(s);
             check(s.move(1,1).getClass()==s.getClass() && s.style(3,true).rgb()==0xff000003,"copy type/style");
@@ -111,6 +113,10 @@ public final class AllTests {
     public static void main(String[] args) throws Exception {
         model();
         HistoryTest.run();
+        AppTest.run();
+        ViewTest.run();
+        Boundaries.run();
+        gui.PanelCheck.main(new String[0]);
         System.out.println("PASS " + count + " checks");
     }
 }

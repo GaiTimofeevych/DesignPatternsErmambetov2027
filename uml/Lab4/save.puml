@@ -1,0 +1,42 @@
+@startuml
+title ЛР4 • Сохранение и повтор после отказа
+actor Пользователь as U
+participant DrawGUI as V
+participant Controller as C
+participant Dialogs as A
+participant DrawFormat as F
+participant FilesStore as Disk
+U -> V : Сохранить как
+V -> C : saveAs()
+note over C : BUSY, запомнить версию v
+loop до успеха или отмены
+opt цель не задана
+C -> A : chooseSave(draw)
+end
+opt цель выбрана и файл существует
+C -> A : overwrite(target)
+end
+break отмена или отказ заменить
+C --> V : false, путь и saved прежние
+end
+opt цель доступна
+C -> F : encode(read)
+alt кодирование успешно
+C -> Disk : write(target,bytes)
+break запись успешна
+note over C : path = target, saved = v
+C --> V : true, выход из цикла
+end
+Disk --> C : сбой записи
+else ошибка формата или UTF-8
+note over C : файл не записывается
+end
+end
+C -> A : recover(target,message)
+A --> C : RETRY / OTHER / CANCEL
+break CANCEL
+C --> V : false, прежний saved
+end
+note over C : RETRY сохраняет цель, OTHER сбрасывает её
+end
+@enduml

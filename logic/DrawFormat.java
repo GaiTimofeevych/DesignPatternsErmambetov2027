@@ -9,22 +9,14 @@ public final class DrawFormat {
     private final Map<String, Function<String, Shape>> readers = new HashMap<>();
     private final Map<Class<?>, Function<Shape,String>> writers = new HashMap<>();
 
-    public static DrawFormat standard() {
-        DrawFormat f = new DrawFormat();
-        f.register("line", Line.class, 4, a -> new Line(point(a[1]), point(a[2]), number(a[3])),
-                DrawFormat::pair);
-        f.register("rect", Rectangle.class, 5,
-                a -> new Rectangle(point(a[1]), point(a[2]), number(a[3]), flag(a[4])), DrawFormat::area);
-        f.register("circ", Circle.class, 5,
-                a -> new Circle(point(a[1]), point(a[2]), number(a[3]), flag(a[4])), DrawFormat::area);
-        f.register("text", Text.class, 6,
-                a -> new Text(point(a[1]), point(a[2]), number(a[3]), number(a[4]), a[5]),
-                t -> pair(t) + ";" + t.size() + ";" + t.value());
-        return f;
-    }
+    private boolean sealed;
+    public void seal() { sealed = true; }
+    public Set<Class<?>> types() { return Set.copyOf(writers.keySet()); }
+    public boolean supports(Shape s) { return writers.containsKey(s.getClass()); }
 
     public <S extends Shape> void register(String tag, Class<S> type, int fields,
             Function<String[], S> read, Function<S, String> write) {
+        if (sealed) throw new IllegalStateException("Формат уже используется");
         if (readers.containsKey(tag) || writers.containsKey(type) || !tag.matches("[a-z]+"))
             throw new IllegalArgumentException("Конфликт формата " + tag);
         if (fields < 2) throw new IllegalArgumentException("Нужны тег и данные");
@@ -42,7 +34,9 @@ public final class DrawFormat {
         writers.put(type, s -> tag + ";" + write.apply(type.cast(s)));
     }
 
-    public String encode(Drawing drawing) {
+    public String encode(Drawing drawing) { return encode(drawing.read()); }
+
+    public String encode(Drawing.Read drawing) {
         StringBuilder out = new StringBuilder(drawing.width() + "," + drawing.height() + "\n");
         for (Shape s : drawing) {
             var write = writers.get(s.getClass());
@@ -89,8 +83,8 @@ public final class DrawFormat {
         return new Pt(number(xy[0]), number(xy[1]));
     }
     public static String coords(Pt p) { return p.x() + "," + p.y(); }
-    private static String pair(Shape s) {
+    public static String pair(Shape s) {
         return coords(s.first()) + ";" + coords(s.points().get(1)) + ";" + s.rgb();
     }
-    private static String area(Shape s) { return pair(s) + ";" + (s.filled() ? 1 : 0); }
+    public static String area(Shape s) { return pair(s) + ";" + (s.filled() ? 1 : 0); }
 }

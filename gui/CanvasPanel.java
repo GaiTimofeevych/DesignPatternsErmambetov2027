@@ -1,66 +1,73 @@
 package gui;
 
-import javax.swing.JPanel;
 import java.awt.*;
-import java.awt.image.BufferedImage;
+import java.awt.event.*;
+import javax.swing.*;
+import shapes.Pt;
+import view.*;
+import app.Controller;
+import static app.Controller.Action.EDIT;
 
-import shapes.Shape;
-import shapes.*;
+final class CanvasPanel extends JPanel {
+    private final DrawGUI window;
+    private final Tools tools;
+    private final Controller controller;
 
-public class CanvasPanel extends JPanel {
-    private final DrawingController c;
-    Shape draft;
-    int dx,dy;
-    public CanvasPanel(DrawingController c) {
-        this.c=c;
-        setPreferredSize(new Dimension(c.model().width(),c.model().height()));
+    CanvasPanel(DrawGUI window, Tools tools, Controller controller) {
+        this.window = window;
+        this.tools = tools;
+        this.controller = controller;
         setBackground(Color.WHITE);
-    }
-    @Override protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        paintShapes((Graphics2D)g, true);
-    }
-    BufferedImage image() {
-        BufferedImage b=new BufferedImage(c.model().width(),c.model().height(),BufferedImage.TYPE_INT_RGB);
-        Graphics2D g=b.createGraphics();
-        g.setColor(Color.WHITE);
-        g.fillRect(0,0,b.getWidth(),b.getHeight());
-        paintShapes(g,false);
-        g.dispose();
-        return b;
-    }
-    private void paintShapes(Graphics2D g, boolean live) {
-        int i=0;
-        for (Shape s:c.model()) {
-            boolean selected=live && c.getSelection().contains(i++);
-            Shape visible = s;
-            if (selected) {
-                try { visible = s.move(dx,dy); }
-                catch (IllegalArgumentException ex) { /* keep original */ }
+        setFocusable(true);
+        MouseAdapter mouse = new MouseAdapter() {
+            private Pt point(MouseEvent e) { return new Pt(e.getX(),e.getY()); }
+            public void mousePressed(MouseEvent e) {
+                requestFocusInWindow();
+                if (SwingUtilities.isRightMouseButton(e)) gesture(() -> window.session().finish());
+                if (SwingUtilities.isLeftMouseButton(e))
+                    gesture(() -> window.session().press(point(e),e.isShiftDown(),window.style()));
             }
-            paintOne(g,visible,selected);
-        }
-        if(live && draft!=null) paintOne(g,draft,false);
+            public void mouseDragged(MouseEvent e) {
+                if (window.session().inGesture() && controller.available(EDIT)) {
+                    window.session().hover(point(e));
+                    window.frame();
+                }
+            }
+            public void mouseMoved(MouseEvent e) { mouseDragged(e); }
+            public void mouseReleased(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) gesture(() -> window.session().release(point(e)));
+            }
+        };
+        addMouseListener(mouse);
+        addMouseMotionListener(mouse);
+        key("ESCAPE", () -> window.session().cancel());
+        key("ENTER", () -> window.session().finish());
     }
-    private void paintOne(Graphics2D g, Shape s, boolean selected) {
-        Pt a=s.first(),b=s.points().get(1);
-        int x=Math.min(a.x(),b.x()),y=Math.min(a.y(),b.y());
-        int w=Math.abs(a.x()-b.x()),h=Math.abs(a.y()-b.y());
-        g.setColor(new Color(s.rgb()));
-        g.setStroke(new BasicStroke(2));
-        if(s instanceof Line) g.drawLine(a.x(),a.y(),b.x(),b.y());
-        if(s instanceof shapes.Rectangle) {
-            if(s.filled()) g.fillRect(x,y,w,h); else g.drawRect(x,y,w,h);
+
+    private void key(String key, Runnable action) {
+        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key),key);
+        getActionMap().put(key,new AbstractAction() {
+            public void actionPerformed(ActionEvent e) { gesture(action); }
+        });
+    }
+
+    private void gesture(Runnable action) {
+        if (!controller.available(EDIT)) return;
+        long before = controller.document().version();
+        try { action.run(); }
+        catch (IllegalArgumentException | ArithmeticException e) {
+            window.session().cancel();
+            JOptionPane.showMessageDialog(window,e.getMessage(),"Ошибка",JOptionPane.ERROR_MESSAGE);
         }
-        if(s instanceof Circle) {
-            if(s.filled()) g.fillOval(x,y,w,h); else g.drawOval(x,y,w,h);
-        }
-        if(s instanceof Text t) {
-            Glyphs.draw(g,t);
-        }
-        if(selected) {
-            g.setColor(Color.MAGENTA);
-            g.drawRect(x-4,y-4,w+8,h+8);
-        }
+        if (before==controller.document().version()) window.refresh();
+    }
+
+    @Override protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
+        Graphics2D g = (Graphics2D)graphics.create();
+        try {
+            SwingInk ink = new SwingInk(g);
+            new Scene.Editor(ink,tools,window.session()).render(controller.document());
+        } finally { g.dispose(); }
     }
 }
