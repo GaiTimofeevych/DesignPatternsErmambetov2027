@@ -1,0 +1,28 @@
+@startuml
+title ЛР3 • Одна команда хранит один пакет
+class Drawing {
+  - version
+  - lastId
+  + undo()
+  + redo()
+  - edit(changes)
+}
+class Command <<record>> {
+  + from
+  + to
+  ~ execute(receiver) : Diff
+  ~ undo(receiver) : Diff
+}
+class Change <<record>> {
+  + index
+  + before : Shape
+  + after : Shape
+  ~ reverse()
+}
+Drawing *-- "0..*" Command : done или undone
+Drawing *-- "1" ShapeList
+Command ..> ShapeList : apply
+Command --> "1..*" Change
+Diff --> "1..*" Change
+Command ..> Diff
+@enduml

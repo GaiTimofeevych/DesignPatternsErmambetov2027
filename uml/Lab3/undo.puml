@@ -1,0 +1,33 @@
+@startuml
+title ЛР3 • Удаление слоёв 0 и 2 и откат
+actor "Пользователь" as U
+participant DrawingController as UI
+participant Drawing as D
+participant Command as C
+participant ShapeList as L
+participant "listener : Consumer" as V
+U -> UI : удалить выделение через меню
+UI -> D : delete([0,2])
+D -> L : plan(group, s -> null)
+D -> C : execute(layers)
+C -> L : apply(удалить 2, затем 0)
+D -> D : publish(diff) после записи в done
+D -> V : accept(diff)
+U -> UI : отдельно выбрать отмену
+UI -> D : undo()
+alt есть команда
+D -> C : undo(layers)
+C -> L : apply(вставить 0, затем 2)
+D -> D : publish(diff) после записи в undone
+D -> V : accept(обратный diff)
+else история пуста
+D --> UI : без изменений
+end
+U -> UI : отдельно выбрать повтор
+UI -> D : redo()
+opt есть отменённая команда
+D -> C : execute(layers)
+C -> L : удалить повторно
+D -> V : accept(прямой diff)
+end
+@enduml

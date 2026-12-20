@@ -110,6 +110,7 @@ public final class AllTests {
 
     public static void main(String[] args) throws Exception {
         model();
+        HistoryTest.run();
         System.out.println("PASS " + count + " checks");
     }
 }

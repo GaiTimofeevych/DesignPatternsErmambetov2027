@@ -14,7 +14,6 @@ public class DrawingController {
     private Tool tool = Tool.LINE;
     private CanvasPanel panel;
     private Drawing drawing;
-    private LegacyHistory history;
     private final Set<Integer> selection = new TreeSet<>();
 
 
@@ -23,7 +22,6 @@ public class DrawingController {
     public void newDrawing(Dimension size) { install(new Drawing(size.width,size.height)); }
     public void install(Drawing next) {
         drawing = next;
-        history = new LegacyHistory(next);
         selection.clear();
         panel = new CanvasPanel(this);
         drawing.subscribe(diff -> panel.repaint());
@@ -42,6 +40,6 @@ public class DrawingController {
     public void deleteSelectedShapes() { drawing.delete(selection); selection.clear(); }
     public void colorSelectedShapes(Color c) { drawing.style(selection, c.getRGB(), null); }
     public void fill(boolean value) { drawing.style(selection, null, value); }
-    public void undo() { selection.clear(); history.undo(); }
-    public void redo() { selection.clear(); history.redo(); }
+    public void undo() { selection.clear(); drawing.undo(); }
+    public void redo() { selection.clear(); drawing.redo(); }
 }

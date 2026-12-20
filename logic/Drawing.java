@@ -11,7 +11,9 @@ public final class Drawing implements Iterable<Shape> {
     private final ShapeList layers = new ShapeList();
     private final Set<Consumer<Diff>> listeners = new LinkedHashSet<>();
     private boolean notifying, planning;
-    private long version;
+    private long version, lastId;
+    private final Deque<Command> done = new ArrayDeque<>();
+    private final Deque<Command> undone = new ArrayDeque<>();
 
     public Drawing(int width, int height) {
         if (width < 1 || height < 1 || width > 4096 || height > 4096)
@@ -60,14 +62,39 @@ public final class Drawing implements Iterable<Shape> {
         for (Shape s : values) layers.apply(List.of(new Change(size(), null, s)));
     }
 
-    void edit(List<Change> changes) {
+    private void edit(List<Change> changes) {
         if (notifying || planning) throw new IllegalStateException("Вложенное изменение рисунка");
         if (changes.isEmpty()) return;
-        layers.apply(changes);
-        publish(new Diff(version, ++version, changes));
+        Command command = new Command(version, ++lastId, changes);
+        Diff diff = command.execute(layers);
+        done.push(command);
+        undone.clear();
+        publish(diff);
+    }
+
+    public boolean canUndo() { return !done.isEmpty(); }
+    public boolean canRedo() { return !undone.isEmpty(); }
+
+    public void undo() {
+        if (notifying || planning) throw new IllegalStateException("Вложенное изменение рисунка");
+        if (!canUndo()) return;
+        Command command = done.pop();
+        Diff diff = command.undo(layers);
+        undone.push(command);
+        publish(diff);
+    }
+
+    public void redo() {
+        if (notifying || planning) throw new IllegalStateException("Вложенное изменение рисунка");
+        if (!canRedo()) return;
+        Command command = undone.pop();
+        Diff diff = command.execute(layers);
+        done.push(command);
+        publish(diff);
     }
 
     private void publish(Diff diff) {
+        version = diff.to();
         notifying = true;
         try {
             for (var listener : List.copyOf(listeners)) {
