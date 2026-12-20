@@ -116,7 +116,10 @@ public final class AllTests {
         AppTest.run();
         ViewTest.run();
         Boundaries.run();
+        PolygonTest.run();
         gui.PanelCheck.main(new String[0]);
+        Oracle.main(new String[0]);
+        Stress.main(new String[0]);
         System.out.println("PASS " + count + " checks");
     }
 }

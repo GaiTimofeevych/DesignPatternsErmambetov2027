@@ -1,0 +1,42 @@
+@startuml
+title Draw • Три самостоятельных намерения
+actor Пользователь as U
+participant DrawGUI as V
+participant Interaction as I
+participant "черновик : Builder" as B
+participant Controller as C
+participant Drawing as D
+participant Command as Q
+== Завершение допустимого контура ==
+U -> I : Enter через CanvasPanel
+I -> B : finish()
+I -> B : result()
+B --> I : Polygon
+I -> C : endGesture(owner)
+I -> C : add(polygon)
+note over I,C : Запрет BUSY и CLOSED действует даже при прямом запросе к Controller
+C -> D : add(polygon)
+D -> Q : execute(layers)
+Q --> D : Diff(0,1,+polygon)
+D -> C : обновление выбора по Diff
+D -> V : changed(diff)
+C --> I : true
+== Позже, если добавление состоялось ==
+opt пользователь выбирает отмену
+U -> V : Ctrl+Z
+V -> C : undo()
+C -> D : undo()
+D -> Q : undo(layers)
+D -> V : changed(Diff 1 → 0)
+C --> V : true
+end
+== Отдельный запрос при доступном повторе ==
+opt пользователь выбирает повтор
+U -> V : Ctrl+Y
+V -> C : redo()
+C -> D : redo()
+D -> Q : execute(layers)
+D -> V : changed(Diff 0 → 1)
+C --> V : true
+end
+@enduml

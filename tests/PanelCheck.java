@@ -64,6 +64,27 @@ public final class PanelCheck implements Dialogs, FilesStore {
         index(panel);
         canvas.setSize(canvas.getPreferredSize());
         check(!buttons.get("Отменить").isEnabled() && !buttons.get("Удалить").isEnabled(),"initial");
+        if (extension) {
+            click("Ромб"); click("Заливка");
+            drag(20,20,80,80,false);
+            check(c.document().size()==1 && c.document().get(0).getClass().getSimpleName().equals("Diamond"),"create");
+            check(paint().getRGB(50,50)!=-1 && paint().getRGB(22,22)==-1,"display");
+            click("Выделение");
+            drag(50,50,60,57,false);
+            check(panel.session().selected(0) && c.document().get(0).first().equals(new Pt(30,27)),"select move");
+            click("Удалить"); check(c.document().size()==0,"delete");
+            click("Отменить"); check(c.document().size()==1,"undo delete");
+            click("Повторить"); check(c.document().size()==0,"redo delete");
+            click("Отменить"); click("Отменить");
+            check(c.document().get(0).first().equals(new Pt(20,20)),"undo move");
+            click("Повторить"); click("Сохранить");
+            check(read(chooseOpen()).contains("diamond;30,27;90,87;"),"serialized coordinates");
+            click("Открыть…");
+            check(c.document().get(0).getClass().getSimpleName().equals("Diamond") &&
+                    c.document().hit(new Pt(60,57))==0 && paint().getRGB(60,57)!=-1,"restored");
+            System.out.println("Diamond PASS: Swing palette, gesture, paint, hit, move, delete, undo, redo, encode, decode, repaint");
+            return;
+        }
         click("Прямоугольник"); click("Заливка");
         drag(10,10,40,40,false);
         click("Эллипс"); drag(60,10,90,40,false);
@@ -75,7 +96,13 @@ public final class PanelCheck implements Dialogs, FilesStore {
         click("Удалить"); check(c.document().size()==0,"delete");
         click("Отменить"); check(c.document().size()==2,"undo");
         click("Повторить"); check(c.document().size()==0,"redo");
-        click("Линия"); drag(15,10,80,10,false);
+        click("Многоугольник"); point(15,10); point(80,10);
+        check(!buttons.get("Цвет").isEnabled() && !buttons.get("Заливка").isEnabled(),"style lock");
+        key("ENTER"); check(c.document().size()==0,"unfinished");
+        point(50,90); key("ESCAPE"); key("ENTER"); check(c.document().size()==0,"escape");
+        point(10,10); click("Линия"); key("ENTER"); check(!panel.session().inGesture(),"switch");
+        click("Многоугольник"); point(15,10); point(80,10); point(50,90); key("ENTER");
+        check(c.document().size()==1 && buttons.get("Цвет").isEnabled(),"commit");
         click("Текст"); point(120,150);
         check(c.document().size()==2,"text");
         var img=paint();

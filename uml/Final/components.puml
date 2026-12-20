@@ -1,0 +1,26 @@
+@startuml
+title Draw • Прямые зависимости пакетов рабочего кода
+skinparam componentStyle uml2
+skinparam nodesep 55
+skinparam ranksep 45
+component "gui\nSwing, диалоги и PNG" as UI
+component "setup\nРегистрация пар" as Setup
+component "view\nЖесты, инструменты и сцены" as View
+component "app\nСценарии и доступ" as App
+component "logic\nДокумент, история и формат" as Logic
+component "shapes\nЗначения и геометрия" as Shapes
+UI ..> Setup
+UI ..> View
+UI ..> App
+UI ..> Logic
+UI ..> Shapes
+Setup ..> View
+Setup ..> Logic
+Setup ..> Shapes
+View ..> App
+View ..> Logic
+View ..> Shapes
+App ..> Logic
+App ..> Shapes
+Logic ..> Shapes
+@enduml

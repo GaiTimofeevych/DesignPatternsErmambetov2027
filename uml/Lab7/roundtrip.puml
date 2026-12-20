@@ -1,0 +1,39 @@
+@startuml
+title ЛР7 • Сохранение и повторный показ контура
+actor Пользователь as U
+participant DrawGUI as UI
+participant Controller as C
+participant DrawFormat as F
+participant FilesStore as Disk
+participant CanvasPanel as A
+participant "Scene.Editor" as S
+participant Tools as T
+participant PolygonTool as P
+note over UI,C : Известен путь, документ изменён
+U -> UI : Сохранить
+UI -> C : save()
+C -> F : encode(read)
+F --> C : данные с записью poly
+C -> Disk : write(path,bytes)
+C --> UI : true, saved = v
+U -> UI : Открыть тот же файл
+UI -> C : open()
+C -> Disk : read(выбранный путь)
+C -> F : decode(data)
+alt корректные вершины
+F --> C : Drawing с Polygon
+C -> C : install(next,source)
+C --> UI : true
+UI -> UI : bind()
+UI -> A : repaint()
+... следующий кадр Swing ...
+A -> S : render(read)
+S -> T : paint(polygon,ink)
+T -> P : render(shape,ink)
+P -> P : paint(polygon,ink)
+note right of T : Ink.path замыкает контур
+else ошибка формата
+note over C : recover через Dialogs
+note over UI,C : Прежняя модель остаётся активной
+end
+@enduml

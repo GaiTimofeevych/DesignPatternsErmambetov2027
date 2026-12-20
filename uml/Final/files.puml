@@ -1,0 +1,47 @@
+@startuml
+title Draw • Сценарии приложения и адаптеры
+class "Drawing.Read" as Read
+class Controller {
+  + state()
+  + available(action)
+  + open()
+  + save()
+  + saveAs()
+  + export()
+  + quit()
+  - mayReplace()
+}
+interface Dialogs {
+  + chooseOpen()
+  + chooseSave(extension)
+  + overwrite(path)
+  + confirmChanges()
+  + recover(path,message)
+}
+interface FilesStore {
+  + same(a,b)
+  + exists(path)
+  + read(path)
+  + write(path,data)
+}
+interface "Controller.Png" as Png {
+  + render(read)
+}
+Dialogs <|.. SwingDialogs
+class "адаптер DISK" as Disk
+FilesStore <|.. Disk
+class PngExport
+Png <|.. PngExport
+PngExport ..> SwingInk : png
+DrawGUI ..> Catalog : единый комплект
+DrawGUI --> "1" Controller
+Controller --> "1" Selection
+Controller --> "0..1" Gesture
+Controller --> "1" Dialogs
+Controller --> "1" FilesStore
+Controller --> "1" Png
+Controller --> "1" DrawFormat
+Controller --> "1" Drawing
+DrawGUI --> "1" Read : подписка на Diff
+DrawGUI --> "1" Interaction
+@enduml

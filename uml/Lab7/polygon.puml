@@ -1,0 +1,34 @@
+@startuml
+title ЛР7 • Реализация ввода вершин
+abstract class Shape
+class Polygon {
+  + Polygon(points,rgb,fill)
+  + fillable()
+  # copy(points,rgb,fill)
+  + includes(point)
+}
+abstract class Tool
+class PolygonTool {
+  + begin(start,style)
+  + paint(polygon,ink)
+}
+interface "Tool.Draft<Polygon>" as Draft
+class "PolygonTool.Builder" as Builder {
+  - vertices
+  - cursor : Pt
+  + press(point)
+  + hover(point)
+  + preview(ink)
+  + finish()
+  + result() : Optional<Polygon>
+}
+Shape <|-- Polygon
+Polygon --> "3..*" Pt : вершины {ordered}
+Tool <|-- PolygonTool
+Draft <|.. Builder
+PolygonTool ..> Builder : создаёт
+Builder ..> Polygon : finish
+Tools --> "0..*" Tool
+Catalog ..> PolygonTool : подключение
+Catalog ..> DrawFormat : тег poly
+@enduml

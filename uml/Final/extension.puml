@@ -1,0 +1,26 @@
+@startuml
+title Draw • Подключение типа и граница расширения
+participant "DrawGUI" as GUI
+participant Catalog as C
+participant Tools as T
+participant DrawFormat as F
+participant ToolBox as P
+GUI -> C : создать с вводом надписи
+loop каждая пара, включая PolygonTool
+C -> F : register(tag,tool.type(),fields,reader,writer)
+C -> T : register(tool)
+end
+C -> F : types()
+F --> C : классы фигур
+C -> T : seal(types)
+alt одинаковые непустые наборы
+C -> F : seal()
+C --> GUI : согласованный комплект
+GUI -> GUI : создать Controller и PngExport из одного Catalog
+GUI -> P : создать палитру из того же комплекта
+P -> T : all()
+T --> P : инструменты по порядку
+else расхождение
+T --> C : исключение до запуска редактора
+end
+@enduml

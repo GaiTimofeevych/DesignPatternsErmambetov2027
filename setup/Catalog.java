@@ -37,6 +37,12 @@ public final class Catalog {
                 a -> new Text(point(a[1]),point(a[2]),number(a[3]),number(a[4]),a[5]),
                 t -> pair(t) + ";" + t.size() + ";" + t.value());
 
+        add(new PolygonTool(), "poly", 4,
+                a -> new Polygon(Arrays.stream(a[3].trim().split("\\s+")).map(DrawFormat::point).toList(),
+                        number(a[1]),flag(a[2])),
+                p -> p.rgb() + ";" + (p.filled() ? 1 : 0) + ";" +
+                        String.join(" ",p.points().stream().map(DrawFormat::coords).toList()));
+
         tools.seal(format.types());
         format.seal();
     }

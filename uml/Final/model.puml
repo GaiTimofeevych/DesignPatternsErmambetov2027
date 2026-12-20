@@ -1,0 +1,66 @@
+@startuml
+title Draw • Состояние и версии
+class "Drawing.Read" as Read
+skinparam nodesep 68
+skinparam ranksep 55
+interface "Consumer<Diff>" as Subscriber
+class Drawing {
+  - version : long
+  - lastId : long
+  + iterator()
+  + add(shape)
+  + delete(group)
+  + move(group,dx,dy)
+  + style(group,rgb,fill)
+  + undo()
+  + redo()
+  + subscribe(listener)
+}
+class ShapeList {
+  ~ plan(group,operation)
+  ~ apply(changes)
+  ~ hit(p)
+}
+abstract class Shape {
+  - points
+  - rgb
+  - filled
+  + fillable()
+  + filled()
+  + style(color,fill)
+  + move(dx,dy)
+  {abstract} # copy(points,rgb,filled)
+  {abstract} + includes(point)
+}
+class Command {
+  ~ execute(receiver)
+  ~ undo(receiver)
+}
+class Diff {
+  + from
+  + to
+  + changes
+}
+Drawing *-- "1" ShapeList
+Drawing *-- "1" Read
+Drawing *-- "0..*" Command : done или undone
+ShapeList --> "0..*" Shape : {ordered}
+Drawing --> "0..*" Subscriber : подписка
+Command ..> ShapeList : apply
+Command ..> Diff
+Diff --> "1..*" Change
+Command --> "1..*" Change
+Change --> "0..1" Shape : before
+Change --> "0..1" Shape : after
+DrawFormat ..> Drawing
+Shape --> "1..*" Pt
+Shape <|-- Line
+Shape <|-- Text
+Shape <|-- Circle
+Shape <|-- Rectangle
+Shape <|-- Polygon
+note bottom of Shape
+  fillable() задаёт возможность.
+  filled() возвращает фактическую заливку.
+end note
+@enduml
