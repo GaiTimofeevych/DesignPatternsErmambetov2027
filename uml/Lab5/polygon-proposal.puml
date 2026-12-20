@@ -1,0 +1,28 @@
+@startuml
+title ЛР5 • Проект расширения, кода ещё нет
+actor "Пользователь" as User
+participant Interaction as I
+participant "PolygonTool\n«проект»" as T
+participant "черновик\n«проект»" as B
+participant Controller as C
+participant Drawing as D
+User -> I : первая вершина
+I -> T : begin(start,style)
+T --> I : черновик
+I -> C : beginGesture()
+loop следующие вершины
+User -> I : щелчок
+I -> B : press(point)
+end
+alt подтверждение допустимого контура
+I -> B : finish()
+I -> B : result()
+B --> I : Polygon «проект»
+I -> C : endGesture(owner)
+I -> C : add(shape)
+C -> D : add(shape) при разрешении
+else отмена
+User -> I : Esc
+I -> I : cancel()
+end
+@enduml
