@@ -1,0 +1,11 @@
+@startuml
+title ЛР0 • Удаление группы
+MenuListener -> DrawingController : deleteSelectedShapes()
+DrawingController -> DeleteAction : создать с выбором
+DeleteAction -> Selection : clone()
+DrawingController -> DeleteAction : execute()
+loop каждая ссылка в копии
+DeleteAction -> Drawing : removeShape(s)
+end
+DrawingController -> UndoManager : addAction(del)
+@enduml

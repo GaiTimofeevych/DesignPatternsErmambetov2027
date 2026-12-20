@@ -1,0 +1,90 @@
+@startuml
+participant "tools : ToolBox" #FFFFCC
+participant "c : DrawingController" #FFFFCC
+participant "mouse : MouseListener" #FFFFCC
+participant "newShape : Rectangle" #FFFFCC
+participant "add : AddAction" #FFFFCC
+participant "d : Drawing" #FFFFCC
+participant "undoManager : UndoManager" #FFFFCC
+
+ -> "tools : ToolBox":choose rectangle
+activate "tools : ToolBox"
+"tools : ToolBox" -> "c : DrawingController":setTool(Tool.RECTANGLE)
+activate "c : DrawingController"
+deactivate "c : DrawingController"
+deactivate "tools : ToolBox"
+ -> "mouse : MouseListener":mouseMoved(m)
+activate "mouse : MouseListener"
+"mouse : MouseListener" -> "mouse : MouseListener":setLastPos(m.getPoint())
+activate "mouse : MouseListener"
+deactivate "mouse : MouseListener"
+deactivate "mouse : MouseListener"
+ -> "mouse : MouseListener":mousePressed
+activate "mouse : MouseListener"
+"mouse : MouseListener" -> "mouse : MouseListener":setStartPos(lastPos)
+activate "mouse : MouseListener"
+deactivate "mouse : MouseListener"
+"mouse : MouseListener" -> "c : DrawingController":getTool
+activate "c : DrawingController"
+"c : DrawingController" --> "mouse : MouseListener":Tool.RECTANGLE
+deactivate "c : DrawingController"
+"mouse : MouseListener" -> "tools : ToolBox":getFill
+activate "tools : ToolBox"
+"tools : ToolBox" --> "mouse : MouseListener":true
+deactivate "tools : ToolBox"
+create "newShape : Rectangle"
+"mouse : MouseListener" -> "newShape : Rectangle":Rectangle(startPos.x, startPos.y, true)
+activate "newShape : Rectangle"
+deactivate "newShape : Rectangle"
+"mouse : MouseListener" -> "tools : ToolBox":getColor
+activate "tools : ToolBox"
+"tools : ToolBox" --> "mouse : MouseListener":Color.BLACK
+deactivate "tools : ToolBox"
+"mouse : MouseListener" -> "newShape : Rectangle":setColor(Color.BLACK)
+activate "newShape : Rectangle"
+deactivate "newShape : Rectangle"
+"mouse : MouseListener" -> "c : DrawingController":addShape(newShape)
+activate "c : DrawingController"
+create "add : AddAction"
+"c : DrawingController" -> "add : AddAction":AddAction(d, newShape)
+activate "add : AddAction"
+deactivate "add : AddAction"
+"c : DrawingController" -> "add : AddAction":execute
+activate "add : AddAction"
+"add : AddAction" -> "d : Drawing":insertShape(newShape)
+activate "d : Drawing"
+deactivate "d : Drawing"
+deactivate "add : AddAction"
+"c : DrawingController" -> "undoManager : UndoManager":addAction(add)
+activate "undoManager : UndoManager"
+deactivate "undoManager : UndoManager"
+deactivate "c : DrawingController"
+deactivate "mouse : MouseListener"
+ -> "mouse : MouseListener":mouseMoved(m)
+activate "mouse : MouseListener"
+"mouse : MouseListener" -> "mouse : MouseListener":setLastPos(m.getPoint())
+activate "mouse : MouseListener"
+deactivate "mouse : MouseListener"
+deactivate "mouse : MouseListener"
+ -> "mouse : MouseListener":mouseDragged
+activate "mouse : MouseListener"
+"mouse : MouseListener" -> "newShape : Rectangle":setPoint2(lastPos)
+activate "newShape : Rectangle"
+deactivate "newShape : Rectangle"
+"mouse : MouseListener" -> "d : Drawing":repaint
+activate "d : Drawing"
+deactivate "d : Drawing"
+deactivate "mouse : MouseListener"
+ -> "d : Drawing":paintComponent
+activate "d : Drawing"
+"d : Drawing" -> "newShape : Rectangle":draw(g)
+activate "newShape : Rectangle"
+"newShape : Rectangle" -> "newShape : Rectangle":drawShape(g)
+activate "newShape : Rectangle"
+"newShape : Rectangle" -> "newShape : Rectangle":drawFilled(g)
+activate "newShape : Rectangle"
+deactivate "newShape : Rectangle"
+deactivate "newShape : Rectangle"
+deactivate "newShape : Rectangle"
+deactivate "d : Drawing"
+@enduml

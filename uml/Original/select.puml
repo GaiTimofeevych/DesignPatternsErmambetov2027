@@ -1,0 +1,9 @@
+@startuml
+title ЛР0 • Выбор двух слоёв
+Пользователь -> MouseListener : SELECT, щелчок по первой фигуре
+MouseListener -> Drawing : getShapeAt(startPos)
+MouseListener -> Selection : добавить фигуру
+Пользователь -> MouseListener : Shift и щелчок по второй
+MouseListener -> Drawing : getShapeAt(startPos)
+MouseListener -> Selection : добавить без сброса первой
+@enduml

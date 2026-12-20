@@ -1,0 +1,51 @@
+@startuml
+title ЛР0 • Архитектура Original по коду
+class DrawingController {
+ - tool : Tool
+ + getDrawing() : Drawing
+ + addShape(s)
+ + recordMovement(delta)
+ + deleteSelectedShapes()
+ + undo()
+}
+class Drawing {
+ + insertShape(s)
+ + removeShape(s)
+ + getShapeAt(point)
+ + iterator()
+ + paintComponent(g)
+}
+class Selection {
+ + add(s)
+ + isEmpty()
+ + clone()
+}
+abstract class Shape {
+ + move(dx,dy)
+ + setPoint2(point)
+}
+interface DrawAction {
+ + execute()
+ + undo()
+ + redo()
+}
+MouseListener --> DrawingController
+MenuListener --> DrawingController
+MenuListener ..> DrawIO : save
+DrawIO ..> DrawingController
+DrawingController --> Drawing
+DrawingController --> Selection
+DrawingController --> UndoManager
+UndoManager --> "*" DrawAction
+DrawAction <|.. DeleteAction
+DrawAction <|.. AddAction
+DrawAction <|.. MoveAction
+JPanel <|-- Drawing
+Drawing --> "*" Shape : слои
+Selection --> "*" Shape : общие ссылки
+Shape <|-- Line
+Shape <|-- Text
+Shape <|-- FillableShape
+FillableShape <|-- Circle
+FillableShape <|-- Rectangle
+@enduml

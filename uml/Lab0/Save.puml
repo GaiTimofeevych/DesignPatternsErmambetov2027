@@ -1,0 +1,55 @@
+@startuml
+participant ": MainMenu" #FFFFCC
+participant ": MenuListener" #FFFFCC
+participant "fileDialog : JFileChooser" #FFFFCC
+participant "f : File" #FFFFCC
+participant "fio : DrawIO" #FFFFCC
+participant ": BufferedWriter" #FFFFCC
+participant "c : DrawingController" #FFFFCC
+participant "d : Drawing" #FFFFCC
+participant "s : Shape" #FFFFCC
+
+ -> ": MainMenu":save as
+activate ": MainMenu"
+": MainMenu" -> ": MenuListener":actionPerformed
+activate ": MenuListener"
+create "fileDialog : JFileChooser"
+": MenuListener" -> "fileDialog : JFileChooser":new JFileChooser
+activate "fileDialog : JFileChooser"
+deactivate "fileDialog : JFileChooser"
+": MenuListener" -> "fileDialog : JFileChooser":showSaveDialog(null)
+activate "fileDialog : JFileChooser"
+create "f : File"
+"fileDialog : JFileChooser" -> "f : File":CreateMessage
+activate "f : File"
+deactivate "f : File"
+deactivate "fileDialog : JFileChooser"
+": MenuListener" -> "fileDialog : JFileChooser":getSelectedFile
+activate "fileDialog : JFileChooser"
+"fileDialog : JFileChooser" --> ": MenuListener":f
+deactivate "fileDialog : JFileChooser"
+": MenuListener" -> "fio : DrawIO":save(f, c)
+activate "fio : DrawIO"
+"fio : DrawIO" -> "c : DrawingController":getDrawing
+activate "c : DrawingController"
+"c : DrawingController" --> "fio : DrawIO":d
+deactivate "c : DrawingController"
+create ": BufferedWriter"
+"fio : DrawIO" -> ": BufferedWriter":CreateMessage(f)
+activate ": BufferedWriter"
+deactivate ": BufferedWriter"
+"fio : DrawIO" -> "d : Drawing":next
+activate "d : Drawing"
+"d : Drawing" --> "fio : DrawIO":s
+deactivate "d : Drawing"
+"fio : DrawIO" -> "s : Shape":toString
+activate "s : Shape"
+"s : Shape" --> "fio : DrawIO":str
+deactivate "s : Shape"
+"fio : DrawIO" -> ": BufferedWriter":write(str)
+activate ": BufferedWriter"
+deactivate ": BufferedWriter"
+deactivate "fio : DrawIO"
+deactivate ": MenuListener"
+deactivate ": MainMenu"
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+title ЛР0 • Сохранение
+MenuListener -> DrawIO : save(file,controller)
+DrawIO -> DrawingController : getDrawing()
+DrawIO -> Drawing : getPreferredSize()
+DrawIO -> BufferedWriter : записать размеры
+DrawIO -> Drawing : iterator()
+loop по слоям
+DrawIO -> Iterator : next()
+DrawIO -> Shape : toString()
+DrawIO -> BufferedWriter : записать строку
+end
+@enduml

@@ -1,0 +1,102 @@
+@startuml
+participant ": ToolBox" #FFFFCC
+participant "c : DrawingController" #FFFFCC
+participant ": MouseListener" #FFFFCC
+participant ": Drawing" #FFFFCC
+participant "selection : Selection" #FFFFCC
+participant ": Rectangle" #FFFFCC
+
+ -> ": ToolBox":chose select shape
+activate ": ToolBox"
+": ToolBox" -> "c : DrawingController":setTool(Tool.SELECT)
+activate "c : DrawingController"
+deactivate "c : DrawingController"
+deactivate ": ToolBox"
+ -> ": MouseListener":mouseMoved(m)
+activate ": MouseListener"
+": MouseListener" -> ": MouseListener":setLastPos(m.getPoint())
+activate ": MouseListener"
+deactivate ": MouseListener"
+deactivate ": MouseListener"
+ -> ": MouseListener":mousePressed
+activate ": MouseListener"
+": MouseListener" -> "c : DrawingController":getTool
+activate "c : DrawingController"
+"c : DrawingController" --> ": MouseListener":Tool.SELECT
+deactivate "c : DrawingController"
+": MouseListener" -> ": Drawing":getShapeAt(lastPoint)
+activate ": Drawing"
+": Drawing" --> ": MouseListener":rectangle
+deactivate ": Drawing"
+": MouseListener" -> "selection : Selection":contains(rectangle)
+activate "selection : Selection"
+"selection : Selection" --> ": MouseListener":false
+deactivate "selection : Selection"
+": MouseListener" -> "selection : Selection":empty
+activate "selection : Selection"
+deactivate "selection : Selection"
+": MouseListener" -> ": ToolBox":setColor(rectangle.getColor())
+activate ": ToolBox"
+deactivate ": ToolBox"
+": MouseListener" -> ": ToolBox":setFill(rectangle.getFilled())
+activate ": ToolBox"
+": MouseListener" -> "selection : Selection":add(r)
+activate "selection : Selection"
+deactivate ": ToolBox"
+deactivate "selection : Selection"
+": MouseListener" -> ": Drawing":repaint
+activate ": Drawing"
+deactivate ": Drawing"
+deactivate ": MouseListener"
+ -> ": Drawing":paintComponent
+activate ": Drawing"
+": Drawing" -> ": Rectangle":draw(g)
+activate ": Rectangle"
+": Rectangle" -> ": Rectangle":draw(g)
+activate ": Rectangle"
+": Rectangle" -> ": Rectangle":drawFilled(g)
+activate ": Rectangle"
+deactivate ": Rectangle"
+": Rectangle" -> ": Rectangle":drawSelectionIndicator(g)
+activate ": Rectangle"
+deactivate ": Rectangle"
+deactivate ": Rectangle"
+deactivate ": Rectangle"
+deactivate ": Drawing"
+ -> ": MouseListener":mouseMoved(m)
+activate ": MouseListener"
+": MouseListener" -> ": MouseListener":setLastPos(m.getPoint())
+activate ": MouseListener"
+deactivate ": MouseListener"
+deactivate ": MouseListener"
+ -> ": MouseListener":mousePressed
+activate ": MouseListener"
+": MouseListener" -> "c : DrawingController":getTool
+activate "c : DrawingController"
+"c : DrawingController" --> ": MouseListener":Tool.SELECT
+deactivate "c : DrawingController"
+": MouseListener" -> ": Drawing":getShapeAt(lastPoint)
+activate ": Drawing"
+": Drawing" --> ": MouseListener":text
+deactivate ": Drawing"
+": MouseListener" -> "selection : Selection":contains(text)
+activate "selection : Selection"
+"selection : Selection" --> ": MouseListener":false
+deactivate "selection : Selection"
+": MouseListener" -> ": ToolBox":setColor(text.getColor())
+activate ": ToolBox"
+deactivate ": ToolBox"
+": MouseListener" -> ": ToolBox":setFontSize(text.getFont().getSize())
+activate ": ToolBox"
+deactivate ": ToolBox"
+": MouseListener" -> "selection : Selection":add(text)
+activate "selection : Selection"
+deactivate "selection : Selection"
+": MouseListener" -> ": Drawing":repaint
+activate ": Drawing"
+deactivate ": Drawing"
+deactivate ": MouseListener"
+ -> ": Drawing":paintComponent
+activate ": Drawing"
+deactivate ": Drawing"
+@enduml

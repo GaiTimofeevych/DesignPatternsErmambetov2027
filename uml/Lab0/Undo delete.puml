@@ -1,0 +1,42 @@
+@startuml
+participant ": MainMenu" #FFFFCC
+participant ": MenuListener" #FFFFCC
+participant ": DrawingController" #FFFFCC
+participant ": UndoManager" #FFFFCC
+participant ": DeleteAction" #FFFFCC
+participant "copySelect : Selection" #FFFFCC
+participant ": Drawing" #FFFFCC
+
+ -> ": MainMenu":choose undo
+activate ": MainMenu"
+": MainMenu" -> ": MenuListener":actionPerformed
+activate ": MenuListener"
+": MenuListener" -> ": DrawingController":undo
+activate ": DrawingController"
+": DrawingController" -> ": UndoManager":canUndo
+activate ": UndoManager"
+": UndoManager" --> ": DrawingController":true
+deactivate ": UndoManager"
+": DrawingController" -> ": UndoManager":undo
+activate ": UndoManager"
+": UndoManager" -> ": DeleteAction":undo
+activate ": DeleteAction"
+": DeleteAction" -> "copySelect : Selection":next
+activate "copySelect : Selection"
+"copySelect : Selection" --> ": DeleteAction":s
+deactivate "copySelect : Selection"
+": DeleteAction" -> ": Drawing":insertShape(s)
+activate ": Drawing"
+deactivate ": Drawing"
+deactivate ": DeleteAction"
+deactivate ": UndoManager"
+": DrawingController" -> ": Drawing":repaint
+activate ": Drawing"
+deactivate ": Drawing"
+deactivate ": DrawingController"
+deactivate ": MenuListener"
+deactivate ": MainMenu"
+ -> ": Drawing":paintComponent
+activate ": Drawing"
+deactivate ": Drawing"
+@enduml

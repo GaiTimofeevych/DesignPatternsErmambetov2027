@@ -1,0 +1,10 @@
+@startuml
+title ЛР0 • Добавление линии
+Пользователь -> MouseListener : нажатие в режиме LINE
+MouseListener -> Line : создать и задать цвет
+MouseListener -> DrawingController : addShape(line)
+DrawingController -> AddAction : execute()
+AddAction -> Drawing : insertShape(line)
+DrawingController -> UndoManager : addAction(add)
+MouseListener -> Line : setPoint2(lastPos) при движении
+@enduml

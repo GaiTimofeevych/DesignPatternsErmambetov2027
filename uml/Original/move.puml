@@ -1,0 +1,13 @@
+@startuml
+title ЛР0 • Перенос группы
+Пользователь -> MouseListener : drag в SELECT
+loop каждое приращение и каждая выбранная фигура
+MouseListener -> Shape : move(dx,dy)
+end
+Пользователь -> MouseListener : отпустить кнопку
+opt суммарный сдвиг ненулевой
+MouseListener -> DrawingController : recordMovement(total)
+DrawingController -> UndoManager : addAction(move)
+note over DrawingController : повторно сдвиг не выполняется
+end
+@enduml

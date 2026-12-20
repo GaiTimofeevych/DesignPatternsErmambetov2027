@@ -1,0 +1,51 @@
+@startuml
+participant ": MainMenu" #FFFFCC
+participant ": MenuListener" #FFFFCC
+participant "c : DrawingController" #FFFFCC
+participant "del : DeleteAction" #FFFFCC
+participant "drawing : Drawing" #FFFFCC
+participant "mainSelect : Selection" #FFFFCC
+participant "oldCopySelect : Selection" #FFFFCC
+participant "newCopySelect : Selection" #FFFFCC
+participant "undoManager : UndoManager" #FFFFCC
+
+ -> ": MainMenu":choose delete
+activate ": MainMenu"
+": MainMenu" -> ": MenuListener":actionPerformed
+activate ": MenuListener"
+": MenuListener" -> "c : DrawingController":deleteSelectedShapes
+activate "c : DrawingController"
+create "del : DeleteAction"
+"c : DrawingController" -> "del : DeleteAction":new DeleteAction(drawing, mainSelect)
+activate "del : DeleteAction"
+"del : DeleteAction" -> "mainSelect : Selection":clone
+activate "mainSelect : Selection"
+create "newCopySelect : Selection"
+"mainSelect : Selection" -> "newCopySelect : Selection":CreateMessage
+activate "newCopySelect : Selection"
+deactivate "newCopySelect : Selection"
+deactivate "mainSelect : Selection"
+"del : DeleteAction" -> "oldCopySelect : Selection" !!:DestroyMessage
+deactivate "del : DeleteAction"
+"c : DrawingController" -> "del : DeleteAction":execute
+activate "del : DeleteAction"
+"del : DeleteAction" -> "drawing : Drawing":removeShape(rectangle)
+activate "drawing : Drawing"
+deactivate "drawing : Drawing"
+"del : DeleteAction" -> "drawing : Drawing":removeShape(text)
+activate "drawing : Drawing"
+deactivate "drawing : Drawing"
+deactivate "del : DeleteAction"
+"c : DrawingController" -> "undoManager : UndoManager":addAction(del)
+activate "undoManager : UndoManager"
+deactivate "undoManager : UndoManager"
+"c : DrawingController" -> "drawing : Drawing":repaint
+activate "drawing : Drawing"
+deactivate "drawing : Drawing"
+deactivate "c : DrawingController"
+deactivate ": MenuListener"
+deactivate ": MainMenu"
+ -> "drawing : Drawing":paintComponent
+activate "drawing : Drawing"
+deactivate "drawing : Drawing"
+@enduml

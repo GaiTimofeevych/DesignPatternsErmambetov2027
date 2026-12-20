@@ -1,0 +1,65 @@
+@startuml
+participant ": MouseListener" #FFFFCC
+participant "c : DrawingController" #FFFFCC
+participant ": Rectangle" #FFFFCC
+participant ": Drawing" #FFFFCC
+participant "mainSelect : Selection" #FFFFCC
+participant "move : MoveAction" #FFFFCC
+participant "copySelect : Selection" #FFFFCC
+participant "undoManager : UndoManager" #FFFFCC
+
+ -> ": MouseListener":mouseMoved(m)
+activate ": MouseListener"
+": MouseListener" -> ": MouseListener":setLastPos(m.getPoint())
+activate ": MouseListener"
+deactivate ": MouseListener"
+deactivate ": MouseListener"
+ -> ": MouseListener":mouseDragged(m)
+activate ": MouseListener"
+": MouseListener" -> "c : DrawingController":getTool
+activate "c : DrawingController"
+"c : DrawingController" --> ": MouseListener":Tool.RECTANGLE
+deactivate "c : DrawingController"
+": MouseListener" -> ": Rectangle":move(m.getPoint().x - lastPos.x, m.getPoint().y - lastPos.y)
+activate ": Rectangle"
+deactivate ": Rectangle"
+": MouseListener" -> ": Drawing":repaint
+activate ": Drawing"
+deactivate ": Drawing"
+deactivate ": MouseListener"
+ -> ": Drawing":paintComponent
+activate ": Drawing"
+deactivate ": Drawing"
+ -> ": MouseListener":mouseReleased(m)
+activate ": MouseListener"
+": MouseListener" -> "c : DrawingController":getTool
+activate "c : DrawingController"
+"c : DrawingController" --> ": MouseListener":Tool.RECTANGLE
+deactivate "c : DrawingController"
+": MouseListener" -> ": MouseListener":calcMovement(m.getPoint(), startPos)
+activate ": MouseListener"
+": MouseListener" --> ": MouseListener":movement
+deactivate ": MouseListener"
+": MouseListener" -> "c : DrawingController":recordMovement(movement)
+activate "c : DrawingController"
+"c : DrawingController" -> "mainSelect : Selection":isEmty
+activate "mainSelect : Selection"
+"mainSelect : Selection" --> "c : DrawingController":false
+deactivate "mainSelect : Selection"
+create "move : MoveAction"
+"c : DrawingController" -> "move : MoveAction":CreateMessage(mainSelect, movement)
+activate "move : MoveAction"
+"move : MoveAction" -> "mainSelect : Selection":clone
+activate "mainSelect : Selection"
+create "copySelect : Selection"
+"mainSelect : Selection" -> "copySelect : Selection":CreateMessage
+activate "copySelect : Selection"
+deactivate "copySelect : Selection"
+deactivate "mainSelect : Selection"
+deactivate "move : MoveAction"
+"c : DrawingController" -> "undoManager : UndoManager":addAction(move)
+activate "undoManager : UndoManager"
+deactivate "undoManager : UndoManager"
+deactivate "c : DrawingController"
+deactivate ": MouseListener"
+@enduml

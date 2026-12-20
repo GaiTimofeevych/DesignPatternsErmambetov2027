@@ -1,0 +1,12 @@
+@startuml
+title ЛР0 • Отмена удаления
+MenuListener -> DrawingController : undo()
+opt есть последняя команда удаления
+DrawingController -> UndoManager : undo()
+UndoManager -> DeleteAction : undo()
+loop по копии выбора
+DeleteAction -> Drawing : insertShape(s)
+end
+note over Drawing : добавление в конец теряет прежний порядок
+end
+@enduml

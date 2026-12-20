@@ -1,0 +1,197 @@
+@startuml
+package Shapes {
+class Circle {
+  +Circle(x:int, y:int, filled:boolean) : Circle {}
+  +drawFilled(g:Graphics) : void
+  +drawNonFilled(g:Graphics) : void
+}
+class Rectangle {
+  +Rectangle(x:int, y:int, filled:boolean) : Rectangle {}
+  +drawFilled(g:Graphics) : void
+  +drawNonFilled(g:Graphics) : void
+}
+class Line {
+  +Line(x:int, y:int) :  {}
+  +drawShape(g:Graphics) : void
+}
+abstract Shape {
+  #point1 : Point
+  #point2 : Point
+  #color : Color
+  #strokeWidth : double
+  #selected : boolean
+  +draw(g:Graphics) : void
+  +drawSelectionIndicator(g:Graphics) : void
+  {abstract} +drawShape(g:Graphics) : void
+  +getPosition() : Point
+  +getSize() : Point
+  +includes(p:Point) : boolean
+  +move(x:int, y:int) : void
+  +setPoint2(p:Point) : void
+  +setColor(c:Color) : void
+  +toString() : String
+}
+abstract FillableShape {
+  #filled : boolean
+  +FillableShape(xpos:int, ypos:int) : FillableShape {}
+  +drawShape(g:Graphics) : void
+  {abstract} +drawFilled(g:Graphics) : void
+  {abstract} +drawNonFilled(g:Graphics) : void
+}
+class Text {
+  -text : String
+  -font : Font
+  +Text(x:int, y:int, fontSize:int) : Text
+  +drawShape(g:Graphics) : void
+}
+}
+
+package actions {
+class AddAction {
+  +execute() : void
+}
+class ColorAction {
+  +execute() : void
+}
+class DeleteAction {
+  +execute() : void
+}
+class UndoManager {
+  +addAction(action:DrawAction) : void
+  +undo() : void
+  +redo() : void
+  +canUndo() : boolean
+}
+interface DrawAction {
+  {abstract} +execute() : void
+  {abstract} +undo() : void
+  {abstract} +redo() : void
+}
+class MoveAction {
+  +execute() : void
+}
+class FillAction {
+  +execute() : void
+}
+}
+
+package logic {
+class Selection {
+  +add(s:Shape) : void
+  +empty() : void
+  +clone() : Selection
+  +contains(s:Shape) : boolean
+  +isEmty() : boolean
+}
+class DrawingController {
+  +addShape(s:Shape) : void
+  +selectAll() : void
+  +deleteSelectedShapes() : void
+  +recordMovement(movement:Point) : void
+  +undo() : void
+  +redo() : void
+  +setTool(t:Tool) : void
+  +getTool() : Tool
+  +getDrawing() : void
+}
+class Drawing {
+  +insertShape(s:Shape) : void
+  +removeShape(s:Shape) : void
+  +getShapeAt(p:Point) : Shape
+  +paintComponent(g:Graphics) : void
+}
+class DrawIO {
+  +open(f:File, c:DrawingController) : void
+  +save(f:File, c:DrawingController) : void
+  +export(f:File, c:DrawingController) : void
+}
+}
+
+package GUI {
+class MenuListener 
+class MouseListener {
+  +mousePressed(m:MouseEvent) : void
+  +mouseReleased(m:MouseEvent) : void
+  +mouseMoved(m:MouseEvent) : void
+  +mouseDragged(m:MouseEvent) : void
+}
+class NewDrawingDialog 
+class ToolBox {
+  +actionPerformed(e:ActionEvent) : void
+  +getColor() : Color
+  +getFill() : boolean
+  +getFontSize() : int
+  +setColor(c:Color) : void
+  +setFill(f:boolean) : void
+  +setFontSize(size:int) : void
+}
+class DrawingContainer 
+class DrawGUI 
+class StatusBar 
+class MainMenu 
+}
+
+class ColorDialog 
+FillableShape <|-- Circle
+Shape <|-- FillableShape
+Shape <|-- Line
+FillableShape <|-- Rectangle
+Shape <|-- Text
+AddAction ..|> DrawAction
+MoveAction ..|> DrawAction
+ColorAction ..|> DrawAction
+DeleteAction ..|> DrawAction
+FillAction ..|> DrawAction
+Drawing ..|> Iterable
+MouseAdapter <|-- MouseListener
+DrawingController *-- UndoManager
+DrawingController *-- Selection
+DrawGUI *--> DrawingContainer
+DrawGUI *--> StatusBar
+DrawGUI *--> ToolBox
+DrawGUI *--> MainMenu
+MainMenu *--> MenuListener
+JDialog <|-- NewDrawingDialog
+MenuListener ..> DrawIO : use
+DrawingController ..> DrawAction : create
+MenuListener --> DrawingController
+MenuListener ..> NewDrawingDialog : use
+JMenuBar <|-- MainMenu
+MouseListener --> DrawingController
+MouseListener --> ToolBox
+MouseListener ..> Shape : create
+ToolBox --> DrawingController
+JPanel <|-- DrawingContainer
+DrawingController --> "+ drawing" Drawing
+MenuListener ..> JFileChooser : use
+Drawing *--> Shape
+Selection *--> Shape
+MoveAction *--> Selection
+DeleteAction *--> Selection
+FillAction *--> Selection
+JDialog <|-- ColorDialog
+JFrame <|-- DrawGUI
+JPanel <|-- Drawing
+MenuListener ..|> ActionListener
+JLabel <|-- StatusBar
+JToolBar <|-- ToolBox
+DrawingContainer *--> Drawing
+DrawingController --> DrawGUI
+UndoManager *--> DrawAction
+AddAction --> Drawing
+ColorAction --> Shape
+DeleteAction --> Drawing
+MoveAction --> Shape
+FillAction --> FillableShape
+JPanel *-- Graphics
+ColorAction --> Color : oldColor >
+ColorAction --> Color : newColor >
+DrawIO ..> BufferedWriter : use
+Selection ..|> Iterable
+
+note "xor" as note_wv7w_a08d4a2316a47d9075ba36b44291bef3
+note "xor" as note_1var4_2383885571d35e56e9ee3887f8bb1a0e
+note "xor" as note_1yjgr_2383885571d35e56e9ee3887f8bb1a0e
+note "xor" as note_1yrjf_2383885571d35e56e9ee3887f8bb1a0e
+note "and" as note_2aawd_2383885571d35e56e9ee3887f8bb1a0e
+@enduml
