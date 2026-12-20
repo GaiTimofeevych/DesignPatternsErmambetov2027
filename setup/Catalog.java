@@ -43,6 +43,9 @@ public final class Catalog {
                 p -> p.rgb() + ";" + (p.filled() ? 1 : 0) + ";" +
                         String.join(" ",p.points().stream().map(DrawFormat::coords).toList()));
 
+        add(new DiamondTool(), "diamond", 5,
+                a -> new Diamond(point(a[1]),point(a[2]),number(a[3]),flag(a[4])), DrawFormat::area);
+
         tools.seal(format.types());
         format.seal();
     }
