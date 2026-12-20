@@ -1,0 +1,38 @@
+@startuml
+title ЛР6 • Проект завершения контура
+actor Пользователь as U
+participant Interaction as I
+participant Building as S
+participant "PolygonTool.Builder" as B
+participant Controller as C
+participant Drawing as D
+participant DrawGUI as V
+loop после первой точки
+U -> I : щелчок
+I -> S : press(point,shift,style)
+S -> B : press(point)
+S -> B : result()
+B --> S : пусто
+end
+alt Enter или правая кнопка
+U -> I : подтвердить
+I -> S : finish()
+S -> B : finish()
+S -> B : result()
+alt от трёх разных вершин, не все на одной прямой
+B --> S : Polygon
+opt активный сеанс и ожидаемый тип с верной политикой заливки
+S -> I : cancel()
+I -> C : endGesture(owner)
+S -> C : add(polygon)
+C -> D : add(polygon)
+D -> V : changed(diff)
+end
+else построение не закончено
+B --> S : пусто, черновик сохранён
+end
+else Esc или смена инструмента
+U -> I : отменить
+I -> I : cancel()
+end
+@enduml

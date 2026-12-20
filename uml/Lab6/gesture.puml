@@ -1,0 +1,18 @@
+@startuml
+title ЛР6 • Проект состояний взаимодействия
+[*] --> Ready
+Ready --> Building : первая вершина и доступный жест
+Building --> Building : press / добавить уникальную точку
+Building --> Building : hover / обновить курсор
+Building --> Building : release или неверный finish
+Building --> Ready : finish [допустим] / запрос add
+Building --> Ready : Esc, смена инструмента
+Ready --> Moving : выбор фигуры
+Moving --> Moving : hover / временный сдвиг
+Moving --> Ready : release / запрос move
+Moving --> Ready : Esc, смена инструмента
+note right of Building
+  Undo и Redo недоступны до окончания жеста.
+  Замена документа создаёт новый сеанс.
+end note
+@enduml
