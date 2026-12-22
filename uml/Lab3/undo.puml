@@ -1,33 +1,40 @@
 @startuml
-title ЛР3 • Удаление слоёв 0 и 2 и откат
-actor "Пользователь" as U
-participant DrawingController as UI
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam ArrowColor #375774
+skinparam ClassBackgroundColor #F2F7FB
+skinparam ClassBorderColor #375774
+skinparam ranksep 45
+hide empty members
+title ЛР3. Удаление, отмена и повтор одной группы
+
 participant Drawing as D
-participant Command as C
+participant History as H
+participant "delete : Command.Delete" as Q
 participant ShapeList as L
-participant "listener : Consumer" as V
-U -> UI : удалить выделение через меню
-UI -> D : delete([0,2])
-D -> L : plan(group, s -> null)
-D -> C : execute(layers)
-C -> L : apply(удалить 2, затем 0)
-D -> D : publish(diff) после записи в done
-D -> V : accept(diff)
-U -> UI : отдельно выбрать отмену
-UI -> D : undo()
-alt есть команда
-D -> C : undo(layers)
-C -> L : apply(вставить 0, затем 2)
-D -> D : publish(diff) после записи в undone
-D -> V : accept(обратный diff)
-else история пуста
-D --> UI : без изменений
-end
-U -> UI : отдельно выбрать повтор
-UI -> D : redo()
-opt есть отменённая команда
-D -> C : execute(layers)
-C -> L : удалить повторно
-D -> V : accept(прямой diff)
-end
+participant ChangePublisher as P
+D -> H : execute(delete)
+H -> Q : execute(layers, 3, 4)
+Q -> L : plan([0, 2], удалить)
+Q -> L : apply(удалить 2, затем 0)
+Q --> H : Diff 3 → 4
+H -> H : в done, очистить undone
+H --> D : Diff 3 → 4
+D -> P : publish(diff)
+== Отмена ==
+D -> H : undo()
+H -> Q : undo(layers)
+Q -> L : apply(вернуть 0, затем 2)
+H -> H : done → undone
+H --> D : Diff 4 → 3
+D -> P : publish(diff)
+== Повтор ==
+D -> H : redo()
+H -> Q : redo(layers)
+Q -> L : apply(тот же пакет удаления)
+H -> H : undone → done
+H --> D : Diff 3 → 4
+D -> P : publish(diff)
+
 @enduml

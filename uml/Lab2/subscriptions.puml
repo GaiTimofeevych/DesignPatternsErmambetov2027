@@ -1,0 +1,49 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam ArrowColor #375774
+skinparam ClassBackgroundColor #F2F7FB
+skinparam ClassBorderColor #375774
+skinparam ranksep 45
+hide empty members
+title ЛР2. Подписчик и издатель
+
+package "logic • контракт модели" {
+ interface Publisher {
+  + subscribe(listener : Subscriber)
+  + unsubscribe(listener : Subscriber)
+ }
+ interface Subscriber {
+  + changed(diff : Diff)
+ }
+ class ChangePublisher {
+  - listeners : Set<Subscriber>
+  ~ publish(diff : Diff)
+ }
+ class Diff <<record>> {
+  + from : long
+  + to : long
+ }
+ class "Diff.Change" as Change <<record>> {
+  + index : int
+  + before : Shape [0..1]
+  + after : Shape [0..1]
+ }
+ class Drawing
+ Drawing ..|> Publisher
+ ChangePublisher ..|> Publisher
+ Drawing *-- "1" ChangePublisher : events
+ ChangePublisher --> "0..*" Subscriber : listeners
+ Subscriber ..> Diff : читает
+ Diff --> "1..*" Change : changes
+}
+class CanvasPanel
+CanvasPanel ..|> Subscriber
+LegacyHistory ..|> Subscriber
+DrawingController ..> Drawing : install и подписка панели
+LegacyHistory ..> Drawing : подписка адаптера
+note bottom of CanvasPanel : changed → repaint
+note bottom of LegacyHistory : changed → addAction вне повтора
+
+@enduml
