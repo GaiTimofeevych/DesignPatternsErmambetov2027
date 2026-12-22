@@ -1,0 +1,35 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam ArrowColor #375774
+skinparam ClassBackgroundColor #F2F7FB
+skinparam ClassBorderColor #375774
+skinparam ranksep 45
+hide empty members
+title ЛР4. Интерфейсы между компонентами
+
+component "gui\nDrawGUI, CanvasPanel, SwingDialogs" as G
+component "view\nInteraction, Tool, Scene" as V
+component "app\nController" as C
+component "setup\nCatalog" as S
+package "Модель" {
+ component "logic\nDrawing, History, DrawFormat" as M
+ component "shapes\nShape, Pt" as P
+}
+G ..> S : создать комплект
+G ..> V : ввод и вывод через Ink
+G ..> C : запросы, Dialogs, Png
+V ..> C : Gesture, Selection, действия
+V ..> M : Drawing.Read
+G ..> M : Subscriber, Diff, Read
+C ..> M : операции, версии, формат
+S ..> V : Tools.register
+S ..> M : DrawFormat.register
+M ..> P : данные и геометрия
+note bottom of P
+  Типы Shape и Pt доступны клиентам модели.
+  Внешние зависимости модели ограничены java.base.
+end note
+
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam ArrowColor #375774
+skinparam ClassBackgroundColor #F2F7FB
+skinparam ClassBorderColor #375774
+skinparam ranksep 45
+hide empty members
+title ЛР2. Контракты модели и внешние клиенты
+
+package "Внешняя часть" {
+ component "gui\nDrawingController, CanvasPanel" as UI
+ component "logic.LegacyHistory\nадаптер ЛР2" as Adapter
+ component "actions\nUndoManager, DrawAction" as Legacy
+}
+package "Модель • только java.base" {
+ component "logic.Drawing\nсостояние и операции" as D
+ component "logic.ShapeList\nслои и снимки" as L
+ component "logic.ChangePublisher\nPublisher, Subscriber, Diff" as P
+ component "shapes\nShape, Pt" as S
+ component "logic.DrawFormat\nтекстовый формат" as F
+}
+UI ..> D : add, move, delete, style\niterator, hit
+UI ..> Adapter : undo, redo
+Adapter ..> Legacy : addAction
+Adapter ..> D : subscribe, edit
+UI ..> P : реализует Subscriber
+D ..> L : plan, apply, snapshot
+D ..> P : subscribe, publish
+F ..> D : encode, decode
+F ..> S : создаёт фигуры
+L ..> S : хранит значения
+note bottom of P
+  После правки уведомляет Subscriber.changed(diff).
+  Обратной зависимости от gui нет.
+end note
+
+@enduml

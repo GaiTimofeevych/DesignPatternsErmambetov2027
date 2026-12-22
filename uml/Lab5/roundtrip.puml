@@ -1,5 +1,5 @@
 @startuml
-title ЛР7 • Сохранение и повторный показ контура
+title ЛР5 • Сохранение и повторный показ контура
 actor Пользователь as U
 participant DrawGUI as UI
 participant Controller as C

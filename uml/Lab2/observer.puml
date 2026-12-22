@@ -1,20 +1,38 @@
 @startuml
-title ЛР2 • Перенос без изменения фигур на месте
-participant MouseListener as UI
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam ArrowColor #375774
+skinparam ClassBackgroundColor #F2F7FB
+skinparam ClassBorderColor #375774
+skinparam ranksep 45
+hide empty members
+title ЛР2. Подписка и одно событие на группу
+
+participant MouseListener
+participant DrawingController as UI
 participant Drawing as D
 participant ShapeList as L
-participant Shape as S
-participant "listener : Consumer" as V
-UI -> D : move(group, dx, dy)
-D -> L : plan(group, operation)
-loop уникальные индексы
-L -> S : move(dx,dy)
-S --> L : новое или прежнее значение
+participant ChangePublisher as P
+participant LegacyHistory as H
+participant CanvasPanel as V
+H -> D : subscribe(this)
+D -> P : subscribe(H)
+UI -> D : subscribe(panel)
+D -> P : subscribe(V)
+== Перенос двух слоёв ==
+MouseListener -> D : move([0, 2], dx, dy)
+D -> L : plan(group, преобразование)
+L --> D : проверенный список изменений
+opt есть изменения
+ D -> L : apply(changes)
+ D -> P : publish(Diff с новой версией)
+ P -> H : changed(diff)
+ P -> V : changed(diff)
+ V -> V : repaint()
 end
-alt есть изменения
-D -> L : apply(changes)
-D -> V : accept(Diff)
-else пустая группа или нулевой сдвиг
-D --> UI : без события
-end
+== Смена документа ==
+UI -> D : unsubscribe(panel)
+D -> P : unsubscribe(V)
+
 @enduml

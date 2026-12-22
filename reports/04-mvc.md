@@ -1,10 +1,10 @@
 # ЛР4. MVC и инструменты
 
-[Controller](../uml/Lab4/controller.svg) · [Состояния приложения](../uml/Lab4/states.svg) · [State](../uml/Lab4/interaction.svg) · [Bridge](../uml/Lab4/bridge.svg) · [Tool](../uml/Lab4/tools.svg)
+[Astah](../uml/Lab4/Lab4.asta) · [Компоненты](../uml/Lab4/components.svg) · [Controller](../uml/Lab4/controller.svg) · [Состояния приложения](../uml/Lab4/states.svg) · [State](../uml/Lab4/interaction.svg) · [Bridge](../uml/Lab4/bridge.svg) · [Tool](../uml/Lab4/tools.svg)
 
 | Компонент | Ответственность |
 | --- | --- |
-| Model | Drawing хранит рисунок и историю. Drawing.Read предоставляет доступ к слоям и подписке на Diff. |
+| Model | Drawing координирует правки. History ведёт стеки команд. Drawing.Read предоставляет доступ к слоям и подписке на Diff. |
 | View | DrawGUI и CanvasPanel отображают рисунок. Interaction обрабатывает ввод и показывает предварительный результат. |
 | Controller | Управляет доступом к операциям, выделением, заменой документа и файлами. |
 

@@ -3,10 +3,22 @@ title Draw • Состояние и версии
 class "Drawing.Read" as Read
 skinparam nodesep 68
 skinparam ranksep 55
-interface "Consumer<Diff>" as Subscriber
+interface Subscriber {
+  + changed(diff)
+}
+interface Publisher {
+  + subscribe(listener)
+  + unsubscribe(listener)
+}
+class History {
+  - done, undone : Deque<Command>
+  - version, lastId : long
+  ~ execute(command)
+  ~ undo()
+  ~ redo()
+}
 class Drawing {
-  - version : long
-  - lastId : long
+  + version() : long
   + iterator()
   + add(shape)
   + delete(group)
@@ -32,8 +44,9 @@ abstract class Shape {
   {abstract} # copy(points,rgb,filled)
   {abstract} + includes(point)
 }
-class Command {
-  ~ execute(receiver)
+abstract class Command {
+  ~ execute(receiver, from, to)
+  ~ redo(receiver)
   ~ undo(receiver)
 }
 class Diff {
@@ -43,13 +56,25 @@ class Diff {
 }
 Drawing *-- "1" ShapeList
 Drawing *-- "1" Read
-Drawing *-- "0..*" Command : done или undone
+Drawing *-- "1" History
+History *-- "0..*" Command : done или undone
+History --> ShapeList : receiver
+Command <|-- Add
+abstract class Group
+Command <|-- Group
+Group <|-- Delete
+Group <|-- Move
+Group <|-- Style
 ShapeList --> "0..*" Shape : {ordered}
-Drawing --> "0..*" Subscriber : подписка
+Drawing ..|> Publisher
+Read ..|> Publisher
+Drawing *-- ChangePublisher
+ChangePublisher ..|> Publisher
+ChangePublisher --> "0..*" Subscriber : подписка
 Command ..> ShapeList : apply
 Command ..> Diff
 Diff --> "1..*" Change
-Command --> "1..*" Change
+Command --> "0..1" Diff : result
 Change --> "0..1" Shape : before
 Change --> "0..1" Shape : after
 DrawFormat ..> Drawing
