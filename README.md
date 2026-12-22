@@ -13,9 +13,7 @@
 | [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | Отделение модели. Iterator и Observer |
 | [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | Command. Undo/Redo |
 | [ЛР4](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab4) | MVC. State, Bridge и Tool |
-| [ЛР5](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5) | Зачётное задание |
-| [ЛР6](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab6) | Проектирование точки расширения |
-| [ЛР7](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab7) | Реализация многоугольника |
+| [ЛР5](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5) | Зачётное задание. Проектирование и реализация многоугольника |
 
 ## Запуск
 
