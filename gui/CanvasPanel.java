@@ -7,7 +7,9 @@ import java.awt.image.BufferedImage;
 import shapes.Shape;
 import shapes.*;
 
-public class CanvasPanel extends JPanel {
+public class CanvasPanel extends JPanel implements logic.Subscriber {
+    @Override public void changed(logic.Diff diff) { repaint(); }
+
     private final DrawingController c;
     Shape draft;
     int dx,dy;
