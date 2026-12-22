@@ -1,28 +1,80 @@
 @startuml
-title ЛР3 • Одна команда хранит один пакет
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam ArrowColor #375774
+skinparam ClassBackgroundColor #F2F7FB
+skinparam ClassBorderColor #375774
+skinparam ranksep 45
+hide empty members
+title ЛР3. Кто хранит историю и выполняет команды
+
 class Drawing {
-  - version
-  - lastId
-  + undo()
-  + redo()
-  - edit(changes)
+ + add(shape)
+ + delete(group)
+ + move(group, dx, dy)
+ + style(group, rgb, fill)
+ + undo()
+ + redo()
 }
-class Command <<record>> {
-  + from
-  + to
-  ~ execute(receiver) : Diff
-  ~ undo(receiver) : Diff
+class History {
+ - done : Deque<Command>
+ - undone : Deque<Command>
+ - version : long
+ - lastId : long
+ ~ execute(command) : Diff
+ ~ undo() : Diff
+ ~ redo() : Diff
+ ~ canUndo() : boolean
+ ~ canRedo() : boolean
 }
-class Change <<record>> {
-  + index
-  + before : Shape
-  + after : Shape
-  ~ reverse()
+abstract class Command {
+ ~ execute(receiver, from, to) : Diff
+ ~ undo(receiver) : Diff
+ ~ redo(receiver) : Diff
+ {abstract} ~ plan(receiver) : List<Change>
 }
-Drawing *-- "0..*" Command : done или undone
-Drawing *-- "1" ShapeList
+abstract class Group {
+ - group : List<Integer>
+ ~ plan(receiver) : List<Change>
+ {abstract} ~ transform(shape) : Shape
+}
+class Add {
+ - shape : Shape
+ ~ plan(receiver) : List<Change>
+}
+class Delete {
+ ~ transform(shape) : Shape [0..1]
+}
+class Move {
+ - dx, dy : int
+ ~ transform(shape) : Shape
+}
+class Style {
+ - rgb : Integer
+ - fill : Boolean
+ ~ transform(shape) : Shape
+}
+class ShapeList {
+ ~ plan(group, operation)
+ ~ apply(changes)
+}
+class Diff <<record>> {
+ + from, to : long
+ + changes : List<Change>
+}
+Drawing *-- "1" History : history
+Drawing *-- "1" ChangePublisher : events
+Drawing *-- "1" ShapeList : layers
+History --> "1" ShapeList : receiver
+History *-- "0..*" Command : done или undone
+Command --> "0..1" Diff : result
 Command ..> ShapeList : apply
-Command --> "1..*" Change
-Diff --> "1..*" Change
-Command ..> Diff
+Command <|-- Add
+Command <|-- Group
+Group <|-- Delete
+Group <|-- Move
+Group <|-- Style
+note bottom of Delete : Возвращает null для удаления слоя.
+
 @enduml

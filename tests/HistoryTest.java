@@ -7,6 +7,20 @@ import static tests.AllTests.*;
 
 final class HistoryTest {
     static void run() {
+        Drawing isolated = new Drawing(80,80);
+        isolated.add(BOX);
+        var selection = new ArrayList<>(List.of(0));
+        isolated.move(selection, 5, 6);
+        Shape moved = isolated.get(0);
+        selection.clear();
+        isolated.undo();
+        isolated.redo();
+        check(isolated.get(0)==moved, "redo ignores subsequent selection changes");
+        isolated.undo();
+        isolated.style(List.of(0), null, BOX.filled());
+        check(isolated.canRedo(), "no-op style keeps redo");
+        isolated.delete(List.of(0));
+        check(!isolated.canRedo() && isolated.version()==3, "new branch after undo");
         Drawing d = new Drawing(80,80);
         List<Diff> log = new ArrayList<>();
         d.subscribe(diff -> {
