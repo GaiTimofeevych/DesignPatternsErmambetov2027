@@ -22,11 +22,12 @@ public class DrawingController {
 
     public void newDrawing(Dimension size) { install(new Drawing(size.width,size.height)); }
     public void install(Drawing next) {
+        if (drawing != null) drawing.unsubscribe(panel);
         drawing = next;
         history = new LegacyHistory(next);
         selection.clear();
         panel = new CanvasPanel(this);
-        drawing.subscribe(diff -> panel.repaint());
+        drawing.subscribe(panel);
         gui.updateDrawing();
     }
 
