@@ -1,5 +1,5 @@
 @startuml
-title ЛР6 • Проект завершения контура
+title ЛР5 • Проект завершения контура
 actor Пользователь as U
 participant Interaction as I
 participant Building as S

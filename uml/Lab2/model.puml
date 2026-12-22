@@ -1,45 +1,72 @@
 @startuml
-title ЛР2 • Независимый рисунок
-interface "Consumer<Diff>" as Subscriber
-interface "Iterable<Shape>" as IteratorSource
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam ArrowColor #375774
+skinparam ClassBackgroundColor #F2F7FB
+skinparam ClassBorderColor #375774
+skinparam ranksep 45
+hide empty members
+title ЛР2. Модель рисунка и обход слоёв
+
+interface "Iterable<Shape>" as It {
+ + iterator() : Iterator<Shape>
+}
 class Drawing {
-  - version : long
-  + add(shape)
-  + move(group, dx, dy)
-  + delete(group)
-  + subscribe(listener)
-  + iterator()
+ - width, height : int
+ - version : long
+ + get(index) : Shape
+ + hit(p) : int
+ + add(shape)
+ + move(group, dx, dy)
+ + delete(group)
+ + style(group, rgb, fill)
+ + iterator() : Iterator<Shape>
 }
 class ShapeList {
-  - layers
-  ~ plan(group, operation)
-  ~ apply(changes)
-  ~ snapshot()
+ - layers : List<Shape>
+ ~ plan(group, operation) : List<Change>
+ ~ apply(changes)
+ ~ snapshot() : List<Shape>
+}
+class DrawFormat {
+ + encode(drawing) : String
+ + decode(text) : Drawing
 }
 abstract class Shape {
-  - points
-  - filled : boolean
-  + fillable()
-  + filled()
-  + style(color,fill)
-  + move(dx,dy)
-  {abstract} # copy(points,rgb,fill)
-  {abstract} + includes(point)
+ - rgb : int
+ - filled : boolean
+ + fillable() : boolean
+ + filled() : boolean
+ + move(dx,dy) : Shape
+ + style(rgb,fill) : Shape
+ {abstract} # copy(points,rgb,filled) : Shape
+ {abstract} + includes(p) : boolean
 }
-class Diff {
-  + from
-  + to
-  + changes
+class Pt <<record>> {
+ + x : int
+ + y : int
+ + plus(dx,dy) : Pt
 }
-Drawing ..|> IteratorSource
-Drawing *-- "1" ShapeList
-ShapeList --> "0..*" Shape : {ordered}
-Drawing --> "0..*" Subscriber : listeners
-Drawing ..> Diff
-DrawFormat ..> Drawing : encode / decode
-Shape --> "1..*" Pt : опорные точки
+Drawing ..|> It
+interface Publisher
+Drawing ..|> Publisher
+Drawing *-- "1" ChangePublisher : events
+DrawFormat ..> Drawing : восстанавливает
+Drawing *-- "1" ShapeList : layers
+ShapeList --> "0..*" Shape : упорядочены
+Shape --> "1..*" Pt : points
 Shape <|-- Line
 Shape <|-- Text
-Shape <|-- Circle
 Shape <|-- Rectangle
+Shape <|-- Circle
+note right of ShapeList
+  Итератор читает снимок.
+  remove запрещён.
+end note
+note bottom of Circle
+  Circle и Rectangle разрешают заливку.
+  Line и Text сохраняют filled() = false.
+end note
+
 @enduml

@@ -1,5 +1,5 @@
 @startuml
-title ЛР6 • Проект типов для произвольного числа вершин
+title ЛР5 • Проект типов для произвольного числа вершин
 abstract class Shape
 class Polygon <<проект>> {
   + Polygon(points,rgb,fill)
