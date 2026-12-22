@@ -1,19 +1,19 @@
 @startuml
-title ЛР7 • Реализация ввода вершин
+title ЛР5 • Проект типов для произвольного числа вершин
 abstract class Shape
-class Polygon {
+class Polygon <<проект>> {
   + Polygon(points,rgb,fill)
   + fillable()
   # copy(points,rgb,fill)
   + includes(point)
 }
 abstract class Tool
-class PolygonTool {
+class PolygonTool <<проект>> {
   + begin(start,style)
   + paint(polygon,ink)
 }
 interface "Tool.Draft<Polygon>" as Draft
-class "PolygonTool.Builder" as Builder {
+class "PolygonTool.Builder" as Builder <<проект>> {
   - vertices
   - cursor : Pt
   + press(point)

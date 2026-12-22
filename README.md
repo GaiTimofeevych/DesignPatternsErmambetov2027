@@ -9,13 +9,11 @@
 | Работа | Содержание |
 | --- | --- |
 | [ЛР0](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0) | Исходный проект и UML-диаграммы, выданные преподавателями |
-| [ЛР1](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab1) | Анализ проектных ошибок · [Отчёт DOCX](reports/lab1_ermambetov.docx) |
-| [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | Отделение модели. Iterator и Observer |
-| [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | Command. Undo/Redo |
-| [ЛР4](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab4) | MVC. State, Bridge и Tool |
-| [ЛР5](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5) | Зачётное задание |
-| [ЛР6](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab6) | Проектирование точки расширения |
-| [ЛР7](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab7) | Реализация многоугольника |
+| [ЛР1](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab1) | Анализ проектных ошибок · [Анализ](reports/01-analysis.md) · [Отчёт DOCX](reports/lab1_ermambetov.docx) |
+| [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | Отделение модели. Iterator и Observer · [Отчёт](reports/02-model.md) · [Astah](uml/Lab2/Lab2.asta) |
+| [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | Command. Undo/Redo · [Отчёт](reports/03-history.md) · [Astah](uml/Lab3/Lab3.asta) |
+| [ЛР4](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab4) | MVC. State, Bridge и Tool · [Отчёт](reports/04-mvc.md) · [Astah](uml/Lab4/Lab4.asta) |
+| [ЛР5](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5) | Зачётное задание. Проектирование и реализация многоугольника · [Отчёт](reports/05-credit.md) · [Astah](uml/Lab5/Lab5.asta) |
 
 ## Запуск
 

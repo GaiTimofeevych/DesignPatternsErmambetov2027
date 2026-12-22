@@ -2,7 +2,6 @@ package tests;
 
 import java.nio.file.*;
 import java.util.*;
-import java.util.function.Consumer;
 import logic.*;
 import shapes.*;
 
@@ -31,10 +30,35 @@ public final class AllTests {
 
     static DrawFormat format() { return new setup.Catalog(Optional::empty).format(); }
 
+    private static void subscriptions() {
+        Drawing d = new Drawing(100,100);
+        Publisher publisher = d;
+        List<Diff> first = new ArrayList<>(), late = new ArrayList<>();
+        Subscriber second = late::add;
+        Subscriber once = new Subscriber() {
+            public void changed(Diff diff) {
+                first.add(diff);
+                publisher.unsubscribe(this);
+                publisher.subscribe(second);
+                rejects(IllegalStateException.class, () -> d.add(BOX));
+            }
+        };
+        publisher.subscribe(once);
+        publisher.subscribe(once);
+        d.add(LINE);
+        check(first.size()==1 && late.isEmpty(), "snapshot of unique subscribers");
+        d.add(BOX);
+        check(first.size()==1 && late.size()==1 && late.get(0).to()==d.version(), "next dispatch");
+        publisher.unsubscribe(second);
+        d.delete(List.of(0,1));
+        check(late.size()==1, "explicit detach");
+    }
+
     static void model() throws Exception {
+        subscriptions();
         Drawing d = new Drawing(200,100);
         List<Diff> events = new ArrayList<>();
-        Consumer<Diff> log = events::add;
+        Subscriber log = events::add;
         d.subscribe(log);
         d.add(LINE);
         var it = d.iterator();

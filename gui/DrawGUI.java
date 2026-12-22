@@ -5,7 +5,6 @@ import app.Controller.Action;
 import java.awt.*;
 import java.awt.event.*;
 import setup.Catalog;
-import java.util.function.Consumer;
 import javax.swing.*;
 import logic.*;
 import view.*;
@@ -18,7 +17,7 @@ public final class DrawGUI extends JPanel {
     private final JLabel status = new JLabel();
     private Drawing.Read document;
     private Interaction session;
-    private final Consumer<Diff> listener = this::changed;
+    private final Subscriber listener = this::changed;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {

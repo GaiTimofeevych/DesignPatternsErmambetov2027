@@ -17,15 +17,17 @@ def reference(name):
             return ref
     raise ValueError(f"Missing branch {name}. Use a full clone of the repository.")
 
+stages = ["lab0","lab1","lab2","lab3","lab4","lab5-analysis","lab5-design","lab5"]
+
 def verify(n):
-    branch = f"lab{n}"
+    branch = stages[n]
     ref = reference(branch)
     print(branch, git("rev-parse","--short",ref).decode().strip(), flush=True)
     if n:
-        subprocess.run(["git","merge-base","--is-ancestor",reference(f"lab{n-1}"),ref],check=True)
+        subprocess.run(["git","merge-base","--is-ancestor",reference(stages[n-1]),ref],check=True)
     if n in (5,6):
-        paths = git("diff","--name-only",reference(f"lab{n-1}"),ref).decode().splitlines()
-        if not paths or any(not p.startswith(f"uml/Lab{n}/") or not p.endswith((".puml",".svg")) for p in paths):
+        paths = git("diff","--name-only",reference(stages[n-1]),ref).decode().splitlines()
+        if not paths or any(not p.startswith("uml/Lab5/") or not p.endswith((".puml",".svg")) for p in paths):
             raise ValueError(paths)
     if n < 2:
         # Pin the original paths, modes and Git blob IDs without requiring a private tag.
@@ -55,6 +57,11 @@ def verify(n):
         if n>=2:
             core = [p for p in sources if p.parent.name in ("logic","shapes","actions")]
             run(*compiler,"--limit-modules","java.base","-d","model",*core)
+            if n==2:
+                independent = [p for p in core if p.parent.name!="actions" and p.name!="LegacyHistory.java"]
+                run(*compiler,"--limit-modules","java.base","-classpath","independent","-d","independent",*independent)
+            if n>=3 and not (root/"logic"/"History.java").exists():
+                raise ValueError("Missing History")
             if n>=4:
                 run(*compiler,"--limit-modules","java.base","-d","core",
                     *(p for p in sources if p.parent.name not in ("gui","tests")))
@@ -85,5 +92,5 @@ public class Smoke {
 if __name__=="__main__":
     for number in range(8):
         verify(number)
-    git("diff","--exit-code",reference("lab7"),reference("main"))
-    print("All stages PASS. lab7 and main have identical trees.")
+    git("diff","--exit-code",reference("lab5"),reference("main"))
+    print("All stages PASS. lab5 and main have identical trees.")
