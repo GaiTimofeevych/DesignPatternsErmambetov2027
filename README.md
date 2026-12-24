@@ -17,6 +17,8 @@
 
 [Состав пакетов ЛР4](uml/Lab4/structure.png) · [Компоненты](uml/Lab4/components.svg) · [Формат и файлы](uml/Lab4/files.svg) · [Открытие](uml/Lab4/open.svg) · [Сохранение](uml/Lab4/save.svg) · [Состояния приложения](uml/Lab4/states.svg)
 
+[Сцена и вывод](uml/Lab4/output.svg) · [Экспорт PNG](uml/Lab4/export.svg)
+
 ## Запуск
 
 Требуется JDK 17 или новее.

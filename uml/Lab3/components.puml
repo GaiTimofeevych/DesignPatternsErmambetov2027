@@ -18,7 +18,7 @@ title ЛР3. Зависимости пакетов
 component "gui\nDrawGUI · DrawingController\nCanvasPanel" as GUI
 package "Модель рисунка" #E2F3ED {
   component "logic\nDrawing · ShapeList · DrawFormat\nPublisher · Subscriber · ChangePublisher\nDiff · Diff.Change\nHistory · Command\nAdd · Group · Delete · Move · Style" as Core
-  component "shapes\nShape · Pt\nLine · Text · Rectangle · Circle" as Geometry
+  component "shapes\nShape · Pt · Bounds · Shift\nLine · Text · Rectangle · Circle" as Geometry
 }
 GUI ..> Core : запросы и подписка
 GUI ..> Geometry : ввод и показ

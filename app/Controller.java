@@ -8,6 +8,7 @@ import java.util.function.BooleanSupplier;
 import logic.*;
 import shapes.Pt;
 import shapes.Shape;
+import shapes.Shift;
 
 /** Single UI thread. Only private functions receive write access to the active model. */
 public final class Controller {
@@ -153,8 +154,8 @@ public final class Controller {
     public boolean delete(Selection group) {
         return current(group) && edit(Action.DELETE,() -> drawing.delete(group.indices()));
     }
-    public boolean move(Selection group, int dx, int dy) {
-        return current(group) && edit(Action.MOVE,() -> drawing.move(group.indices(),dx,dy));
+    public boolean move(Selection group, Shift shift) {
+        return current(group) && edit(Action.MOVE,() -> drawing.move(group.indices(),shift));
     }
     public boolean style(Selection group, Integer rgb, Boolean fill) {
         if (!current(group) || (rgb==null && fill==null)) return false;
