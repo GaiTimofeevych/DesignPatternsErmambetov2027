@@ -8,13 +8,19 @@ import shapes.Shape;
 import shapes.*;
 
 public class CanvasPanel extends JPanel implements logic.Subscriber {
-    @Override public void changed(logic.Diff diff) { repaint(); }
+    private final java.util.List<Shape> layers = new java.util.ArrayList<>();
+
+    @Override public void changed(logic.Diff diff) {
+        diff.applyTo(layers);
+        repaint();
+    }
 
     private final DrawingController c;
     Shape draft;
     int dx,dy;
     public CanvasPanel(DrawingController c) {
         this.c=c;
+        c.model().forEach(layers::add);
         setPreferredSize(new Dimension(c.model().width(),c.model().height()));
         setBackground(Color.WHITE);
     }
@@ -33,7 +39,7 @@ public class CanvasPanel extends JPanel implements logic.Subscriber {
     }
     private void paintShapes(Graphics2D g, boolean live) {
         int i=0;
-        for (Shape s:c.model()) {
+        for (Shape s:layers) {
             boolean selected=live && c.getSelection().contains(i++);
             Shape visible = s;
             if (selected) {

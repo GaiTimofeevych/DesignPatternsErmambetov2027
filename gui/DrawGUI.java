@@ -111,12 +111,15 @@ public class DrawGUI extends JFrame {
 
 	}
 
+	void syncFill() { tools.syncFill(); }
+
 	/**
 	 * Updates the GUI to show the Drawing instance that is currently controlled
 	 * by the DrawingController.
 	 */
 	public void updateDrawing() {
 
+		syncFill();
 		drawingContainer.setDrawing(controller.getDrawing());
 		scrollpane.setPreferredSize(new Dimension(drawingContainer
 				.getPreferredSize().width + 100, drawingContainer

@@ -3,11 +3,8 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
 
 import javax.swing.Box;
 import javax.swing.ButtonGroup;
@@ -15,54 +12,14 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
-import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import javax.swing.SpinnerNumberModel;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
-
-
-
-public class ToolBox extends JToolBar implements ActionListener,
-		ChangeListener, ItemListener {
-
-	class ColorDialog extends JDialog {
-		private static final long serialVersionUID = 0;
-
-		private JColorChooser colorChooser = new JColorChooser();
-		private JButton okButton = new JButton("OK");
-		private JButton cancelButton = new JButton("Cancel");
-
-		public ColorDialog(final ToolBox tb) {
-			setTitle("Color Dialog");
-			setLayout(new BorderLayout());
-			add(colorChooser, BorderLayout.NORTH);
-			JPanel jp = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-			jp.add(okButton);
-			jp.add(cancelButton);
-			add(jp, BorderLayout.SOUTH);
-			pack();
-			setVisible(true);
-			okButton.addActionListener(new ActionListener() {
-				public void actionPerformed(ActionEvent a) {
-					setVisible(false);
-					tb.setColor(colorChooser.getColor());
-					c.colorSelectedShapes(colorChooser.getColor());
-					c.getDrawing().repaint();
-				}
-			});
-			cancelButton.addActionListener(new ActionListener() {
-				public void actionPerformed(ActionEvent a) {
-					setVisible(false);
-				}
-			});
-		}
-	}
+public class ToolBox extends JToolBar implements ActionListener {
 
 	private static final long serialVersionUID = 1L;
 
@@ -85,7 +42,6 @@ public class ToolBox extends JToolBar implements ActionListener,
 	public ToolBox(DrawingController c) {
 		super("Tools", VERTICAL);
 		this.c = c;
-		// tool = Tool.LINE;
 		color = Color.BLACK;
 
 		select = new JToggleButton(new ImageIcon("img/cursor.png"));
@@ -108,13 +64,17 @@ public class ToolBox extends JToolBar implements ActionListener,
 		colorbutton.setToolTipText("Click to change drawing color");
 
 		fillCheckBox = new JCheckBox();
-		fillCheckBox.addItemListener(this);
+		fillCheckBox.setEnabled(false);
+		line.setSelected(true);
+		fillCheckBox.addActionListener(event -> {
+			if (c.getTool()==Tool.SELECT) c.fill(fillCheckBox.isSelected());
+			else fill = fillCheckBox.isSelected();
+		});
 
 		fontSpinner = new JSpinner(new SpinnerNumberModel(12, 6, 96, 1));
 		fontSpinner.setPreferredSize(new Dimension(0, 20));
 		fontSpinner.setMaximumSize(new Dimension(0, 20));
 		fontSpinner.setMinimumSize(new Dimension(0, 20));
-		fontSpinner.addChangeListener(this);
 
 		select.addActionListener(this);
 		line.addActionListener(this);
@@ -172,27 +132,36 @@ public class ToolBox extends JToolBar implements ActionListener,
 			c.getDrawing().repaint();
 		}
 
-		if (source.equals(circle)) {
-			c.setTool(Tool.CIRCLE);
+		if (source.equals(circle)) c.setTool(Tool.CIRCLE);
+		if (source.equals(line)) c.setTool(Tool.LINE);
+		if (source.equals(rectangle)) c.setTool(Tool.RECTANGLE);
+		if (source.equals(text)) c.setTool(Tool.TEXT);
+		if (source.equals(colorbutton)) {
+			Color selected = JColorChooser.showDialog(this, "Color", color);
+			if (selected != null) {
+				setColor(selected);
+				c.colorSelectedShapes(selected);
+			}
 		}
+		syncFill();
+	}
 
-		if (source.equals(line)) {
-			c.setTool(Tool.LINE);
-			fillCheckBox.setEnabled(false);
+	void syncFill() {
+		if (c.getTool()==Tool.SELECT) select.setSelected(true);
+		boolean enabled = c.getTool()==Tool.CIRCLE || c.getTool()==Tool.RECTANGLE;
+		boolean value = fill;
+		if (c.getTool()==Tool.SELECT) {
+			value = true;
+			for (int index : c.getSelection()) {
+				var shape = c.model().get(index);
+				if (shape.fillable()) {
+					enabled = true;
+					value &= shape.filled();
+				}
+			}
 		}
-		else {
-			fillCheckBox.setEnabled(true);
-		}
-
-		if (source.equals(rectangle)) {
-			c.setTool(Tool.RECTANGLE);
-		}
-		else if (source.equals(text)) {
-			c.setTool(Tool.TEXT);
-		}
-		else if (source.equals(colorbutton)) {
-			new ColorDialog(this);
-		}
+		fillCheckBox.setEnabled(enabled);
+		fillCheckBox.setSelected(enabled && value);
 	}
 
 	public Color getColor() {
@@ -207,43 +176,12 @@ public class ToolBox extends JToolBar implements ActionListener,
 		return (Integer) fontSpinner.getValue();
 	}
 
-	/**
-	 * Changes the fill status of all Selected Shapes when fill check box is
-	 * clicked.
-	 */
-	public void itemStateChanged(ItemEvent e) {
-		if (e.getStateChange() == ItemEvent.DESELECTED) {
-			fill = false;
-		}
-		else {
-			fill = true;
-		}
-
-		c.fill(fill);
-		c.getDrawing().repaint();
-
-	}
-
 	public void setColor(Color c) {
 		this.color = c;
 		colorbutton.setBackground(color);
 	}
 
-	public void setFill(boolean f) {
-		fill = f;
-		fillCheckBox.removeItemListener(this);
-		fillCheckBox.setSelected(f);
-		fillCheckBox.addItemListener(this);
-	}
-
 	public void setFontSize(int size) {
 		fontSpinner.setValue(size);
 	}
-
-	@Override
-	public void stateChanged(ChangeEvent arg0) {
-		// TODO Auto-generated method stub
-
-	}
-
 }

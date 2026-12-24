@@ -1,38 +1,32 @@
 @startuml
 skinparam shadowing false
-skinparam classAttributeIconSize 0
 skinparam defaultFontName Arial
-skinparam ArrowColor #375774
-skinparam ClassBackgroundColor #F2F7FB
-skinparam ClassBorderColor #375774
-skinparam ranksep 45
-hide empty members
-title ЛР2. Подписка и одно событие на группу
-
-participant MouseListener
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР2. Подписчики видят целую правку
 participant DrawingController as UI
 participant Drawing as D
 participant ShapeList as L
 participant ChangePublisher as P
 participant LegacyHistory as H
 participant CanvasPanel as V
-H -> D : subscribe(this)
-D -> P : subscribe(H)
-UI -> D : subscribe(panel)
-D -> P : subscribe(V)
-== Перенос двух слоёв ==
-MouseListener -> D : move([0, 2], dx, dy)
-D -> L : plan(group, преобразование)
-L --> D : проверенный список изменений
-opt есть изменения
- D -> L : apply(changes)
- D -> P : publish(Diff с новой версией)
- P -> H : changed(diff)
- P -> V : changed(diff)
- V -> V : repaint()
+== Установка документа ==
+H -> D : подписаться на изменения
+UI -> D : подписать панель
+D -> P : сохранить обе подписки
+== Удаление группы ==
+UI -> D : удалить выделенные слои
+D -> L : проверить индексы и подготовить группу
+alt все индексы допустимы и группа не пуста
+ D -> L : удалить слои от верхнего к нижнему
+ D -> P : один Diff после смены версии
+ P -> H : запомнить правку для отмены
+ P -> V : обновить отображаемые слои по Diff
+else ошибка или пустая группа
+ note over D,V : Рисунок и версия сохранены. Уведомлений нет.
 end
-== Смена документа ==
-UI -> D : unsubscribe(panel)
-D -> P : unsubscribe(V)
-
+== При замене ==
+UI -> D : отписать панель и адаптер истории
 @enduml

@@ -52,7 +52,44 @@ public final class AllTests {
         check(late.size()==1, "explicit detach");
     }
 
+    private static void projection() {
+        Drawing d = new Drawing(120,100);
+        List<Shape> layers = new ArrayList<>();
+        d.subscribe(diff -> {
+            diff.applyTo(layers);
+            check(layers.equals(snapshot(d)), "view matches committed layers");
+        });
+        d.add(BOX);
+        d.add(LINE);
+        d.add(OVAL);
+        d.move(List.of(2,0),1,2);
+        d.style(List.of(0,1,2),33,false);
+        d.delete(List.of(2,0));
+        check(layers.equals(List.of(d.get(0)))
+                && layers.get(0) instanceof Line, "nonadjacent removal");
+        layers.clear();
+        check(d.size()==1, "view owns no mutable model storage");
+    }
+
+    private static List<Shape> snapshot(Drawing d) {
+        List<Shape> snapshot = new ArrayList<>();
+        d.forEach(snapshot::add);
+        return snapshot;
+    }
+
+    private static void invalidWriters() {
+        Drawing d = new Drawing(120,100);
+        d.add(LINE);
+        for (String payload : Arrays.asList(null, "one\nx;two", "one\rx;two", "missing")) {
+            var format = new DrawFormat();
+            format.register("x",Line.class,3,fields -> LINE, shape -> payload);
+            rejects(IllegalArgumentException.class, () -> format.encode(d));
+        }
+    }
+
     static void model() throws Exception {
+        projection();
+        invalidWriters();
         subscriptions();
         Drawing d = new Drawing(200,100);
         List<Diff> events = new ArrayList<>();

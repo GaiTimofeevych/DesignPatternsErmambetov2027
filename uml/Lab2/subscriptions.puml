@@ -24,6 +24,8 @@ package "logic • контракт модели" {
  class Diff <<record>> {
   + from : long
   + to : long
+  + applyTo(layers)
+  + structural() : boolean
  }
  class "Diff.Change" as Change <<record>> {
   + index : int
@@ -43,7 +45,8 @@ CanvasPanel ..|> Subscriber
 LegacyHistory ..|> Subscriber
 DrawingController ..> Drawing : install и подписка панели
 LegacyHistory ..> Drawing : подписка адаптера
-note bottom of CanvasPanel : changed → repaint
+CanvasPanel ..> Diff : applyTo
+note bottom of CanvasPanel : Обновляет список видимых слоёв
 note bottom of LegacyHistory : changed → addAction вне повтора
 
 @enduml

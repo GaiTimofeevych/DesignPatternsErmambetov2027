@@ -1,7 +1,6 @@
 package logic;
 
 import java.util.*;
-import logic.Diff.Change;
 import shapes.*;
 
 /** Single-threaded document. Listeners may read or unsubscribe, never edit. */
@@ -56,6 +55,6 @@ public final class Drawing implements Iterable<Shape>, Publisher {
 
     void load(List<Shape> values) {
         if (size() != 0 || version() != 0 || canRedo() || editing) throw new IllegalStateException();
-        for (Shape s : values) layers.apply(List.of(new Change(size(), null, s)));
+        layers.load(values);
     }
 }

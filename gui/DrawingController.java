@@ -35,12 +35,19 @@ public class DrawingController {
     public Tool getTool() { return tool; }
     public void setTool(Tool t) { tool = t; }
     public void selectAll() {
+        tool = Tool.SELECT;
         for (int i=0; i<drawing.size(); i++) selection.add(i);
+        gui.syncFill();
         panel.repaint();
     }
-    public void deleteSelectedShapes() { drawing.delete(selection); selection.clear(); }
+    public void clearSelection() {
+        selection.clear();
+        gui.syncFill();
+        panel.repaint();
+    }
+    public void deleteSelectedShapes() { drawing.delete(selection); clearSelection(); }
     public void colorSelectedShapes(Color c) { drawing.style(selection, c.getRGB(), null); }
     public void fill(boolean value) { drawing.style(selection, null, value); }
-    public void undo() { selection.clear(); drawing.undo(); }
-    public void redo() { selection.clear(); drawing.redo(); }
+    public void undo() { clearSelection(); drawing.undo(); }
+    public void redo() { clearSelection(); drawing.redo(); }
 }
