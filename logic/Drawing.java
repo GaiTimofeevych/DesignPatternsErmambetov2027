@@ -56,19 +56,18 @@ public final class Drawing implements Iterable<Shape>, Publisher {
 
     void load(List<Shape> values) {
         if (size() != 0 || version != 0) throw new IllegalStateException();
-        for (Shape s : values) layers.apply(List.of(new Change(size(), null, s)));
+        layers.load(values);
     }
 
     void edit(List<Change> changes) {
         if (editing) throw new IllegalStateException("Вложенное изменение рисунка");
         if (changes.isEmpty()) return;
-        layers.apply(changes);
-        publish(new Diff(version, ++version, changes));
-    }
-
-    private void publish(Diff diff) {
+        Diff diff = new Diff(version, version + 1, changes);
         editing = true;
-        try { events.publish(diff); }
-        finally { editing = false; }
+        try {
+            layers.apply(diff);
+            version = diff.to();
+            events.publish(diff);
+        } finally { editing = false; }
     }
 }

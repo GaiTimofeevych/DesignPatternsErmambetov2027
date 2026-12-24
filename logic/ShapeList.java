@@ -28,17 +28,6 @@ final class ShapeList {
         return List.copyOf(changes);
     }
 
-    // Internal batches are homogeneous, unique and sorted by original layer.
-    void apply(List<Change> changes) {
-        if (changes.isEmpty()) return;
-        if (changes.get(0).after() == null) {
-            for (int i = changes.size()-1; i >= 0; i--)
-                layers.remove(changes.get(i).index());
-        } else {
-            for (Change c : changes) {
-                if (c.before() == null) layers.add(c.index(), c.after());
-                else layers.set(c.index(), c.after());
-            }
-        }
-    }
+    void apply(Diff diff) { diff.applyTo(layers); }
+    void load(List<Shape> values) { layers.addAll(values); }
 }

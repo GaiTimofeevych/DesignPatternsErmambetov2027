@@ -52,8 +52,7 @@ public class MenuListener implements ActionListener {
 		}
 
 		else if (cmd.equals("Clear selection")) {
-			controller.getSelection().clear();
-			controller.getDrawing().repaint();
+			controller.clearSelection();
 		}
 
 		else if (cmd.equals("Delete")) {

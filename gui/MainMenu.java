@@ -144,28 +144,28 @@ public class MainMenu extends JMenuBar {
 				"img/dialog-information.png"));
 
 		redo.setAccelerator(KeyStroke.getKeyStroke(
-				java.awt.event.KeyEvent.VK_Y, java.awt.Event.CTRL_MASK));
+				java.awt.event.KeyEvent.VK_Y, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		open.setAccelerator(KeyStroke.getKeyStroke(
-				java.awt.event.KeyEvent.VK_O, java.awt.Event.CTRL_MASK));
+				java.awt.event.KeyEvent.VK_O, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		newdrawing.setAccelerator(KeyStroke.getKeyStroke(
-				java.awt.event.KeyEvent.VK_N, java.awt.Event.CTRL_MASK));
+				java.awt.event.KeyEvent.VK_N, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		undo.setAccelerator(KeyStroke.getKeyStroke(
-				java.awt.event.KeyEvent.VK_Z, java.awt.Event.CTRL_MASK));
+				java.awt.event.KeyEvent.VK_Z, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		quit.setAccelerator(KeyStroke.getKeyStroke(
-				java.awt.event.KeyEvent.VK_Q, java.awt.Event.CTRL_MASK));
+				java.awt.event.KeyEvent.VK_Q, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		// saveas.setAccelerator(KeyStroke.getKeyStroke(
-		// java.awt.event.KeyEvent.VK_S, java.awt.Event.CTRL_MASK
+		// java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_DOWN_MASK
 		// | java.awt.Event.SHIFT_MASK));
 		// save.setAccelerator(KeyStroke.getKeyStroke(
-		// java.awt.event.KeyEvent.VK_S, java.awt.Event.CTRL_MASK));
+		// java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		export.setAccelerator(KeyStroke.getKeyStroke(
-				java.awt.event.KeyEvent.VK_E, java.awt.Event.CTRL_MASK));
+				java.awt.event.KeyEvent.VK_E, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		saveas.setAccelerator(KeyStroke.getKeyStroke(
-				java.awt.event.KeyEvent.VK_S, java.awt.Event.CTRL_MASK));
+				java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		clear.setAccelerator(KeyStroke.getKeyStroke(
-				java.awt.event.KeyEvent.VK_C, java.awt.Event.CTRL_MASK));
+				java.awt.event.KeyEvent.VK_C, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		all.setAccelerator(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_A,
-				java.awt.Event.CTRL_MASK));
+				java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		delete.setAccelerator(KeyStroke.getKeyStroke(
 				java.awt.event.KeyEvent.VK_DELETE, 0));
 

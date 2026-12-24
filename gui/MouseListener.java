@@ -12,6 +12,7 @@ public class MouseListener extends MouseAdapter {
     private Pt start;
     public MouseListener(DrawingController c, ToolBox tools) { this.c=c; this.tools=tools; }
     @Override public void mousePressed(MouseEvent e) {
+        if (e.getComponent()!=c.getDrawing()) return;
         start=new Pt(e.getX(),e.getY());
         if (c.getTool()==Tool.SELECT) {
             int i=c.model().hit(start);
@@ -20,10 +21,10 @@ public class MouseListener extends MouseAdapter {
             if (i>=0) {
                 Shape s=c.model().get(i);
                 tools.setColor(new java.awt.Color(s.rgb()));
-                if (group.isEmpty() && s.fillable()) tools.setFill(s.filled());
                 if (s instanceof Text t) tools.setFontSize(Math.max(6,Math.min(96,t.size())));
                 group.add(i);
             }
+            tools.syncFill();
             c.getDrawing().repaint();
         } else if(c.getTool()==Tool.TEXT) {
             String text=JOptionPane.showInputDialog("Text");
@@ -37,7 +38,7 @@ public class MouseListener extends MouseAdapter {
         }
     }
     @Override public void mouseDragged(MouseEvent e) {
-        if(start==null) return;
+        if(start==null || e.getComponent()!=c.getDrawing()) return;
         Pt end=new Pt(e.getX(),e.getY());
         if(end.equals(start) && c.getTool()!=Tool.SELECT) end=start.plus(25,25);
         var panel=c.getDrawing();
@@ -58,7 +59,7 @@ public class MouseListener extends MouseAdapter {
         panel.repaint();
     }
     @Override public void mouseReleased(MouseEvent e) {
-        if(start==null) return;
+        if(start==null || e.getComponent()!=c.getDrawing()) return;
         mouseDragged(e);
         var panel=c.getDrawing();
         if(panel.draft!=null) c.model().add(panel.draft);
