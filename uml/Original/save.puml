@@ -1,13 +1,31 @@
 @startuml
-title ЛР0 • Сохранение
-MenuListener -> DrawIO : save(file,controller)
-DrawIO -> DrawingController : getDrawing()
-DrawIO -> Drawing : getPreferredSize()
-DrawIO -> BufferedWriter : записать размеры
-DrawIO -> Drawing : iterator()
-loop по слоям
-DrawIO -> Iterator : next()
-DrawIO -> Shape : toString()
-DrawIO -> BufferedWriter : записать строку
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР0. Сохранение рисунка в файл
+actor Пользователь as U
+participant MenuListener as V
+participant DrawIO as F
+participant DrawingController as C
+participant Drawing as D
+participant "Файл .draw" as S
+U -> V : выбрать «Save as» и указать файл
+V -> F : сохранить документ
+F -> C : запросить текущий рисунок
+C --> F : рисунок
+F -> D : получить размеры холста
+F -> S : записать заголовок
+F -> D : запросить фигуры в порядке слоёв
+loop по одной записи на примитив
+ F -> S : дописать строку в формате фигуры
 end
 @enduml
