@@ -1,5 +1,6 @@
 package gui;
 
+import shapes.StyleChange;
 import logic.*;
 import actions.LegacyHistory;
 import gui.DrawGUI;
@@ -52,8 +53,8 @@ public class DrawingController {
         panel.repaint();
     }
     public void deleteSelectedShapes() { drawing.delete(selection); clearSelection(); }
-    public void colorSelectedShapes(Color c) { drawing.style(selection, c.getRGB(), null); }
-    public void fill(boolean value) { drawing.style(selection, null, value); }
+    public void colorSelectedShapes(Color c) { drawing.style(selection, StyleChange.color(c.getRGB())); }
+    public void fill(boolean value) { drawing.style(selection, StyleChange.fill(value)); }
     public void undo() { clearSelection(); history.undo(); }
     public void redo() { clearSelection(); history.redo(); }
 }

@@ -12,6 +12,24 @@ public final class Drawing implements Iterable<Shape>, Publisher {
     private boolean editing;
     private long version;
 
+    private final Read read = new Read();
+    public Read read() { return read; }
+
+    /** Stable live projection. This is a different object, never a castable Drawing. */
+    public final class Read implements Iterable<Shape>, Publisher {
+        private Read() {}
+        public int width() { return Drawing.this.width(); }
+        public int height() { return Drawing.this.height(); }
+        public int size() { return Drawing.this.size(); }
+        public Shape get(int index) { return Drawing.this.get(index); }
+        public int hit(Pt p) { return Drawing.this.hit(p); }
+        public long version() { return Drawing.this.version(); }
+        public List<Shape> snapshot() { return layers.snapshot(); }
+        public Iterator<Shape> iterator() { return Drawing.this.iterator(); }
+        public void subscribe(Subscriber listener) { Drawing.this.subscribe(listener); }
+        public void unsubscribe(Subscriber listener) { Drawing.this.unsubscribe(listener); }
+    }
+
     public Drawing(int width, int height) {
         if (width < 1 || height < 1 || width > 4096 || height > 4096)
             throw new IllegalArgumentException("Размер холста вне 1–4096");
@@ -42,8 +60,8 @@ public final class Drawing implements Iterable<Shape>, Publisher {
         edit(plan(group, s -> s.move(shift)));
     }
 
-    public void style(Collection<Integer> group, Integer rgb, Boolean fill) {
-        edit(plan(group, s -> s.style(rgb, fill)));
+    public void style(Collection<Integer> group, StyleChange change) {
+        edit(plan(group, s -> s.style(change)));
     }
 
     // An extension may call back into the document from Shape.copy or from an iterator.

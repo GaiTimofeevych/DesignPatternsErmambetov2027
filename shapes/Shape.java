@@ -6,7 +6,6 @@ import java.util.List;
 public abstract class Shape {
     private final List<Pt> points;
     private final int rgb;
-
     private final boolean filled;
 
     protected Shape(List<Pt> points, int rgb) {
@@ -32,9 +31,9 @@ public abstract class Shape {
         return checkedCopy(points.stream().map(shift::applyTo).toList(), rgb, filled());
     }
 
-    public final Shape style(Integer color, Boolean fill) {
-        int next = color == null ? rgb : color | 0xff000000;
-        boolean solid = fill == null || !fillable() ? filled() : fill;
+    public final Shape style(StyleChange change) {
+        int next = change.colorOf(this);
+        boolean solid = change.fillOf(this);
         return next == rgb && solid == filled() ? this : checkedCopy(points, next, solid);
     }
 
