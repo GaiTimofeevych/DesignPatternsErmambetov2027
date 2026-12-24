@@ -11,6 +11,7 @@ participant DrawGUI as V
 participant Controller as C
 participant Dialogs as A
 participant DrawFormat as F
+participant DrawingWriter as W
 participant FilesStore as S
 U -> V : Сохранить как
 V -> C : сохранить рисунок
@@ -21,8 +22,11 @@ loop выбор пути и повтор по решению пользоват�
   note over C,A : Путь и сохранённая версия прежние
  end
  C -> F : представить документ в формате .draw
+ F -> W : преобразовать снимок слоёв в текст
  alt данные пригодны для записи
-  C -> S : записать байты UTF-8
+  W --> F : заголовок и строки фигур
+  F --> C : текст .draw
+  C -> S : сохранить текст в UTF-8
   break запись успешна
    note over C : Запомнить путь и версию
   end

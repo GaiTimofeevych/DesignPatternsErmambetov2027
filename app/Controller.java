@@ -1,7 +1,6 @@
 package app;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.TreeSet;
@@ -39,7 +38,7 @@ public final class Controller {
     private final Subscriber updateSelection = diff ->
             select(diff.structural() ? Set.of() : selection.indices());
 
-    /** Notify after an edit and on both boundaries of a file operation. */
+    /** The view re-reads available actions after each stable change of state. */
     public void onStateChange(Runnable listener) { onStateChange = java.util.Objects.requireNonNull(listener); }
 
     public Controller(Dialogs dialogs, FilesStore files, DrawFormat format, Png png) {
@@ -63,6 +62,8 @@ public final class Controller {
 
     private void select(Set<Integer> indices) {
         selection = new Selection(document(),drawing.version(),indices);
+        // edit() and perform() already notify once their whole operation has finished.
+        if (!editing && !busy) onStateChange.run();
     }
 
     public void selectAll() {
@@ -88,12 +89,16 @@ public final class Controller {
 
     public Gesture beginGesture() {
         if (!available(Action.EDIT) || gesture!=null) return null;
-        gesture = new Gesture();
-        return gesture;
+        Gesture started = new Gesture();
+        gesture = started;
+        onStateChange.run();
+        return gesture==started ? started : null;
     }
 
     public void endGesture(Gesture owner) {
-        if (owner==gesture && available(Action.EDIT)) gesture = null;
+        if (owner==null || owner!=gesture || !available(Action.EDIT)) return;
+        gesture = null;
+        onStateChange.run();
     }
 
     public boolean available(Action action) {
@@ -171,14 +176,6 @@ public final class Controller {
         }
     }
 
-    private byte[] encode(Drawing.Read source) throws IOException {
-        var input = java.nio.CharBuffer.wrap(format.encode(source));
-        var buffer = StandardCharsets.UTF_8.newEncoder().encode(input);
-        byte[] bytes = new byte[buffer.remaining()];
-        buffer.get(bytes);
-        return bytes;
-    }
-
     private boolean write(Path target, boolean export) {
         Drawing.Read source = document();
         long version = source.version();
@@ -190,9 +187,11 @@ public final class Controller {
                 if (export && path!=null && files.same(target,path))
                     throw new IllegalArgumentException("Выберите другое имя для PNG");
                 if (ask && files.exists(target) && !dialogs.overwrite(target)) return false;
-                byte[] data = export ? png.render(source) : encode(source);
-                files.write(target,data);
-                if (export) return true;
+                if (export) {
+                    files.write(target, png.render(source));
+                    return true;
+                }
+                files.writeText(target, format.encode(source));
                 path = target;
                 saved = version;
                 return source==document() && source.version()==version;

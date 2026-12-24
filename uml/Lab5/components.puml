@@ -1,0 +1,41 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР5. Границы компонентов и их основные контракты
+component "gui\nDrawGUI · CanvasPanel · ToolBox\nSwingDialogs · SwingInk · PngExport" as G
+component "setup\nCatalog" as R
+component "app\nController · Dialogs · FilesStore" as C
+component "view\nInteraction · Tools · Tool · Draft\nScene · Ink · DragTool · TextTool\nPolygonTool · Builder" as V
+package "Модель рисунка" #E2F3ED {
+ component "logic\nDrawing · Read · ShapeList · History · Command\nPublisher · Subscriber · ChangePublisher · Diff\nDrawFormat · DrawingReader · DrawingWriter" as M
+ component "shapes\nPt · Shape · Line · Text\nCircle · Rectangle · Polygon" as S
+}
+G ..> R : сборка
+G ..> V : ввод и вывод
+G ..> C : запросы и диалоги
+G ..> M : Read и Diff
+R ..> V : регистрация инструментов
+R ..> M : пары чтения и записи
+R ..> S : классы фигур
+V ..> C : доступные действия
+V ..> M : чтение слоёв
+C ..> M : правки и формат
+M ..> S : геометрия
+note bottom of S
+  Значения Pt и Shape также используют
+  gui, view и app. Модель собирается с java.base.
+end note
+@enduml

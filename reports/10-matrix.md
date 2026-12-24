@@ -10,7 +10,7 @@
 |Версии и история|Потеря порядка при Undo|History, четыре команды и два стека|HistoryTest, Stress|
 |Инкапсуляция, наследование, полиморфизм|Состояние заливки и поддержка смешиваются|Shape.fillable, filled, checkedCopy, неизменяемые точки|AllTests, PolygonTest, Boundaries|
 |MVC, автомат и согласование|Обход через прямой запрос и старые индексы|Controller, Selection, Gesture, Read, Dialogs|AppTest.selection, PanelCheck.palette, [автомат](../uml/Lab4/states.svg)|
-|Сериализация и ошибки|Неверный ввод, запись с заменой символов|DrawFormat, строгий UTF-8, установка после проверки|AppTest.realDisk, badWriter, recovery|
+|Сериализация и ошибки|Неверный ввод, запись с заменой символов|DrawingWriter, DrawingReader, строгий UTF-8, установка после проверки|AppTest.fileRoundTrip, realDisk, badWriter, recovery|
 |Замена интерфейса|Модель зависела от Swing|Ink, Dialogs, Png, FilesStore и headless-ядро|Trace и подмены AppTest. Полный второй GUI не реализован.|
 |Инструменты, Builder, произвольные вершины|Кнопки знают типы, число точек фиксировано|Tools, Draft, PolygonTool, единый Catalog|PolygonTest, PanelCheck, experiment-diamond|
 |Этапы анализа и проектирования ЛР5|Преждевременный перенос Polygon|Только PUML и SVG, итоги в [review](../uml/Lab5/review.svg)|git diff lab4 lab5-design, verify.py|
@@ -21,7 +21,7 @@
 
 |Принцип|Конкретная проверка и граница применимости|
 |---|---|
-|SRP|ShapeList отвечает за порядок, Drawing за транзакцию, History за историю, DrawFormat за строки, FilesStore за доступ к диску. Падение чтения в AppTest не заменяет документ.|
+|SRP|ShapeList отвечает за порядок, Drawing за транзакцию, History за историю, DrawFormat за регистрацию, DrawingWriter за запись текста, DrawingReader за восстановление рисунка, FilesStore за доступ к диску. Падение чтения в AppTest не заменяет документ.|
 |OCP|В ветке experiment-diamond добавлены два класса и одна регистрация. Существующие файлы view и gui не меняются. Новый графический эффект за пределами Ink может потребовать расширить его.|
 |LSP|Обход через Shape сохраняет класс и стиль при переносе. Line и Text игнорируют неприменимую заливку. Ошибочная copy отвергается в Boundaries. Специфические поля проверяются отдельно.|
 |ISP|Ink получает операции вывода, Read не даёт правок, ввод подписи нужен только TextTool. Пустые фазы Draft остаются компромиссом.|

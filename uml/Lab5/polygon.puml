@@ -1,34 +1,96 @@
 @startuml
-title ЛР5 • Реализация ввода вершин
-abstract class Shape
-class Polygon {
-  + Polygon(points,rgb,fill)
-  + fillable()
-  # copy(points,rgb,fill)
-  + includes(point)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР5. Создание и отображение многоугольника
+package "setup" {
+ class Catalog {
+  - add(tool, tag, fields, reader, writer)
+ }
 }
-abstract class Tool
-class PolygonTool {
+package "logic" #E2F3ED {
+ class DrawFormat {
+  + register(tag, type, fields, read, write)
+  + encode(drawing : Read) : String
+  + decode(data : String) : Drawing
+ }
+}
+package "gui" {
+ class ToolBox
+}
+package "view" {
+ class Tools {
+  + all() : List
+  + paint(shape : Shape, ink : Ink)
+ }
+ abstract class "Tool<S>" as Tool {
+  {abstract} + begin(start, style) : Optional<Draft>
+  {abstract} + paint(shape : S, ink : Ink)
+ }
+ class PolygonTool {
   + begin(start,style)
   + paint(polygon,ink)
-}
-interface "Tool.Draft<Polygon>" as Draft
-class "PolygonTool.Builder" as Builder {
-  - vertices
+ }
+ interface "Tool.Draft<Polygon>" as Draft {
+  + press(point)
+  + preview(ink)
+  + finish()
+  + result() : Optional<Polygon>
+ }
+ class "PolygonTool.Builder" as Builder {
+  - vertices : Set<Pt>
   - cursor : Pt
   + press(point)
   + hover(point)
   + preview(ink)
   + finish()
   + result() : Optional<Polygon>
+ }
+ interface Ink {
+   + path(points, closed, rgb, fill)
+ }
+ Tools --> "0..*" Tool : по типу фигуры
+ Tool <|-- PolygonTool
+ Draft <|.. Builder
+ PolygonTool ..> Builder : создаёт в begin
+ PolygonTool ..> Ink : рисует контур
 }
-Shape <|-- Polygon
-Polygon --> "3..*" Pt : вершины {ordered}
-Tool <|-- PolygonTool
-Draft <|.. Builder
-PolygonTool ..> Builder : создаёт
-Builder ..> Polygon : finish
-Tools --> "0..*" Tool
-Catalog ..> PolygonTool : подключение
-Catalog ..> DrawFormat : тег poly
+package "shapes" #E2F3ED {
+ abstract class Shape
+ class Polygon {
+  + Polygon(points,rgb,fill)
+  + fillable()
+  # copy(points,rgb,fill)
+  + includes(point)
+ }
+ class Pt <<record>>
+ Shape <|-- Polygon
+ Shape --> "1..*" Pt : points {ordered}
+}
+ToolBox ..> Tools : строит кнопки
+Catalog --> "1" Tools : tools
+Catalog --> "1" DrawFormat : format
+Catalog ..> PolygonTool : создаёт
+Catalog ..> Polygon : читает тег poly
+Builder ..> Polygon : создаёт после проверки
+note bottom of Polygon
+  Три или более разных вершин.
+  Все вершины не могут лежать на одной прямой.
+end note
+note bottom of Builder
+  LinkedHashSet сохраняет порядок щелчков.
+  Курсор принадлежит только черновику.
+end note
 @enduml

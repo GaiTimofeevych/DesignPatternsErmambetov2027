@@ -1,0 +1,86 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР4. Формат .draw и доступ к файлам
+package "app" {
+ interface Dialogs {
+   + chooseOpen() : Path
+   + chooseSave(extension : String) : Path
+   + confirmChanges() : Choice
+   + recover(path : Path, message : String) : Recovery
+ }
+ class Controller {
+   + open() : boolean
+   + save() : boolean
+   + saveAs() : boolean
+   + export() : boolean
+   - mayReplace() : boolean
+ }
+ interface FilesStore {
+   + read(file : Path) : String
+   + writeText(file : Path, text : String)
+   + write(file : Path, data : byte[])
+ }
+ Controller --> "1" Dialogs : dialogs
+ Controller --> "1" FilesStore : files
+}
+package "logic" #E2F3ED {
+ class DrawFormat {
+   + register(tag, type, fields, read, write)
+   + seal()
+   + encode(drawing : Read) : String
+   + decode(data : String) : Drawing
+ }
+ class DrawingWriter <<Сериализация>> {
+   - writers : Map
+   ~ encode(drawing : Read) : String
+ }
+ class DrawingReader <<Десериализация>> {
+   - readers : Map
+   ~ decode(data : String) : Drawing
+ }
+ class "Drawing.Read" as Read {
+   + iterator() : Iterator<Shape>
+ }
+ class Drawing {
+   ~ load(values : List<Shape>)
+ }
+ DrawFormat *--> "1" DrawingWriter : writer
+ DrawFormat *--> "1" DrawingReader : reader
+ DrawingWriter ..> Read : обходит снимок
+ DrawingReader ..> Drawing : создаёт и заполняет
+ Drawing *--> "1" Read : read
+}
+package "setup" {
+ class Catalog {
+   - add(tool, tag, fields, reader, writer)
+ }
+}
+package "gui" {
+ class SwingDialogs
+}
+SwingDialogs ..|> Dialogs
+Controller --> "1" DrawFormat : format
+Catalog --> "1" DrawFormat : format
+note bottom of DrawingWriter
+  Ключ записи — класс фигуры.
+  Результат — размеры и строки слоёв.
+end note
+note bottom of DrawingReader
+  Ключ чтения — тег строки.
+  Ошибка содержит номер строки.
+end note
+@enduml

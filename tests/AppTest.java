@@ -68,14 +68,31 @@ final class AppTest implements Dialogs, FilesStore {
         new AppTest().scenarios();
         new AppTest().recovery();
         new AppTest().notifications();
+        new AppTest().actionAvailability();
         new AppTest().selection();
         badWriter();
+        new AppTest().fileRoundTrip();
         new AppTest(FilesStore.DISK,format()).realDisk();
         Path tmp = Files.createTempFile("draw-test",".draw");
         try {
             FilesStore.DISK.write(tmp,"ёж".getBytes(StandardCharsets.UTF_8));
             check(FilesStore.DISK.exists(tmp) && FilesStore.DISK.read(tmp).equals("ёж"),"disk file");
         } finally { Files.deleteIfExists(tmp); }
+    }
+
+    private void fileRoundTrip() throws IOException {
+        c.add(TEXT);
+        c.add(BOX);
+        check(c.save(), "save two layers through the writer");
+        String original = read(file);
+        var active = c.document();
+        disk.put(file, (original + "bad;1\n").getBytes(StandardCharsets.UTF_8));
+        check(!c.open() && c.document()==active && c.available(UNDO) && c.state()==CLEAN,
+                "partial read never replaces document or history");
+        disk.put(file, original.getBytes(StandardCharsets.UTF_8));
+        check(c.open() && c.document()!=active && c.document().size()==2 && !c.available(UNDO),
+                "complete read installs a fresh document");
+        check(c.saveAs() && original.equals(read(file)), "UTF-8 and layer order survive a round trip");
     }
 
     private static void badWriter() {
@@ -103,6 +120,20 @@ final class AppTest implements Dialogs, FilesStore {
         check(c.saveAs() && log.equals(List.of(BUSY,CLEAN)), "success reports saved version");
         log.clear();
         check(c.quit() && log.equals(List.of(BUSY,CLOSED)), "closing is observable");
+    }
+
+    private void actionAvailability() {
+        c.add(BOX);
+        List<Boolean> deleting = new ArrayList<>();
+        c.onStateChange(() -> deleting.add(c.available(DELETE)));
+        c.selectAll();
+        var gesture = c.beginGesture();
+        c.endGesture(null);
+        c.endGesture(gesture);
+        c.clearSelection();
+        c.selectAt(A,false);
+        c.delete(c.selection());
+        check(deleting.equals(List.of(true,false,true,false,true,false)), "only settled actions reach the UI");
     }
 
     private void selection() {
