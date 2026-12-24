@@ -1,7 +1,6 @@
 @startuml
 title ЛР4 • Две оси изменения представления
 class Scene {
-  # ink : Ink
   + render(layers)
   # layer(i,shape)
 }
@@ -16,10 +15,11 @@ interface Ink {
   + mark(points)
 }
 Scene <|-- Editor
-Scene --> "1" Ink
+Scene --> "1" Ink : ink
 Editor --> "1" Interaction
 Scene --> "1" Tools
 Tools ..> Ink
 Ink <|.. SwingInk
-Ink <|.. "ViewTest.Trace" : тест
+class "ViewTest.Trace" as Trace
+Ink <|.. Trace : тест
 @enduml

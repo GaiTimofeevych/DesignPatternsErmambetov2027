@@ -1,5 +1,6 @@
 package tests;
 
+import shapes.Shift;
 import app.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -35,7 +36,7 @@ final class AppTest implements Dialogs, FilesStore {
         check(c.state()==state && Arrays.stream(Controller.Action.values()).noneMatch(a -> c.available(a)),
                 "unavailable "+state);
         var group = c.selection();
-        check(!c.add(LINE) && !c.move(group,1,2) && !c.style(group,2,true) && !c.delete(group)
+        check(!c.add(LINE) && !c.move(group,new Shift(1, 2)) && !c.style(group,2,true) && !c.delete(group)
                 && !c.undo() && !c.redo(),"edits blocked "+state);
         check(!c.open() && !c.save() && !c.saveAs() && !c.export() && !c.create(55,60)
                 && !c.quit() && v==c.document().version(),"reentry blocked "+state);
@@ -146,7 +147,7 @@ final class AppTest implements Dialogs, FilesStore {
         var now = c.selection();
         var events = new ArrayList<Diff>();
         c.document().subscribe(events::add);
-        check(!c.delete(old) && !c.move(old,1,1) && !c.style(old,42,false)
+        check(!c.delete(old) && !c.move(old,new Shift(1, 1)) && !c.style(old,42,false)
                 && events.isEmpty() && c.document().version()==1,"stale document");
         c.clearSelection();
         c.selectAll();

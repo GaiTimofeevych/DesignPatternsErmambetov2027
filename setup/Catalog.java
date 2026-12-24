@@ -22,15 +22,17 @@ public final class Catalog {
             public boolean fillable() { return true; }
             protected Rectangle create(Pt a, Pt b, Style s) { return new Rectangle(a,b,s.rgb(),s.fill()); }
             public void paint(Rectangle r, Ink ink) {
-                Pt a = r.first(), b = r.points().get(1);
-                ink.path(List.of(a,new Pt(b.x(),a.y()),b,new Pt(a.x(),b.y())),true,r.rgb(),r.filled());
+                ink.path(r.bounds().corners(),true,r.rgb(),r.filled());
             }
         }, "rect", 5, a -> new Rectangle(point(a[1]),point(a[2]),number(a[3]),flag(a[4])), DrawFormat::area);
 
         add(new DragTool<Circle>("Эллипс", Circle.class) {
             public boolean fillable() { return true; }
             protected Circle create(Pt a, Pt b, Style s) { return new Circle(a,b,s.rgb(),s.fill()); }
-            public void paint(Circle c, Ink ink) { ink.oval(c.first(),c.points().get(1),c.rgb(),c.filled()); }
+            public void paint(Circle c, Ink ink) {
+                Bounds box = c.bounds();
+                ink.oval(box.topLeft(),box.bottomRight(),c.rgb(),c.filled());
+            }
         }, "circ", 5, a -> new Circle(point(a[1]),point(a[2]),number(a[3]),flag(a[4])), DrawFormat::area);
 
         add(new TextTool(prompt), "text", 6,
