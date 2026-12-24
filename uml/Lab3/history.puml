@@ -19,7 +19,7 @@ package "logic" #E2F3ED {
 class Drawing {
  + add(shape)
  + delete(group)
- + move(group, dx, dy)
+ + move(group, shift : Shift)
  + style(group, rgb, fill)
  + undo()
  + redo()
@@ -54,7 +54,6 @@ class "Command.Delete" as Delete {
  ~ transform(shape) : Shape [0..1]
 }
 class "Command.Move" as Move {
- - dx, dy : int
  ~ transform(shape) : Shape
 }
 class "Command.Style" as Style {
@@ -75,6 +74,7 @@ class ChangePublisher {
  ~ publish(diff : Diff)
 }
 }
+class Shift <<record>>
 Drawing *-- "1" History : history
 Drawing *-- "1" ChangePublisher : events
 Drawing *-- "1" ShapeList : layers
@@ -82,10 +82,12 @@ History --> "1" ShapeList : receiver
 History *-- "0..*" Command : done или undone
 Command --> "0..1" Diff : result
 Command ..> ShapeList : apply
+Drawing ..> Command : создаёт реализации
 Command <|-- Add
 Command <|-- Group
 Group <|-- Delete
 Group <|-- Move
+Move --> "1" Shift : shift
 Group <|-- Style
 note bottom of Group
   plan обходит группу по индексам.
