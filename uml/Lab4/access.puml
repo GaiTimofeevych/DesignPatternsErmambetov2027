@@ -1,33 +1,26 @@
 @startuml
-title ЛР4 • Политика при повторном входе
-actor Пользователь as U
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР4. Команды при занятом контроллере
 participant DrawGUI as V
 participant Controller as C
-participant "store : FilesStore" as F
+participant FilesStore as S
 participant Drawing as D
-U -> V : Сохранить
-V -> C : save()
-C -> V : onStateChange → refresh()
-V -> C : available(UNDO)
-C --> V : false
-C -> F : write(path,bytes)
-opt адаптер пробует изменить рисунок
-F -> C : undo()
-C --> F : false без обращения к Drawing
+V -> C : сохранить изменения
+C -> V : временно отключить действия
+C -> S : записать документ
+opt вложенная команда во время записи
+ V -> C : отменить правку
+ C --> V : отказ, пока приложение занято
 end
-alt запись прошла
-F --> C : успех
-note over C : сохранена версия из начала write
-C --> V : true
-else ошибка и отмена восстановления
-F --> C : IOException
-note over C : recover возвращает CANCEL
-C --> V : false, saved без изменений
-end
-U -> V : позже нажать Ctrl+Z
-V -> C : undo()
-opt есть команда и доступ открыт
-C -> D : undo()
-D -> V : changed(diff)
+S --> C : результат записи
+C -> V : обновить доступные действия
+opt после завершения доступна отмена
+ V -> C : отменить правку
+ C -> D : отменить последнюю команду
 end
 @enduml

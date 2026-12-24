@@ -56,14 +56,19 @@ def verify(n):
         compiler = ["javac","--release","17","-encoding","UTF-8"]
         if n>=2:
             core = [p for p in sources if p.parent.name in ("logic","shapes","actions")]
-            run(*compiler,"--limit-modules","java.base","-d","model",*core)
+            # Do not let javac compile dependencies implicitly from other source folders.
+            (root/"empty").mkdir()
+            isolated = [*compiler,"--limit-modules","java.base","-sourcepath","empty"]
+            run(*isolated,"-classpath","empty","-d","model",*core)
             if n==2:
                 independent = [p for p in core if p.parent.name!="actions" and p.name!="LegacyHistory.java"]
-                run(*compiler,"--limit-modules","java.base","-classpath","independent","-d","independent",*independent)
+                run(*isolated,"-classpath","empty","-d","independent",*independent)
             if n>=3 and not (root/"logic"/"History.java").exists():
                 raise ValueError("Missing History")
             if n>=4:
-                run(*compiler,"--limit-modules","java.base","-d","core",
+                run(*isolated,"-classpath","model","-d","app-classes",
+                    *(p for p in sources if p.parent.name=="app"))
+                run(*isolated,"-classpath","empty","-d","core",
                     *(p for p in sources if p.parent.name not in ("gui","tests")))
             if any("FillableShape" in p.read_text(encoding="utf-8") for p in sources):
                 raise ValueError("Unexpected historical type")
@@ -93,4 +98,6 @@ if __name__=="__main__":
     for number in range(8):
         verify(number)
     git("diff","--exit-code",reference("lab5"),reference("main"))
+    git("diff","--exit-code",reference("lab4"),reference("lab5"),"--",
+        "gui","app","logic","view",":(exclude)view/PolygonTool.java")
     print("All stages PASS. lab5 and main have identical trees.")

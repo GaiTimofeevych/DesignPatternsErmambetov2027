@@ -98,6 +98,8 @@ public final class PanelCheck implements Dialogs, FilesStore {
         click("Повторить"); check(c.document().size()==0,"redo");
         click("Многоугольник"); point(15,10); point(80,10);
         check(!buttons.get("Цвет").isEnabled() && !buttons.get("Заливка").isEnabled(),"style lock");
+        click("Сохранить как…");
+        check(panel.session().inGesture() && c.document().size()==0, "save keeps multipoint draft");
         key("ENTER"); check(c.document().size()==0,"unfinished");
         point(50,90); key("ESCAPE"); key("ENTER"); check(c.document().size()==0,"escape");
         point(10,10); click("Линия"); key("ENTER"); check(!panel.session().inGesture(),"switch");
@@ -161,6 +163,35 @@ public final class PanelCheck implements Dialogs, FilesStore {
         check(fill.isEnabled() && c.document().version()==before+1,"gesture completed");
         System.out.println("Palette PASS: next, mixed, group, undo, direct gesture restrictions");
     }
+    void dragAndRebind() {
+        index(panel);
+        canvas.setSize(canvas.getPreferredSize());
+        click("Прямоугольник");
+        mouse(MouseEvent.MOUSE_PRESSED,10,10,0);
+        mouse(MouseEvent.MOUSE_DRAGGED,40,40,InputEvent.BUTTON1_DOWN_MASK);
+        click("Сохранить как…");
+        check(!panel.session().inGesture() && c.document().size()==0, "dialog ends uncommitted drag");
+        drag(80,80,110,110,false);
+        check(c.document().get(0).first().equals(new Pt(80,80)), "fresh origin after modal dialog");
+        click("Заливка");
+        drag(20,20,50,50,false);
+        check(paint().getRGB(30,30)!=-1, "filled layer in projection");
+        click("Выделить всё");
+        click("Удалить");
+        check(paint().getRGB(30,30)==-1, "removed layers no longer visible");
+        click("Отменить");
+        check(paint().getRGB(30,30)!=-1, "undo restores projection");
+        check(c.saveAs(), "save before direct replacement");
+        var oldSession = panel.session();
+        check(c.create(314,238) && canvas.getPreferredSize().equals(new Dimension(314,238))
+                && panel.session()!=oldSession && buttons.get("Линия").isEnabled()
+                && paint().getRGB(30,30)==-1, "direct new binds and restores controls");
+        check(c.open() && c.document().size()==2 && paint().getRGB(30,30)!=-1,
+                "direct open binds initial snapshot");
+        check(!c.undo() && !buttons.get("Отменить").isEnabled(), "opened history is empty");
+        System.out.println("Projection PASS: interrupted drag, group, undo, rebind, pixel check");
+    }
+
     void exportDuringMove() {
         index(panel);
         canvas.setSize(canvas.getPreferredSize());
@@ -201,6 +232,7 @@ public final class PanelCheck implements Dialogs, FilesStore {
     }
 
     public static void main(String[] args) throws Exception {
+        SwingUtilities.invokeAndWait(() -> new PanelCheck().dragAndRebind());
         SwingUtilities.invokeAndWait(() -> new PanelCheck().exportDuringMove());
         SwingUtilities.invokeAndWait(() -> new PanelCheck().palette());
         SwingUtilities.invokeAndWait(() -> new PanelCheck().run(args.length>0));

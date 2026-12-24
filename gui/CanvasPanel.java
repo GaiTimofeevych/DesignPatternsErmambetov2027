@@ -8,10 +8,23 @@ import view.*;
 import app.Controller;
 import static app.Controller.Action.EDIT;
 
-final class CanvasPanel extends JPanel {
+final class CanvasPanel extends JPanel implements logic.Subscriber {
     private final DrawGUI window;
     private final Tools tools;
     private final Controller controller;
+    private final java.util.List<shapes.Shape> layers = new java.util.ArrayList<>();
+
+    void bind(logic.Drawing.Read document) {
+        layers.clear();
+        layers.addAll(document.snapshot());
+        setPreferredSize(new Dimension(document.width(),document.height()));
+        revalidate();
+    }
+
+    @Override public void changed(logic.Diff diff) {
+        diff.applyTo(layers);
+        repaint();
+    }
 
     CanvasPanel(DrawGUI window, Tools tools, Controller controller) {
         this.window = window;
@@ -67,7 +80,7 @@ final class CanvasPanel extends JPanel {
         Graphics2D g = (Graphics2D)graphics.create();
         try {
             SwingInk ink = new SwingInk(g);
-            new Scene.Editor(ink,tools,window.session()).render(controller.document());
+            new Scene.Editor(ink,tools,window.session()).render(layers);
         } finally { g.dispose(); }
     }
 }

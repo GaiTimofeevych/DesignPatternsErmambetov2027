@@ -30,7 +30,7 @@ class Drawing {
 }
 class ShapeList {
   ~ plan(group,operation)
-  ~ apply(changes)
+  ~ apply(diff)
   ~ hit(p)
 }
 abstract class Shape {
@@ -53,6 +53,8 @@ class Diff {
   + from
   + to
   + changes
+  + applyTo(layers)
+  + structural()
 }
 Drawing *-- "1" ShapeList
 Drawing *-- "1" Read
@@ -72,7 +74,6 @@ Drawing *-- ChangePublisher
 ChangePublisher ..|> Publisher
 ChangePublisher --> "0..*" Subscriber : подписка
 Command ..> ShapeList : apply
-Command ..> Diff
 Diff --> "1..*" Change
 Command --> "0..1" Diff : result
 Change --> "0..1" Shape : before

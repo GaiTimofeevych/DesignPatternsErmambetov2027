@@ -1,28 +1,26 @@
 @startuml
-title ЛР5 • Проект расширения, кода ещё нет
-actor "Пользователь" as User
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР5. Предложение по вводу контура
+actor Пользователь as U
 participant Interaction as I
-participant "PolygonTool\n«проект»" as T
-participant "черновик\n«проект»" as B
+participant "PolygonTool и черновик" as T
 participant Controller as C
-participant Drawing as D
-User -> I : первая вершина
-I -> T : begin(start,style)
-T --> I : черновик
-I -> C : beginGesture()
-loop следующие вершины
-User -> I : щелчок
-I -> B : press(point)
+U -> I : указать первую вершину
+I -> T : начать контур с выбранным стилем
+I -> C : занять жест
+loop произвольное число щелчков
+ U -> I : указать точку
+ I -> T : дополнить предварительный контур
 end
-alt подтверждение допустимого контура
-I -> B : finish()
-I -> B : result()
-B --> I : Polygon «проект»
-I -> C : endGesture(owner)
-I -> C : add(shape)
-C -> D : add(shape) при разрешении
+alt контур подтверждён и допустим
+ T --> I : готовый многоугольник
+ I -> C : завершить жест и добавить фигуру
 else отмена
-User -> I : Esc
-I -> I : cancel()
+ I -> C : освободить жест без правки документа
 end
 @enduml

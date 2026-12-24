@@ -1,38 +1,37 @@
 @startuml
-title ЛР4 • От жеста до публикации
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР4. Построение фигуры одним жестом
 actor Пользователь as U
-participant CanvasPanel as UI
+participant CanvasPanel as V
 participant Interaction as I
 participant DragTool as T
-participant "draft : Draft" as B
+participant "Черновик" as B
 participant Controller as C
 participant Drawing as D
-participant DrawGUI as V
-U -> UI : нажать мышь
-UI -> I : press(start,shift,style)
-I -> T : begin(start,style)
+U -> V : нажать кнопку мыши
+V -> I : начать построение
+I -> T : создать черновик с начальной точкой и стилем
 T --> I : черновик
-I -> C : beginGesture()
-loop движение
-UI -> I : hover(p)
-I -> B : hover(p)
-I -> B : preview(ink) при показе
+I -> C : занять жест
+loop курсор перемещается
+ I -> B : обновить предварительный вид
 end
-alt Esc
-U -> UI : отменить
-UI -> I : cancel()
-I -> C : endGesture(owner)
-else отпускание на допустимой точке
-U -> UI : отпустить
-UI -> I : release(end)
-I -> B : release(end)
-I -> B : result()
-B --> I : Rectangle
-I -> C : endGesture(owner)
-I -> C : add(shape)
-note over I,C : Сеанс активен, контроллер повторно проверяет доступ
-C -> D : add(shape)
-D -> V : changed(diff) через подписку
-C -> V : onStateChange после рассылки
+alt Esc или диалог прервал перетаскивание
+ I -> C : освободить жест
+ note over V,D : Черновик удалён. Модель и история прежние.
+else отпускание в допустимой точке
+ U -> V : отпустить кнопку
+ V -> I : завершить построение
+ I -> B : зафиксировать конечную точку
+ B --> I : готовая фигура
+ I -> C : освободить жест
+ I -> C : запросить добавление
+ C -> D : добавить после проверки прав
+ D -> V : Diff через издателя
 end
 @enduml
