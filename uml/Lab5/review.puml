@@ -21,14 +21,19 @@ component "view\nTool · Tools · Ink · Interaction" as V
 component "app\nController · Dialogs · FilesStore" as C
 package "Модель" #E2F3ED {
  component "logic\nDrawing · History · Diff\nDrawFormat · DrawingReader · DrawingWriter" as M
- component "shapes\nPt · Shape · Line · Text · Rectangle · Circle" as S
+ component "shapes\nPt · Bounds · Shift · Shape · Line · Text · Rectangle · Circle" as S
 }
+G ..> R : сборка при запуске
 G ..> V : общий ввод и показ
 G ..> C : запросы действий
 V ..> C : готовая фигура
 V ..> M : чтение слоёв
 C ..> M : правки и файлы
 M ..> S : значения
+G ..> M : Read и Diff
+G ..> S : координаты
+V ..> S : геометрия
+C ..> S : значения и сдвиг
 R ..> V : новый инструмент
 R ..> M : правила чтения и записи
 R ..> S : класс фигуры

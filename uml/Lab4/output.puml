@@ -1,0 +1,61 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР4. Экран и PNG используют одни инструменты
+package "app" {
+ class Controller {
+   + export() : boolean
+ }
+ interface "Controller.Png" as Png {
+   + render(document : Read) : byte[]
+ }
+ interface FilesStore {
+   + write(path : Path, data : byte[])
+ }
+ Controller --> "1" FilesStore : files
+ Controller --> "1" Png : png
+}
+package "gui" {
+ class PngExport
+ class SwingInk
+ class CanvasPanel
+}
+package "view" #E2F3ED {
+ class "Scene.Editor" as Editor
+ class Scene {
+   + render(layers : Iterable)
+   # layer(index,shape)
+ }
+ class Tools {
+   + paint(shape : Shape, ink : Ink)
+ }
+ interface Ink
+ Editor --|> Scene
+ Scene --> "1" Tools : tools
+ Scene --> "1" Ink : ink
+}
+PngExport ..|> Png
+PngExport --> "1" Tools : tools
+PngExport ..> SwingInk : png
+SwingInk ..> Scene : создаёт для PNG
+SwingInk ..|> Ink
+CanvasPanel ..> Editor : экран
+CanvasPanel ..> SwingInk : контекст экрана
+note bottom of Editor
+  Только экран дополняет рисунок
+  выделением и черновиком.
+end note
+@enduml

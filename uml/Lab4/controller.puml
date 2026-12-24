@@ -16,7 +16,6 @@ skinparam nodesep 38
 hide empty members
 title ЛР4 • Права записи и границы документа
 class Controller {
-  - drawing : Drawing
   - saved : long
   + selection() : Selection
   + beginGesture()
@@ -26,14 +25,14 @@ class Controller {
   + onStateChange(listener : Runnable)
   + available(action)
   + add(shape)
-  + move(group,dx,dy)
+  + move(group, shift : Shift)
   + undo()
   - edit(action,request)
 }
 class Drawing {
   + read() : Read
   + add(shape)
-  + move(group,dx,dy)
+  + move(group, shift : Shift)
   + undo()
 }
 class "Drawing.Read" as Read {
@@ -44,11 +43,11 @@ class "Drawing.Read" as Read {
   + unsubscribe(listener)
 }
 class "Controller.Selection" as Choice <<record>> {
-  + document : Read
   + version : long
   + indices : Set
 }
-Controller --> "1" Choice : актуальный выбор
+Controller --> "1" Choice : selection
+Choice --> "1" Read : document
 Controller --> "0..1" Gesture : блокировка стиля
 Interaction --> "0..1" Gesture : владелец
 Controller --> "1" Drawing : текущий
@@ -63,8 +62,8 @@ CanvasPanel ..|> Subscriber
 CanvasPanel ..> Diff : applyTo
 Controller --> "1" Subscriber : updateSelection
 Interaction --> "1" Read : document
-Interaction --> Controller : запрос правки
-ToolBox --> Controller : стиль
+Interaction --> "1" Controller : controller
+ToolBox --> "1" Controller : controller
 note bottom of Read
   Отдельный объект.
   Нет метода возврата Drawing.

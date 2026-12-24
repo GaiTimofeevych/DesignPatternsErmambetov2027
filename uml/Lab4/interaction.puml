@@ -7,7 +7,7 @@ class Interaction {
   + interruptDrag()
   + choose(tool)
 }
-interface State {
+interface "Interaction.State" as State {
   + press(point,shift,style)
   + hover(point)
   + release(point)
@@ -30,6 +30,7 @@ interface "Tool.Draft" as Draft
 Building --> "1" Draft
 Ready ..> Moving : попадание
 Ready ..> Building : начало ввода
+Moving ..> Shift : между нажатием и отпусканием
 Moving ..> Controller : move
 Building ..> Controller : add
 @enduml
