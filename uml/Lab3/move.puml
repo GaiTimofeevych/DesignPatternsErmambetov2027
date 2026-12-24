@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР3. Перемещение группы одной командой
+participant "Интерфейс редактора" as U
+participant Drawing as D
+participant History as H
+participant "Команда Move" as M
+participant ShapeList as L
+participant ChangePublisher as P
+U -> D : переместить выбранные слои
+D -> H : выполнить одну команду для группы
+H -> M : подготовить сдвиг
+M -> L : рассчитать новые положения всех фигур
+alt весь сдвиг допустим
+ M -> L : применить изменения вместе
+ H --> D : новая версия и изменения группы
+ D -> P : оповестить подписчиков один раз
+else ошибка индекса или координат
+ note over D,L : Слои и история остались прежними.
+end
+opt пользователь отменяет успешный перенос
+ U -> D : отменить перенос
+ D -> H : вернуть предыдущую версию
+ H -> M : восстановить группу
+ M -> L : вернуть исходные фигуры на те же слои
+ D -> P : передать обратное изменение
+end
+@enduml

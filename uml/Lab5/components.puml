@@ -19,6 +19,7 @@ component "gui\nDrawGUI · CanvasPanel · ToolBox\nSwingDialogs · SwingInk · P
 component "setup\nCatalog" as R
 component "app\nController · Dialogs · FilesStore" as C
 component "view\nInteraction · Tools · Tool · Draft\nScene · Ink · DragTool · TextTool\nPolygonTool · Builder" as V
+skinparam packageStyle rectangle
 package "Модель рисунка" #E2F3ED {
  component "logic\nDrawing · Read · ShapeList · History · Command\nPublisher · Subscriber · ChangePublisher · Diff\nDrawFormat · DrawingReader · DrawingWriter" as M
  component "shapes\nPt · Bounds · Shift · Shape · Line · Text\nCircle · Rectangle · Polygon" as S

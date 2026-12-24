@@ -5,35 +5,35 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР4. Построение фигуры одним жестом
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР4. Создание фигуры перетаскиванием
 actor Пользователь as U
-participant CanvasPanel as V
+participant "Холст\nCanvasPanel" as V
 participant Interaction as I
-participant DragTool as T
-participant "Черновик" as B
+participant "Инструмент и черновик" as T
 participant Controller as C
 participant Drawing as D
-participant ChangePublisher as P
 U -> V : нажать кнопку мыши
 V -> I : начать построение
-I -> T : создать черновик с начальной точкой и стилем
-T --> I : черновик
-I -> C : занять жест
-loop курсор перемещается
- I -> B : обновить предварительный вид
+I -> T : запомнить начальную точку и стиль
+I -> C : ограничить команды на время жеста
+loop движение указателя
+ V -> I : передать положение курсора
+ I -> T : обновить предварительный контур
 end
-alt Esc или диалог прервал перетаскивание
- I -> C : освободить жест
- note over V,D : Черновик удалён. Модель и история прежние.
-else отпускание в допустимой точке
- U -> V : отпустить кнопку
- V -> I : завершить построение
- I -> B : зафиксировать конечную точку
- B --> I : готовая фигура
- I -> C : освободить жест
- I -> C : запросить добавление
- C -> D : добавить после проверки прав
- D -> P : передать изменение
- P -> V : обновить видимые слои
+alt отмена или недопустимая фигура
+ I -> C : завершить жест без изменения рисунка
+else пользователь отпустил кнопку
+ V -> I : подтвердить конечную точку
+ I -> T : завершить построение
+ T --> I : готовая фигура
+ I -> C : завершить жест и запросить добавление
+ C -> D : добавить фигуру
+ D -> V : обновить слои через подписку
 end
 @enduml

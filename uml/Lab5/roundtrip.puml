@@ -5,34 +5,33 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР5. Запись контура и открытие сохранённого файла
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР5. Сохранение и восстановление контура
+participant "Представление и диалоги" as V
 participant Controller as C
-participant FilesStore as S
 participant DrawFormat as F
-participant DrawingWriter as W
-participant DrawingReader as R
-participant "Правило poly из Catalog" as Factory
-participant Polygon as P
-participant DrawGUI as V
+participant FilesStore as S
 == Сохранение ==
-C -> F : представить рисунок в формате .draw
-F -> W : взять правило для каждого класса
-W --> F : строка poly со стилем и вершинами среди остальных слоёв
-F --> C : текст документа
-C -> S : сохранить в UTF-8
-== Открытие ==
-C -> S : прочитать данные
-C -> F : восстановить документ
-F -> R : применить правило по тегу poly
-R -> Factory : передать разобранные поля
-Factory -> P : проверить вершины и создать фигуру
-alt все записи корректны
- R --> F : рисунок с готовым многоугольником
- F --> C : новый документ
- C -> V : переподключить панель и показать слои
-else неверная геометрия
- R --> F : ошибка с номером строки
- F --> C : загрузка прервана
- note over C,S : Контроллер спрашивает решение через Dialogs. Старый рисунок остаётся активным.
+V -> C : сохранить рисунок
+C -> F : преобразовать слои в записи
+F --> C : данные со строкой poly, стилем и вершинами по порядку
+C -> S : записать данные рисунка
+== Открытие сохранённого файла ==
+V -> C : открыть рисунок
+C -> S : прочитать файл
+S --> C : текст документа
+C -> F : восстановить слои и проверить геометрию
+alt все записи допустимы
+ F --> C : новый рисунок с многоугольником
+ C -> V : показать рисунок с пустой историей
+else ошибочная запись контура
+ F --> C : причина и номер строки
+ C -> V : запросить решение пользователя
+ note over V,C : Текущий рисунок сохранён в памяти.
 end
 @enduml

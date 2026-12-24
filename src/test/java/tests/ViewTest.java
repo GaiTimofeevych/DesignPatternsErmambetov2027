@@ -1,5 +1,8 @@
 package tests;
 
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.*;
 import java.util.*;
 import javax.imageio.ImageIO;
@@ -7,7 +10,7 @@ import gui.SwingInk;
 import shapes.*;
 import logic.*;
 import view.*;
-import static tests.AllTests.*;
+import static tests.Fixtures.*;
 
 final class ViewTest {
     static final Tool.Style STYLE = new Tool.Style(0x0055cc,true);
@@ -22,15 +25,16 @@ final class ViewTest {
         public void text(Pt a, Pt b, String value, int size, int rgb) { texts++; }
     }
 
-    static void run() throws Exception {
+    @Test
+    void toolsAndRendering() throws Exception {
         Tools tools = catalog().tools();
-        rejects(IllegalStateException.class, () -> tools.register(tools.forShape(LINE)));
+        assertThrows(IllegalStateException.class, () -> tools.register(tools.forShape(LINE)));
         for (Shape s : List.of(LINE,BOX,OVAL,TEXT))
-            check(tools.forShape(s).fillable()==s.fillable(),"tool/model fill agreement");
+            assertTrue(tools.forShape(s).fillable()==s.fillable(),"tool/model fill agreement");
         var open = new Tools();
         open.register(tools.forShape(LINE));
-        rejects(IllegalArgumentException.class, () -> open.register(tools.forShape(LINE)));
-        rejects(UnsupportedOperationException.class, () -> tools.all().clear());
+        assertThrows(IllegalArgumentException.class, () -> open.register(tools.forShape(LINE)));
+        assertThrows(UnsupportedOperationException.class, () -> tools.all().clear());
         var controller = new AppTest().c;
         controller.create(120,100);
         var d = controller.document();
@@ -40,45 +44,75 @@ final class ViewTest {
         session.press(A,false,STYLE);
         session.hover(B);
         session.preview(trace);
-        check(d.size()==0 && trace.paths==1 && !controller.available(app.Controller.Action.UNDO),"preview only");
+        assertTrue(d.size()==0 && trace.paths==1 && !controller.available(app.Controller.Action.UNDO),"preview only");
         session.cancel();
         session.release(B);
-        check(d.size()==0,"cancel drag");
+        assertTrue(d.size()==0,"cancel drag");
         session.press(A,false,STYLE);
         session.release(B);
         session.choose(tools.forShape(OVAL));
         Pt right = new Pt(60,6);
         session.press(right,false,STYLE);
         session.release(new Pt(90,48));
-        check(d.get(0).filled() && d.get(1).filled(),"two tools");
+        assertTrue(d.get(0).filled() && d.get(1).filled(),"two tools");
         session.choose(null);
         session.press(new Pt(10,10),false,STYLE);
         session.release(new Pt(10,10));
         session.press(new Pt(75,20),true,STYLE);
         session.hover(new Pt(80,23));
-        check(session.selected().size()==2 && session.display(0,d.get(0)).first().equals(A.plus(5,3))
+        assertTrue(session.selected().size()==2 && session.display(0,d.get(0)).first().equals(A.plus(5,3))
                 && d.get(0).first().equals(A),"shift group preview");
         session.release(new Pt(85,24));
-        check(d.version()==3 && d.get(0).first().equals(A.plus(10,4))
+        assertTrue(d.version()==3 && d.get(0).first().equals(A.plus(10,4))
                 && d.get(1).first().equals(right.plus(10,4)),"release position wins");
         controller.undo();
-        check(d.get(0).first().equals(A) && d.get(1).first().equals(right),"one undo");
+        assertTrue(d.get(0).first().equals(A) && d.get(1).first().equals(right),"one undo");
         session.choose(tools.forShape(TEXT));
         session.press(new Pt(5,80),false,STYLE);
         session.release(A);
-        check(d.size()==3 && d.get(2) instanceof Text,"immediate text");
+        assertTrue(d.size()==3 && d.get(2) instanceof Text,"immediate text");
         controller.add(LINE);
         new Scene(trace,tools).render(d);
-        check(trace.paths==3 && trace.ovals==1 && trace.texts==1,"second ink implementation");
+        assertTrue(trace.paths==3 && trace.ovals==1 && trace.texts==1,"second ink implementation");
         var image = ImageIO.read(new ByteArrayInputStream(SwingInk.png(d,tools)));
-        check(image.getWidth()==120 && image.getHeight()==100 && image.getRGB(22,16)==0xff0055cc
+        assertTrue(image.getWidth()==120 && image.getHeight()==100 && image.getRGB(22,16)==0xff0055cc
                 && image.getRGB(75,24)==0xff0055cc && image.getRGB(118,98)==-1,"PNG pixels");
         session.all();
         new Scene.Editor(trace,tools,session).render(d);
-        check(trace.marks==4,"editor draws markers");
+        assertTrue(trace.marks==4,"editor draws markers");
         new Scene(trace,tools).render(d);
-        check(trace.marks==4,"export ignores markers");
+        assertTrue(trace.marks==4,"export ignores markers");
         controller.delete(controller.selection());
-        check(d.size()==0 && session.selected().isEmpty(),"drop stale indices");
+        assertTrue(d.size()==0 && session.selected().isEmpty(),"drop stale indices");
+    }
+
+    @Test
+    void releaseCannotAddToAReplacementDocument() {
+        var c = new AppTest().c;
+        var input = new Interaction(c);
+        input.choose(catalog().tools().forShape(BOX));
+        input.press(A,false,STYLE);
+        var original = c.document();
+        c.onStateChange(() -> {
+            c.onStateChange(() -> {});
+            c.create(80,60);
+        });
+        input.release(B);
+        assertTrue(c.document()!=original && c.document().size()==0 && original.size()==0);
+    }
+
+    @Test
+    void releaseCannotMoveAReplacementSelection() {
+        var c = new AppTest().c;
+        c.add(BOX);
+        c.add(TEXT);
+        var input = new Interaction(c);
+        input.press(A,false,STYLE);
+        c.onStateChange(() -> {
+            c.onStateChange(() -> {});
+            c.selectAll();
+        });
+        input.release(B);
+        assertTrue(c.document().get(0)==BOX && c.document().get(1)==TEXT);
     }
 }

@@ -1,12 +1,14 @@
 package tests;
 
+import org.junit.jupiter.api.Test;
 import java.util.*;
 import logic.*;
 import shapes.*;
 
 /** Recorded snapshot replay test, intentionally outside the editor and its history. */
-public class Stress {
-    public static void main(String[] args) {
+final class StressTest {
+    @Test
+    void restoresEveryVersionFromHistory() {
         var random = new Random(741);
         var format = new setup.Catalog(Optional::empty).format();
         var d = new Drawing(320,240);
@@ -62,6 +64,5 @@ public class Stress {
                     throw new AssertionError("diff at step " + step);
             }
         }
-        System.out.println("Stress PASS 5000 steps, " + id + " edits, " + events.size() + " events");
     }
 }

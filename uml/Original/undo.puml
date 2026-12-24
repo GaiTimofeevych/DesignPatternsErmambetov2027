@@ -1,12 +1,29 @@
 @startuml
-title ЛР0 • Отмена удаления
-MenuListener -> DrawingController : undo()
-opt есть последняя команда удаления
-DrawingController -> UndoManager : undo()
-UndoManager -> DeleteAction : undo()
-loop по копии выбора
-DeleteAction -> Drawing : insertShape(s)
-end
-note over Drawing : добавление в конец теряет прежний порядок
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР0. Отмена удаления
+actor Пользователь as U
+participant MenuListener as V
+participant DrawingController as C
+participant UndoManager as H
+participant DeleteAction as A
+participant Drawing as D
+U -> V : отменить последнее действие
+V -> C : запросить отмену
+opt последней была команда удаления
+ C -> H : отменить последнюю команду
+ H -> A : восстановить группу
+ A -> D : добавить сохранённые фигуры в конец списка
+ note over A,D : Порядок наложения может измениться.
 end
 @enduml

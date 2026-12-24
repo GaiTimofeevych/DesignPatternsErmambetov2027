@@ -5,22 +5,31 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР5. Что связывает палитру, холст и формат
-participant ToolBox as UI
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР5. Построение и показ новой фигуры
+participant ToolBox as V
 participant Tools as T
-participant "Interaction и черновик" as I
+participant Interaction as I
+participant "Tool для типа фигуры" as P
 participant Controller as C
 participant Scene as S
-participant PolygonTool as P
 participant Ink as K
-UI -> T : получить все инструменты для кнопок
-UI -> I : выбрать инструмент из списка
-I -> P : начать контур с текущим стилем
+== Палитра ==
+V -> T : запросить зарегистрированные инструменты
+T --> V : набор инструментов с названиями
+V -> I : передать выбранный инструмент
+== Ввод ==
+I -> P : начать фигуру с текущим стилем
 P --> I : черновик
-I -> C : добавить готовый многоугольник
-note over I,S : Рисунок рассылает Diff. При следующей отрисовке холст уже знает новый слой.
-S -> T : показать слой через общий интерфейс
-T -> P : выбрать инструмент по классу фигуры
-P -> K : нарисовать замкнутый контур
-note over T,K : Настройки записи и чтения зарегистрированы отдельно в DrawFormat.
+note over I,P : Способ построения задаёт черновик инструмента.
+I -> C : передать подтверждённую фигуру
+== Показ после изменения или открытия файла ==
+S -> T : показать очередную фигуру
+T -> P : передать фигуру инструменту её типа
+P -> K : вывести геометрию со стилем фигуры
 @enduml

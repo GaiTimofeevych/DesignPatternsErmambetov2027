@@ -77,8 +77,9 @@ public final class Interaction {
         }
         public Shape display(int i, Shape s) { return preview.getOrDefault(i,s); }
         public void release(Pt p) {
+            var group = controller.selection();
             cancel();
-            controller.move(controller.selection(), Shift.between(start,p));
+            controller.move(group, Shift.between(start,p));
         }
         public String hint() {
             return invalid ? "Сдвиг вне диапазона" : "Перенос группы · Esc — отменить";
@@ -99,8 +100,11 @@ public final class Interaction {
             var result = draft.result();
             if (result.isEmpty() || state!=this || !active()) return;
             Shape shape = result.get();
+            Tool<?> source = tool;
             cancel();
-            if (shape.getClass()!=tool.type() || shape.fillable()!=tool.fillable()) throw new IllegalArgumentException("Неверный тип результата");
+            if (!active() || tool!=source) return;
+            if (shape.getClass()!=source.type() || shape.fillable()!=source.fillable())
+                throw new IllegalArgumentException("Неверный тип результата");
             controller.add(shape);
         }
     }
@@ -113,9 +117,11 @@ public final class Interaction {
     public void interruptDrag() { state.interruptDrag(); }
     public void cancel() {
         if (gesture!=null && !active()) return;
-        controller.endGesture(gesture);
+        // Listeners may replace the document or selection when actions become available.
+        var owner = gesture;
         gesture = null;
         state = new Ready();
+        controller.endGesture(owner);
     }
     public void clear() {
         if (!active()) return;

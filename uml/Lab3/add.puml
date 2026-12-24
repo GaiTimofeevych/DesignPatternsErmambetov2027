@@ -1,0 +1,32 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР3. Добавление и восстановление примитива
+participant "Интерфейс редактора" as V
+participant Drawing as D
+participant History as H
+participant "Команда Add" as A
+participant ShapeList as L
+V -> D : добавить фигуру с выбранным стилем
+D -> H : выполнить команду добавления
+H -> A : применить изменение
+A -> L : поместить фигуру поверх остальных
+V -> D : отменить
+D -> H : вернуть прежнюю версию
+H -> A : обратить добавление
+A -> L : убрать добавленный слой
+V -> D : повторить
+D -> H : восстановить версию
+H -> A : повторить сохранённое изменение
+A -> L : вернуть ту же фигуру с исходным стилем
+@enduml

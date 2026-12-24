@@ -8,14 +8,14 @@ hide footbox
 title ЛР5. Решение о завершении контура
 actor Пользователь as U
 participant Interaction as I
+participant PolygonTool as T
 participant "PolygonTool.Builder" as B
 participant Controller as C
 participant Drawing as D
-participant PolygonTool as T
 U -> I : указать первую вершину
 I -> T : начать контур с текущим стилем
 T -> B : создать черновик
-I -> C : занять жест
+I -> C : ограничить правки на время ввода
 loop остальные вершины
  U -> I : добавить точку
  I -> B : сохранить новую вершину
@@ -31,6 +31,6 @@ alt Enter или правая кнопка
   B --> I : подсказка, черновик сохранён
  end
 else Esc или смена инструмента
- I -> C : освободить жест без изменения рисунка
+ I -> C : завершить ввод без изменения рисунка
 end
 @enduml

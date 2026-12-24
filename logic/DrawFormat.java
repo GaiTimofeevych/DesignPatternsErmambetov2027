@@ -42,8 +42,7 @@ public final class DrawFormat {
     public static String pair(Shape s) {
         // Preserve the original handle order, even for an inverted drag.
         if (s.points().size()!=2) throw new IllegalArgumentException("Ожидаются две опорные точки");
-        var handles = s.points().iterator();
-        return coords(handles.next()) + ";" + coords(handles.next()) + ";" + s.rgb();
+        return coords(s.first()) + ";" + coords(s.points().get(1)) + ";" + s.rgb();
     }
     public static String area(Shape s) { return pair(s) + ";" + (s.filled() ? 1 : 0); }
 }

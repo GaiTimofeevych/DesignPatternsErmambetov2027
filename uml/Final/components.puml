@@ -1,10 +1,25 @@
 @startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
 title Draw • Прямые зависимости пакетов рабочего кода
 skinparam componentStyle uml2
 skinparam nodesep 55
 skinparam ranksep 45
 component "gui\nSwing, диалоги и PNG" as UI
-component "setup\nРегистрация пар" as Setup
+component "setup\nИнструменты и правила формата" as Setup
 component "view\nЖесты, инструменты и сцены" as View
 component "app\nСценарии и доступ" as App
 component "logic\nДокумент, история и формат" as Logic
