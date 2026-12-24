@@ -4,6 +4,7 @@ class Interaction {
   + press(point,shift,style)
   + release(point)
   + cancel()
+  + interruptDrag()
   + choose(tool)
 }
 interface State {
@@ -11,6 +12,7 @@ interface State {
   + hover(point)
   + release(point)
   + finish()
+  + interruptDrag()
 }
 class Moving {
   - start : Pt

@@ -2,6 +2,7 @@ package gui;
 
 import java.awt.*;
 import java.awt.geom.*;
+import java.awt.font.TextLayout;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.util.List;
@@ -39,9 +40,17 @@ public final class SwingInk implements Ink {
                 Math.abs(a.x()-b.x()), Math.abs(a.y()-b.y())),rgb,fill);
     }
 
-    public void text(shapes.Text text) {
-        g.setColor(new Color(text.rgb()));
-        Glyphs.draw(g,text);
+    /** Fit the actual glyph outline into the saved rectangle. */
+    public void text(Pt a, Pt b, String value, int size, int rgb) {
+        g.setColor(new Color(rgb));
+        var layout = new TextLayout(value, new Font(Font.DIALOG, Font.PLAIN, size), g.getFontRenderContext());
+        Shape outline = layout.getOutline(null);
+        var bounds = outline.getBounds2D();
+        if (bounds.isEmpty()) return;
+        var transform = AffineTransform.getTranslateInstance(a.x(), b.y());
+        transform.scale((b.x()-a.x())/bounds.getWidth(), (a.y()-b.y())/bounds.getHeight());
+        transform.translate(-bounds.getX(), -bounds.getY());
+        g.fill(transform.createTransformedShape(outline));
     }
 
     public void mark(List<Pt> points) {

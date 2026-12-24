@@ -11,6 +11,8 @@ public abstract class Tool<S extends Shape> {
         Optional<S> result();
         default void press(Pt p) {}
         default void hover(Pt p) {}
+        /** A modal window may swallow the release that completes a drag. */
+        default boolean needsRelease() { return false; }
         default void release(Pt p) {}
         default void finish() {}
         default void preview(Ink ink) {}

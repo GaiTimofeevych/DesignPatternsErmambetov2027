@@ -36,7 +36,10 @@ public final class Controller {
     private boolean busy, closed, editing;
     private Runnable onStateChange = () -> {};
 
-    /** UI hook on entry into BUSY and after an edit, outside Diff delivery. */
+    private final Subscriber updateSelection = diff ->
+            select(diff.structural() ? Set.of() : selection.indices());
+
+    /** Notify after an edit and on both boundaries of a file operation. */
     public void onStateChange(Runnable listener) { onStateChange = java.util.Objects.requireNonNull(listener); }
 
     public Controller(Dialogs dialogs, FilesStore files, DrawFormat format, Png png) {
@@ -162,7 +165,10 @@ public final class Controller {
             onStateChange.run();
             return task.getAsBoolean();
         }
-        finally { busy = false; }
+        finally {
+            busy = false;
+            onStateChange.run();
+        }
     }
 
     private byte[] encode(Drawing.Read source) throws IOException {
@@ -210,13 +216,11 @@ public final class Controller {
     }
 
     private boolean install(Drawing next, Path source) {
+        if (drawing != null) drawing.unsubscribe(updateSelection);
         drawing = next;
         gesture = null;
         select(Set.of());
-        drawing.subscribe(diff -> {
-            boolean structural = diff.changes().stream().anyMatch(c -> c.before()==null || c.after()==null);
-            select(structural ? Set.of() : selection.indices());
-        });
+        drawing.subscribe(updateSelection);
         path = source;
         saved = next.version();
         return true;

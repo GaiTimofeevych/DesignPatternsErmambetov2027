@@ -38,7 +38,14 @@ Interaction --> Gesture : владелец
 Controller --> "1" Drawing : текущий
 Drawing *-- "1" Read
 DrawGUI --> Controller
-DrawGUI --> Read : подписка
+DrawGUI --> Read : подписывает панель
+interface Subscriber {
+  + changed(diff : Diff)
+}
+DrawGUI *-- CanvasPanel
+CanvasPanel ..|> Subscriber
+CanvasPanel ..> Diff : applyTo
+Controller ..> Subscriber : обновление выбора
 Interaction --> Read : показ
 Interaction --> Controller : запрос правки
 ToolBox --> Controller : стиль
