@@ -1,10 +1,12 @@
 package gui;
 
+import shapes.StyleChange;
 import java.awt.Color;
 import java.util.*;
 import javax.swing.*;
 import view.*;
-import app.Controller;
+import app.Editing;
+import app.Action;
 
 final class ToolBox extends JToolBar {
     private Color nextColor = Color.BLACK;
@@ -14,9 +16,9 @@ final class ToolBox extends JToolBar {
     private final Map<Tool<?>,JToggleButton> buttons = new LinkedHashMap<>();
     private final ButtonGroup group = new ButtonGroup();
     private final DrawGUI window;
-    private final Controller controller;
+    private final Editing controller;
 
-    ToolBox(DrawGUI window, Tools tools, Controller controller) {
+    ToolBox(DrawGUI window, Tools tools, Editing controller) {
         super(VERTICAL);
         this.window = window;
         this.controller = controller;
@@ -33,14 +35,14 @@ final class ToolBox extends JToolBar {
             if (next!=null) {
                 if (target!=controller.selection() || !color.isEnabled()) return;
                 if (target.indices().isEmpty()) nextColor = next;
-                else controller.style(target,next.getRGB(),null);
+                else controller.style(target, StyleChange.color(next.getRGB()));
                 window.refresh();
             }
         });
         fill.addActionListener(e -> {
             var target = controller.selection();
             if (target.indices().isEmpty()) nextFill = fill.isSelected();
-            else controller.style(target,null,fill.isSelected());
+            else controller.style(target, StyleChange.fill(fill.isSelected()));
             window.refresh();
         });
     }
@@ -68,10 +70,10 @@ final class ToolBox extends JToolBar {
         Tool<?> tool = session.tool();
         buttons.get(tool).setSelected(true);
         var selection = session.selected();
-        boolean editable = controller.available(Controller.Action.EDIT);
+        boolean editable = controller.available(Action.EDIT);
         buttons.values().forEach(button -> button.setEnabled(editable));
-        color.setEnabled(controller.canSetStyle(Controller.Action.COLOR,tool!=null,false));
-        fill.setEnabled(controller.canSetStyle(Controller.Action.FILL,tool!=null,tool!=null && tool.fillable()));
+        color.setEnabled(controller.canSetStyle(Action.COLOR,tool!=null,false));
+        fill.setEnabled(controller.canSetStyle(Action.FILL,tool!=null,tool!=null && tool.fillable()));
 
         boolean on = false, off = false, mixedColor = false;
         Integer rgb = null;

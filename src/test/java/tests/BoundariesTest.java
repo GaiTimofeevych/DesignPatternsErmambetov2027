@@ -62,7 +62,7 @@ final class BoundariesTest {
         var f = format();
         var legacy = f.decode(Files.readString(Path.of("examples/esimerkki.draw")));
         Drawing single = new Drawing(130,90);
-        single.add(legacy.get(82).move(new Shift(-125, -10)).style(0,false));
+        single.add(legacy.get(82).move(new Shift(-125, -10)).style(StyleChange.both(0,false)));
         Drawing restored = f.decode(f.encode(single));
         var t = (Text)restored.get(0);
         assertTrue(t.size()==27 && t.value().equals("AAaaaargh!") && t.first().equals(new Pt(10,57)),

@@ -1,9 +1,9 @@
 package gui;
 
-import app.Controller;
-import app.Controller.Action;
+import java.util.function.Predicate;
+import app.Action;
 import java.util.EnumMap;
-import static app.Controller.Action.*;
+import static app.Action.*;
 import javax.swing.*;
 
 final class MainMenu extends JMenuBar {
@@ -37,7 +37,7 @@ final class MainMenu extends JMenuBar {
         items.put(action,item);
     }
 
-    void sync(Controller controller) {
-        items.forEach((action,item) -> item.setEnabled(controller.available(action)));
+    void sync(Predicate<Action> available) {
+        items.forEach((action,item) -> item.setEnabled(available.test(action)));
     }
 }

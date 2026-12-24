@@ -14,18 +14,14 @@ skinparam NoteBorderColor #CBA967
 skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
-title ЛР3. Зависимости пакетов
-component "gui\nDrawGUI · DrawingController\nCanvasPanel" as GUI
+skinparam packageStyle rectangle
+title ЛР3. Состав модели и зависимости пакетов
+component "gui\nDrawGUI · DrawingController · CanvasPanel\nDrawIO · Glyphs · MainMenu · Tool · ToolBox\nMenuListener · MouseListener" as G
 package "Модель рисунка" #E2F3ED {
-  component "logic\nDrawing · ShapeList · DrawFormat\nPublisher · Subscriber · ChangePublisher\nDiff · Diff.Change\nHistory · Command\nAdd · Group · Delete · Move · Style" as Core
-  component "shapes\nShape · Pt · Bounds · Shift\nLine · Text · Rectangle · Circle" as Geometry
+ component "logic\nDrawing · Drawing.Read · ShapeList\nPublisher · Subscriber · ChangePublisher\nDiff · Diff.Change\nDrawFormat · Fields · DrawingReader · DrawingWriter\nHistory · Command · Command.Group\nAdd · Move · Delete · Style" as M
+ component "shapes\nShape · StyleChange · Pt · Bounds · Shift\nLine · Text · Rectangle · Circle" as S
 }
-GUI ..> Core : запросы и подписка
-GUI ..> Geometry : ввод и показ
-Core ..> Geometry : значения слоёв
-note left of Core
-  History хранит версии и два стека.
-  Команда готовит изменение для ShapeList.
-  Drawing рассылает результат один раз.
-end note
+G ..> M : операции и подписка
+G ..> S : ввод и показ
+M ..> S : значения слоёв
 @enduml

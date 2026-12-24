@@ -5,13 +5,13 @@ import java.awt.event.*;
 import javax.swing.*;
 import shapes.Pt;
 import view.*;
-import app.Controller;
-import static app.Controller.Action.EDIT;
+import app.Editing;
+import static app.Action.EDIT;
 
 final class CanvasPanel extends JPanel implements logic.Subscriber {
     private final DrawGUI window;
     private final Tools tools;
-    private final Controller controller;
+    private final Editing controller;
     private final java.util.List<shapes.Shape> layers = new java.util.ArrayList<>();
 
     void bind(logic.Drawing.Read document) {
@@ -26,7 +26,7 @@ final class CanvasPanel extends JPanel implements logic.Subscriber {
         repaint();
     }
 
-    CanvasPanel(DrawGUI window, Tools tools, Controller controller) {
+    CanvasPanel(DrawGUI window, Tools tools, Editing controller) {
         this.window = window;
         this.tools = tools;
         this.controller = controller;

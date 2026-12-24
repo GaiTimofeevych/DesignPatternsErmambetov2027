@@ -14,34 +14,45 @@ skinparam NoteBorderColor #CBA967
 skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
-title ЛР4. Формат .draw и доступ к файлам
+skinparam packageStyle rectangle
+title ЛР4. Работа с файлами и преобразование .draw
 package "app" {
- interface Dialogs {
-   + chooseOpen() : Path
-   + chooseSave(extension : String) : Path
-   + overwrite(path : Path) : boolean
-   + confirmChanges() : Choice
-   + recover(path : Path, message : String) : Recovery
- }
  class Controller {
    + open() : boolean
    + save() : boolean
    + saveAs() : boolean
-   + export() : boolean
    - mayReplace() : boolean
  }
- interface FilesStore {
-   + read(file : Path) : String
-   + writeText(file : Path, text : String)
-   + write(file : Path, data : byte[])
+ class DocumentFiles {
+   ~ open(source) : Opened
+   ~ save(document, currentPath) : Path
+   ~ export(document, source) : boolean
  }
+ interface Dialogs {
+   + chooseOpen() : Path
+   + chooseSave(extension) : Path
+   + confirmChanges() : Choice
+   + recover(path, message) : Recovery
+ }
+ interface FilesStore {
+   + read(file) : String
+   + writeText(file, text)
+   + write(file, data)
+ }
+ class DiskFiles
+ Controller *--> "1" DocumentFiles : files
  Controller --> "1" Dialogs : dialogs
- Controller --> "1" FilesStore : files
+ DocumentFiles --> "1" Dialogs : dialogs
+ DocumentFiles --> "1" FilesStore : store
+ DiskFiles ..|> FilesStore
 }
+package "gui" {
+ class SwingDialogs
+}
+SwingDialogs ..|> Dialogs
 package "logic" #E2F3ED {
  class DrawFormat {
    + register(tag, type, fields, read, write)
-   + seal()
    + encode(drawing : Read) : String
    + decode(data : String) : Drawing
  }
@@ -53,6 +64,12 @@ package "logic" #E2F3ED {
    - readers : Map
    ~ decode(data : String) : Drawing
  }
+ class Fields {
+   + point() : Pt
+   + number() : int
+   + flag() : boolean
+   + text() : String
+ }
  class "Drawing.Read" as Read {
    + iterator() : Iterator<Shape>
  }
@@ -63,25 +80,9 @@ package "logic" #E2F3ED {
  DrawFormat *--> "1" DrawingReader : reader
  DrawingWriter ..> Read : обходит снимок
  DrawingReader ..> Drawing : создаёт и заполняет
+ DrawingReader ..> Fields : разбирает строку
  Drawing *--> "1" Read : read
 }
-package "setup" {
- class Catalog {
-   - add(tool, tag, fields, reader, writer)
- }
-}
-package "gui" {
- class SwingDialogs
-}
-SwingDialogs ..|> Dialogs
-Controller --> "1" DrawFormat : format
-Catalog --> "1" DrawFormat : format
-note bottom of DrawingWriter
-  Ключ записи — класс фигуры.
-  Результат — размеры и строки слоёв.
-end note
-note bottom of DrawingReader
-  Ключ чтения — тег строки.
-  Ошибка содержит номер строки.
-end note
+DocumentFiles --> "1" DrawFormat : format
+Controller --> "1" DrawFormat : проверка типа
 @enduml

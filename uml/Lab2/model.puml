@@ -29,7 +29,8 @@ class Drawing {
  + add(shape)
  + move(group, shift : Shift)
  + delete(group)
- + style(group, rgb, fill)
+ + style(group, change : StyleChange)
+ + read() : Read
  + iterator() : Iterator<Shape>
 }
 class ShapeList {
@@ -38,9 +39,10 @@ class ShapeList {
  ~ apply(diff : Diff)
  ~ snapshot() : List<Shape>
 }
-class DrawFormat {
- + encode(drawing) : String
- + decode(text) : Drawing
+class "Drawing.Read" as Read {
+ + version() : long
+ + snapshot() : List<Shape>
+ + iterator() : Iterator<Shape>
 }
 }
 package "shapes" {
@@ -51,7 +53,7 @@ abstract class Shape {
  + filled() : boolean
  + move(shift : Shift) : Shape
  + bounds() : Bounds
- + style(rgb,fill) : Shape
+ + style(change : StyleChange) : Shape
  {abstract} # copy(points,rgb,filled) : Shape
  {abstract} + includes(p) : boolean
 }
@@ -60,6 +62,12 @@ class Pt <<record>> {
  + y : int
  + plus(dx,dy) : Pt
 }
+class StyleChange {
+ {static} + color(rgb) : StyleChange
+ {static} + fill(filled) : StyleChange
+ {static} + both(rgb, filled) : StyleChange
+}
+Shape ..> StyleChange
 class Line
 class Text
 class Rectangle
@@ -69,7 +77,9 @@ Drawing ..|> It
 Drawing ..|> Publisher
 ChangePublisher ..|> Publisher
 Drawing *-- "1" ChangePublisher : events
-DrawFormat ..> Drawing : восстанавливает
+Drawing *--> "1" Read : read
+Read ..|> It
+Read ..|> Publisher
 Drawing *-- "1" ShapeList : layers
 ShapeList --> "0..*" Shape : layers {ordered}
 Shape --> "1..*" Pt : points

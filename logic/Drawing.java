@@ -17,12 +17,12 @@ public final class Drawing implements Iterable<Shape>, Publisher {
     /** Stable live projection. This is a different object, never a castable Drawing. */
     public final class Read implements Iterable<Shape>, Publisher {
         private Read() {}
-        public int width() { return width; }
-        public int height() { return height; }
-        public int size() { return layers.size(); }
-        public Shape get(int index) { return layers.get(index); }
-        public int hit(Pt p) { return layers.hit(p); }
-        public long version() { return history.version(); }
+        public int width() { return Drawing.this.width(); }
+        public int height() { return Drawing.this.height(); }
+        public int size() { return Drawing.this.size(); }
+        public Shape get(int index) { return Drawing.this.get(index); }
+        public int hit(Pt p) { return Drawing.this.hit(p); }
+        public long version() { return Drawing.this.version(); }
         public List<Shape> snapshot() { return layers.snapshot(); }
         public Iterator<Shape> iterator() { return Drawing.this.iterator(); }
         public void subscribe(Subscriber listener) { Drawing.this.subscribe(listener); }
@@ -52,8 +52,8 @@ public final class Drawing implements Iterable<Shape>, Publisher {
     public void move(Collection<Integer> group, Shift shift) {
         edit(() -> history.execute(new Command.Move(group, shift)));
     }
-    public void style(Collection<Integer> group, Integer rgb, Boolean fill) {
-        edit(() -> history.execute(new Command.Style(group, rgb, fill)));
+    public void style(Collection<Integer> group, StyleChange change) {
+        edit(() -> history.execute(new Command.Style(group, change)));
     }
 
     public boolean canUndo() { return history.canUndo(); }
