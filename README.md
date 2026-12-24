@@ -17,6 +17,8 @@
 
 [Состав пакетов ЛР3](uml/Lab3/structure.png) · [Компоненты](uml/Lab3/components.svg) · [Иерархия команд](uml/Lab3/history.svg) · [Отмена группы](uml/Lab3/undo.svg) · [Версии](uml/Lab3/versions.svg)
 
+[Геометрия фигур](uml/Lab2/geometry.svg) · [Команда переноса](reports/03-history.md)
+
 ## Запуск
 
 Требуется JDK 17 или новее.

@@ -15,17 +15,18 @@ skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
 title ЛР2. Обход слоёв и значения фигур
-package "logic" #E2F3ED {
 interface "Iterable<Shape>" as It {
  + iterator() : Iterator<Shape>
 }
+package "logic" #E2F3ED {
+interface Publisher
 class Drawing {
  - width, height : int
  - version : long
  + get(index) : Shape
  + hit(p) : int
  + add(shape)
- + move(group, dx, dy)
+ + move(group, shift : Shift)
  + delete(group)
  + style(group, rgb, fill)
  + iterator() : Iterator<Shape>
@@ -47,7 +48,8 @@ abstract class Shape {
  - filled : boolean
  + fillable() : boolean
  + filled() : boolean
- + move(dx,dy) : Shape
+ + move(shift : Shift) : Shape
+ + bounds() : Bounds
  + style(rgb,fill) : Shape
  {abstract} # copy(points,rgb,filled) : Shape
  {abstract} + includes(p) : boolean
@@ -63,12 +65,11 @@ class Rectangle
 class Circle
 }
 Drawing ..|> It
-interface Publisher
 Drawing ..|> Publisher
 Drawing *-- "1" ChangePublisher : events
 DrawFormat ..> Drawing : восстанавливает
 Drawing *-- "1" ShapeList : layers
-ShapeList --> "0..*" Shape : упорядочены
+ShapeList --> "0..*" Shape : layers {ordered}
 Shape --> "1..*" Pt : points
 Shape <|-- Line
 Shape <|-- Text

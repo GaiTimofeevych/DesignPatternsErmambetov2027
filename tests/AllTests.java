@@ -62,7 +62,7 @@ public final class AllTests {
         d.add(BOX);
         d.add(LINE);
         d.add(OVAL);
-        d.move(List.of(2,0),1,2);
+        d.move(List.of(2,0),new Shift(1, 2));
         d.style(List.of(0,1,2),33,false);
         d.delete(List.of(2,0));
         check(layers.equals(List.of(d.get(0)))
@@ -104,14 +104,14 @@ public final class AllTests {
         rejects(UnsupportedOperationException.class, events.get(0).changes()::clear);
         check(d.hit(A) == 1 && !LINE.includes(new Pt(5,45)), "topmost and segment");
         check(!OVAL.includes(A) && TEXT.includes(B), "ellipse and text");
-        d.move(List.of(1,0,1), 2, -4);
+        d.move(List.of(1,0,1), new Shift(2, -4));
         var delta = events.get(2);
         check(delta.changes().size() == 2 && delta.from()==2 && delta.to()==3, "one batch");
         check(delta.changes().get(0).before()==LINE && delta.changes().get(1).after()==d.get(1), "payload");
         check(d.get(1).first().equals(A.plus(2,-4)) && BOX.first().equals(A), "immutable");
         rejects(IndexOutOfBoundsException.class, () -> d.delete(List.of(0,3)));
-        rejects(IllegalArgumentException.class, () -> d.move(List.of(0,1),10_000_000,0));
-        d.move(List.of(1),0,0);
+        rejects(IllegalArgumentException.class, () -> d.move(List.of(0,1),new Shift(10_000_000, 0)));
+        d.move(List.of(1),new Shift(0, 0));
         d.delete(List.of());
         check(d.size()==2 && events.size()==3, "no partial edits");
         d.unsubscribe(log);
@@ -120,7 +120,7 @@ public final class AllTests {
         var f = DrawFormat.standard();
         for (Shape s : List.of(LINE,BOX,OVAL,TEXT)) {
             d.add(s);
-            check(s.move(1,1).getClass()==s.getClass() && s.style(3,true).rgb()==0xff000003,"copy type/style");
+            check(s.move(new Shift(1, 1)).getClass()==s.getClass() && s.style(3,true).rgb()==0xff000003,"copy type/style");
         }
         rejects(IllegalArgumentException.class, () -> new Rectangle(A,A.plus(0,10),0,true));
         rejects(IllegalArgumentException.class, () -> new Circle(A,A.plus(3,0),0,false));
@@ -131,8 +131,8 @@ public final class AllTests {
         wide.register("seg",Line.class,7,
                 a -> new Line(new Pt(Integer.parseInt(a[1]),Integer.parseInt(a[2])),
                         new Pt(Integer.parseInt(a[3]),Integer.parseInt(a[4])),Integer.parseInt(a[5])),
-                s -> s.first().x()+";"+s.first().y()+";"+s.points().get(1).x()+";"+
-                        s.points().get(1).y()+";" + s.rgb() + ";solid");
+                s -> s.origin().x()+";"+s.origin().y()+";"+s.destination().x()+";"+
+                        s.destination().y()+";" + s.rgb() + ";solid");
         String sample="90,90\nseg;5;6;32;48;-16777216;solid\n";
         var segment=wide.decode(sample);
         check(segment.get(0).points().equals(List.of(A,B)) && sample.equals(wide.encode(segment)), "seven fields");
@@ -141,7 +141,7 @@ public final class AllTests {
         for (Shape s : List.of(LINE,BOX,OVAL,TEXT)) {
             boolean area = s==BOX || s==OVAL;
             check(s.fillable()==area && s.style(null,true).filled()==area, "fill capability");
-            Shape copy = s.style(null,true).move(1,2).style(7,null);
+            Shape copy = s.style(null,true).move(new Shift(1, 2)).style(7,null);
             check(copy.filled()==area && !copy.style(null,false).filled(), "style and move");
             Drawing example = new Drawing(90,90);
             example.add(copy);
@@ -171,6 +171,7 @@ public final class AllTests {
 
     public static void main(String[] args) throws Exception {
         model();
+        GeometryTest.run();
         HistoryTest.run();
         System.out.println("PASS " + count + " checks");
     }

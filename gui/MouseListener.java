@@ -50,7 +50,7 @@ public class MouseListener extends MouseAdapter {
             return;
         }
         switch(c.getTool()) {
-            case SELECT -> { panel.dx=end.x()-start.x(); panel.dy=end.y()-start.y(); }
+            case SELECT -> panel.shift = Shift.between(start,end);
             case RECTANGLE -> panel.draft=new Rectangle(start,end,rgb,tools.getFill());
             case CIRCLE -> panel.draft=new Circle(start,end,rgb,tools.getFill());
             case LINE -> panel.draft=new Line(start,end,rgb);
@@ -64,10 +64,10 @@ public class MouseListener extends MouseAdapter {
         var panel=c.getDrawing();
         if(panel.draft!=null) c.model().add(panel.draft);
         else if (c.getTool()==Tool.SELECT) {
-            try { c.model().move(c.getSelection(),panel.dx,panel.dy); }
+            try { c.model().move(c.getSelection(),panel.shift); }
             catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(panel,ex.getMessage()); }
         }
-        panel.dx=panel.dy=0;
+        panel.shift = Shift.NONE;
         panel.draft=null;
         start=null;
         panel.repaint();

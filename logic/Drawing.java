@@ -31,8 +31,8 @@ public final class Drawing implements Iterable<Shape>, Publisher {
 
     public void add(Shape shape) { edit(() -> history.execute(new Command.Add(shape))); }
     public void delete(Collection<Integer> group) { edit(() -> history.execute(new Command.Delete(group))); }
-    public void move(Collection<Integer> group, int dx, int dy) {
-        edit(() -> history.execute(new Command.Move(group, dx, dy)));
+    public void move(Collection<Integer> group, Shift shift) {
+        edit(() -> history.execute(new Command.Move(group, shift)));
     }
     public void style(Collection<Integer> group, Integer rgb, Boolean fill) {
         edit(() -> history.execute(new Command.Style(group, rgb, fill)));
