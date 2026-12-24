@@ -44,7 +44,7 @@ class Drawing {
   + add(shape)
   + delete(group)
   + move(group, shift : Shift)
-  + style(group,rgb,fill)
+  + style(group, change : StyleChange)
   + undo()
   + redo()
   + subscribe(listener)
@@ -59,7 +59,7 @@ abstract class Shape {
   - filled
   + fillable()
   + filled()
-  + style(color,fill)
+  + style(change : StyleChange)
   + move(shift : Shift)
   + bounds() : Bounds
   {abstract} # copy(points,rgb,filled)
@@ -89,6 +89,7 @@ Move --> "1" Shift : shift
 Shape ..> Bounds : границы
 class "Command.Style" as Style
 Group <|-- Style
+Style --> "1" StyleChange : change
 ShapeList --> "0..*" Shape : {ordered}
 Drawing ..|> Publisher
 Read ..|> Publisher

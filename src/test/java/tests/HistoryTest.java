@@ -36,7 +36,7 @@ final class HistoryTest {
         isolated.redo();
         assertTrue(isolated.get(0)==moved, "redo ignores subsequent selection changes");
         isolated.undo();
-        isolated.style(List.of(0), null, BOX.filled());
+        isolated.style(List.of(0), StyleChange.fill(BOX.filled()));
         assertTrue(isolated.canRedo(), "no-op style keeps redo");
         isolated.delete(List.of(0));
         assertTrue(!isolated.canRedo() && isolated.version()==3, "new branch after undo");
@@ -79,10 +79,10 @@ final class HistoryTest {
         assertTrue(d.size()==2 && d.get(0) instanceof Rectangle && d.get(1) instanceof Circle, "redo delete");
         long discarded = d.version();
         d.undo();
-        d.style(List.of(0), null, true);
+        d.style(List.of(0), StyleChange.fill(true));
         assertThrows(IndexOutOfBoundsException.class, () -> d.move(List.of(0,42),new Shift(1, 1)));
         assertTrue(d.canRedo(), "empty and invalid edits preserve redo");
-        d.style(List.of(0,1), 88, false);
+        d.style(List.of(0,1), StyleChange.both(88,false));
         assertTrue(!d.canRedo() && d.version()>discarded && !d.get(1).filled(), "fresh branch");
         d.undo();
         assertTrue(d.get(0)==LINE && d.get(1).filled(), "undo style");
@@ -100,7 +100,7 @@ final class HistoryTest {
         for (Shape s : List.of(LINE,BOX,OVAL,TEXT)) batch.add(s);
         List<Diff> events = new ArrayList<>();
         batch.subscribe(events::add);
-        batch.style(List.of(0,1,2,3,2), 77, true);
+        batch.style(List.of(0,1,2,3,2), StyleChange.both(77,true));
         assertTrue(events.size()==1 && events.get(0).changes().size()==4 && batch.get(2).filled()
                 && !batch.get(0).filled() && !batch.get(3).filled(), "mixed style in one command");
         batch.undo();

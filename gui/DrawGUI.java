@@ -1,7 +1,7 @@
 package gui;
 
 import app.*;
-import app.Controller.Action;
+import app.Action;
 import java.awt.*;
 import java.awt.event.*;
 import setup.Catalog;
@@ -23,8 +23,9 @@ public final class DrawGUI extends JPanel {
             JFrame frame = new JFrame();
             var dialogs = new SwingDialogs(frame);
             var catalog = new Catalog(dialogs::caption);
-            var editor = new DrawGUI(dialogs,FilesStore.DISK,catalog);
-            frame.setIconImage(Toolkit.getDefaultToolkit().getImage("img/logo.png"));
+            var editor = new DrawGUI(dialogs,new DiskFiles(),catalog);
+            var icon = DrawGUI.class.getResource("/img/logo.png");
+            if (icon != null) frame.setIconImage(Toolkit.getDefaultToolkit().getImage(icon));
             frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
             frame.addWindowListener(new WindowAdapter() {
                 public void windowClosing(WindowEvent e) { editor.perform(Action.QUIT); }
@@ -82,7 +83,7 @@ public final class DrawGUI extends JPanel {
         String name = controller.path()==null ? "Без имени" : controller.path().getFileName().toString();
         if (SwingUtilities.getWindowAncestor(this) instanceof JFrame frame)
             frame.setTitle((modified ? "* " : "") + name + " — Draw");
-        menu.sync(controller);
+        menu.sync(controller::available);
         palette.sync(session);
         frame();
     }

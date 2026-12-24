@@ -20,7 +20,7 @@ package "gui" {
    + install(next : Drawing)
  }
  class CanvasPanel
- DrawingController "1 c" <--> "1 panel" CanvasPanel
+ DrawingController "1" <--> "0..1" CanvasPanel : c / panel
 }
 package "actions" {
  class LegacyHistory {
@@ -35,8 +35,8 @@ package "logic" #E2F3ED {
  class Drawing
  interface Subscriber
 }
-DrawingController --> "1" Drawing : drawing
-DrawingController --> "1" LegacyHistory : history
+DrawingController --> "0..1" Drawing : drawing
+DrawingController --> "0..1" LegacyHistory : history
 LegacyHistory --> "1" Drawing : drawing
 CanvasPanel ..|> Subscriber
 LegacyHistory ..|> Subscriber

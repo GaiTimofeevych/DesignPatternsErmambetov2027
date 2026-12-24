@@ -14,28 +14,28 @@ skinparam NoteBorderColor #CBA967
 skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
-title Draw • Прямые зависимости пакетов рабочего кода
-skinparam componentStyle uml2
-skinparam nodesep 55
-skinparam ranksep 45
-component "gui\nSwing, диалоги и PNG" as UI
-component "setup\nИнструменты и правила формата" as Setup
-component "view\nЖесты, инструменты и сцены" as View
-component "app\nСценарии и доступ" as App
-component "logic\nДокумент, история и формат" as Logic
-component "shapes\nЗначения и геометрия" as Shapes
-UI ..> Setup
-UI ..> View
-UI ..> App
-UI ..> Logic
-UI ..> Shapes
-Setup ..> View
-Setup ..> Logic
-Setup ..> Shapes
-View ..> App
-View ..> Logic
-View ..> Shapes
-App ..> Logic
-App ..> Shapes
-Logic ..> Shapes
+skinparam packageStyle rectangle
+title Draw. Компоненты редактора и зависимости пакетов
+component "gui\nDrawGUI · CanvasPanel · ToolBox · MainMenu\nSwingDialogs · SwingInk · PngExport" as G
+component "setup\nCatalog" as R
+component "app\nController · Editing · Action · Selection\nDocumentFiles · Dialogs · PngRenderer\nFilesStore · DiskFiles" as C
+component "view\nInteraction · Scene · Ink · Tools\nTool · Tool.Draft · DragTool · TextTool\nLineTool · RectangleTool · EllipseTool · PolygonTool" as V
+package "Модель рисунка" #E2F3ED {
+ component "logic\nDrawing · Drawing.Read · ShapeList\nPublisher · Subscriber · ChangePublisher\nDiff · Diff.Change\nDrawFormat · Fields · DrawingReader · DrawingWriter\nHistory · Command · Command.Group\nAdd · Move · Delete · Style" as M
+ component "shapes\nShape · StyleChange · Pt · Bounds · Shift\nLine · Text · Rectangle · Circle · Polygon" as S
+}
+G ..> R
+G ..> V
+G ..> C
+G ..> M
+G ..> S
+R ..> V
+R ..> M
+R ..> S
+V ..> C
+V ..> M
+V ..> S
+C ..> M
+C ..> S
+M ..> S
 @enduml

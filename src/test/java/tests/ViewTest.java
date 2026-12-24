@@ -44,7 +44,7 @@ final class ViewTest {
         session.press(A,false,STYLE);
         session.hover(B);
         session.preview(trace);
-        assertTrue(d.size()==0 && trace.paths==1 && !controller.available(app.Controller.Action.UNDO),"preview only");
+        assertTrue(d.size()==0 && trace.paths==1 && !controller.available(app.Action.UNDO),"preview only");
         session.cancel();
         session.release(B);
         assertTrue(d.size()==0,"cancel drag");

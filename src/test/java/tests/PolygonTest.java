@@ -52,7 +52,7 @@ final class PolygonTest {
         assertTrue(trace.paths==1 && trace.ovals==2 && log.isEmpty(), "two vertices remain draft");
         i.cancel();
         i.finish();
-        assertTrue(!controller.available(app.Controller.Action.UNDO),"cancel");
+        assertTrue(!controller.available(app.Action.UNDO),"cancel");
         click(i,A);
         click(i,B);
         click(i,C);
@@ -70,7 +70,7 @@ final class PolygonTest {
         assertTrue(d.size()==1 && d.get(0).points().equals(List.of(A,B,C))
                 && log.size()==1 && log.get(0).changes().size()==1, "exactly one add");
         controller.undo();
-        assertTrue(d.size()==0 && !controller.available(app.Controller.Action.UNDO),"undo polygon");
+        assertTrue(d.size()==0 && !controller.available(app.Action.UNDO),"undo polygon");
         controller.redo();
         var image = ImageIO.read(new ByteArrayInputStream(SwingInk.png(d,tools)));
         assertTrue(image.getRGB(30,16)==0xff0055cc && image.getRGB(65,45)==-1,"polygon raster");
@@ -109,7 +109,7 @@ final class PolygonTest {
         }
         assertTrue(tool.fillable() && triangle.fillable(),"polygon fill contract");
         i.all();
-        assertTrue(controller.style(controller.selection(),null,false) && !d.get(0).filled()
+        assertTrue(controller.style(controller.selection(), StyleChange.fill(false)) && !d.get(0).filled()
                 && !d.get(5).filled() && !d.get(1).filled(),"group fill off");
         assertTrue(controller.undo() && d.get(0).filled() && d.get(5).filled(),"group fill undo");
         assertTrue(controller.redo() && !d.get(0).filled() && !f.decode(f.encode(d)).get(5).filled(),"off after load");

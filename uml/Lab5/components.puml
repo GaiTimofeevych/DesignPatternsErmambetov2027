@@ -14,28 +14,28 @@ skinparam NoteBorderColor #CBA967
 skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
-title ЛР5. Границы компонентов и их основные контракты
-component "gui\nDrawGUI · CanvasPanel · ToolBox\nSwingDialogs · SwingInk · PngExport" as G
-component "setup\nCatalog" as R
-component "app\nController · Dialogs · FilesStore" as C
-component "view\nInteraction · Tools · Tool · Draft\nScene · Ink · DragTool · TextTool\nPolygonTool · Builder" as V
 skinparam packageStyle rectangle
+title ЛР5. Компоненты редактора и зависимости пакетов
+component "gui\nDrawGUI · CanvasPanel · ToolBox · MainMenu\nSwingDialogs · SwingInk · PngExport" as G
+component "setup\nCatalog" as R
+component "app\nController · Editing · Action · Selection\nDocumentFiles · Dialogs · PngRenderer\nFilesStore · DiskFiles" as C
+component "view\nInteraction · Scene · Ink · Tools\nTool · Tool.Draft · DragTool · TextTool\nLineTool · RectangleTool · EllipseTool · PolygonTool" as V
 package "Модель рисунка" #E2F3ED {
- component "logic\nDrawing · Read · ShapeList · History · Command\nPublisher · Subscriber · ChangePublisher · Diff\nDrawFormat · DrawingReader · DrawingWriter" as M
- component "shapes\nPt · Bounds · Shift · Shape · Line · Text\nCircle · Rectangle · Polygon" as S
+ component "logic\nDrawing · Drawing.Read · ShapeList\nPublisher · Subscriber · ChangePublisher\nDiff · Diff.Change\nDrawFormat · Fields · DrawingReader · DrawingWriter\nHistory · Command · Command.Group\nAdd · Move · Delete · Style" as M
+ component "shapes\nShape · StyleChange · Pt · Bounds · Shift\nLine · Text · Rectangle · Circle · Polygon" as S
 }
-G ..> R : сборка
-G ..> V : ввод и вывод
-G ..> C : запросы и диалоги
-G ..> M : Read и Diff
-R ..> V : регистрация инструментов
-R ..> M : пары чтения и записи
-R ..> S : классы фигур
-V ..> C : доступные действия
-V ..> M : чтение слоёв
-C ..> M : правки и формат
-M ..> S : геометрия
-G ..> S : координаты холста
-V ..> S : геометрия
-C ..> S : Shape, Pt, Shift
+G ..> R
+G ..> V
+G ..> C
+G ..> M
+G ..> S
+R ..> V
+R ..> M
+R ..> S
+V ..> C
+V ..> M
+V ..> S
+C ..> M
+C ..> S
+M ..> S
 @enduml

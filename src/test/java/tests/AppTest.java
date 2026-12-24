@@ -1,5 +1,6 @@
 package tests;
 
+import shapes.StyleChange;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import shapes.Shift;
@@ -11,7 +12,7 @@ import java.util.*;
 import logic.*;
 import view.Interaction;
 import static tests.Fixtures.*;
-import static app.Controller.Action.*;
+import static app.Action.*;
 import static app.Controller.State.*;
 
 final class AppTest implements Dialogs, FilesStore {
@@ -36,10 +37,10 @@ final class AppTest implements Dialogs, FilesStore {
     }
     private void blocked(Controller.State state) {
         long v = c.document().version();
-        assertTrue(c.state()==state && Arrays.stream(Controller.Action.values()).noneMatch(a -> c.available(a)),
+        assertTrue(c.state()==state && Arrays.stream(Action.values()).noneMatch(a -> c.available(a)),
                 "unavailable "+state);
         var group = c.selection();
-        assertTrue(!c.add(LINE) && !c.move(group,new Shift(1, 2)) && !c.style(group,2,true) && !c.delete(group)
+        assertTrue(!c.add(LINE) && !c.move(group,new Shift(1, 2)) && !c.style(group, StyleChange.both(2,true)) && !c.delete(group)
                 && !c.undo() && !c.redo(),"edits blocked "+state);
         assertTrue(!c.open() && !c.save() && !c.saveAs() && !c.export() && !c.create(55,60)
                 && !c.quit() && v==c.document().version(),"reentry blocked "+state);
@@ -72,8 +73,9 @@ final class AppTest implements Dialogs, FilesStore {
     void writesUtf8() throws IOException {
         Path tmp = Files.createTempFile("draw-test",".draw");
         try {
-            FilesStore.DISK.write(tmp,"ёж".getBytes(StandardCharsets.UTF_8));
-            assertTrue(FilesStore.DISK.exists(tmp) && FilesStore.DISK.read(tmp).equals("ёж"),"disk file");
+            var files = new DiskFiles();
+            files.writeText(tmp, "ёж");
+            assertTrue(files.exists(tmp) && files.read(tmp).equals("ёж"), "disk file");
         } finally { Files.deleteIfExists(tmp); }
     }
 
@@ -127,7 +129,7 @@ final class AppTest implements Dialogs, FilesStore {
         List<Boolean> deleting = new ArrayList<>();
         c.onStateChange(() -> deleting.add(c.available(DELETE)));
         c.selectAll();
-        var gesture = c.beginGesture();
+        var gesture = c.beginGesture(c.document());
         c.endGesture(null);
         c.endGesture(gesture);
         c.clearSelection();
@@ -147,24 +149,24 @@ final class AppTest implements Dialogs, FilesStore {
         var now = c.selection();
         var events = new ArrayList<Diff>();
         c.document().subscribe(events::add);
-        assertTrue(!c.delete(old) && !c.move(old,new Shift(1, 1)) && !c.style(old,42,false)
+        assertTrue(!c.delete(old) && !c.move(old,new Shift(1, 1)) && !c.style(old, StyleChange.both(42,false))
                 && events.isEmpty() && c.document().version()==1,"stale document");
         c.clearSelection();
         c.selectAll();
-        assertTrue(!c.delete(now) && !c.delete(new Controller.Selection(c.document(),1,Set.of(0))),"expired selection");
+        assertTrue(!c.delete(now) && !c.delete(new Selection(c.document(),1,Set.of(0))),"expired selection");
         var selected = c.selection();
-        assertTrue(c.style(selected,null,false) && !c.style(selected,null,true),"stale version");
+        assertTrue(c.style(selected, StyleChange.fill(false)) && !c.style(selected, StyleChange.fill(true)),"stale version");
         assertTrue(c.undo() && !c.delete(selected) && c.document().get(0)==BOX,"ABA after undo");
         var session = new Interaction(c);
         session.press(A,false,ViewTest.STYLE);
         int n = events.size();
-        assertTrue(!c.style(c.selection(),42,true) && !c.undo() && !c.redo() && !c.add(LINE)
+        assertTrue(!c.style(c.selection(), StyleChange.both(42,true)) && !c.undo() && !c.redo() && !c.add(LINE)
                 && session.inGesture() && events.size()==n,"cannot bypass gesture");
         session.cancel();
         assertTrue(c.delete(c.selection()),"active selection after cancel");
         c.add(LINE);
         c.selectAll();
-        assertTrue(!c.available(FILL) && !c.style(c.selection(),null,true),"not fillable");
+        assertTrue(!c.available(FILL) && !c.style(c.selection(), StyleChange.fill(true)),"not fillable");
     }
 
     @Test
@@ -172,7 +174,7 @@ final class AppTest implements Dialogs, FilesStore {
         Path dir=Files.createTempDirectory("draw-io");
         Path good=dir.resolve("saved.draw");
         try {
-            var diskController = use(FilesStore.DISK,format());
+            var diskController = use(new DiskFiles(),format());
             diskController.add(BOX);
             target=dir;
             assertTrue(!diskController.save() && diskController.state()==DIRTY && diskController.path()==null,
@@ -190,54 +192,84 @@ final class AppTest implements Dialogs, FilesStore {
     }
 
     @Test
-    void documentReplacementAndUnsavedChanges() throws Exception {
+    void cancelledOrFailedSavePreventsReplacement() {
+        var original = c.document();
+        assertTrue(c.state() == CLEAN && !c.available(UNDO) && !c.available(DELETE));
+        original.subscribe(diff -> assertTrue(!c.available(UNDO) && !c.quit() && !c.undo() && !c.add(LINE)));
+        c.add(BOX);
+        c.selectAll();
+        assertTrue(c.available(UNDO) && c.available(DELETE) && c.state() == DIRTY);
+        assertTrue(!c.quit() && !c.create(100, 100));
+        answer = Choice.SAVE;
+        target = null;
+        assertTrue(!c.open() && c.document() == original && errors == 0);
+        target = file;
+        broken = true;
+        assertTrue(!c.quit() && c.state() == DIRTY && errors == 1 && c.path() == null);
+    }
+
+    @Test
+    void undoReturnsToTheSavedVersion() throws IOException {
+        c.add(BOX);
+        assertTrue(c.saveAs() && c.state() == CLEAN && file.equals(c.path()));
+        assertTrue(format().decode(read(file)).size() == 1 && c.document().version() == 1);
+        c.add(TEXT);
+        c.undo();
+        assertTrue(c.state() == CLEAN && !c.available(SAVE) && c.available(REDO));
+        c.redo();
+        assertTrue(c.state() == DIRTY);
+    }
+
+    @Test
+    void failedOpenAndSaveAsKeepTheDocumentAndPath() {
+        c.add(BOX);
+        assertTrue(c.save());
+        var original = c.document();
+        c.add(TEXT);
+        answer = Choice.DISCARD;
+        disk.put(file, "2,2\nline;1,1;1,2;3\ninvalid".getBytes(StandardCharsets.UTF_8));
+        assertTrue(!c.open() && c.document() == original && original.size() == 2 && errors == 1);
+        broken = true;
+        assertTrue(!c.open() && c.document() == original && errors == 2);
+        target = other;
+        assertTrue(!c.saveAs() && file.equals(c.path()) && errors == 3 && c.state() == DIRTY);
+    }
+
+    @Test
+    void exportProtectsTheSourceBeforeOfferingToOverwrite() throws IOException {
+        c.add(BOX);
+        assertTrue(c.save());
+        String saved = read(file);
+        c.add(TEXT);
+        assertTrue(!c.export() && errors == 1 && confirmations == 0);
+        target = Path.of("image.png");
+        assertTrue(c.export() && disk.get(target).length == 2);
+        assertTrue(c.state() == DIRTY && file.equals(c.path()) && saved.equals(read(file)));
+    }
+
+    @Test
+    void replacingTheDocumentInvalidatesOldInput() {
         var original = c.document();
         var stale = new Interaction(c);
         stale.choose(ViewTest.catalog().tools().forShape(LINE));
-        assertTrue(c.state()==CLEAN && !c.available(UNDO) && !c.available(DELETE),"new session");
-        original.subscribe(diff -> assertTrue(!c.available(UNDO) && !c.quit() && !c.undo() && !c.add(LINE),"no reentry from diff"));
         c.add(BOX);
-        c.selectAll();
-        assertTrue(c.available(UNDO) && c.available(DELETE) && c.state()==DIRTY,"dirty");
-        assertTrue(!c.quit() && c.state()==DIRTY && !c.create(100,100),"cancel replacement");
-        answer=Choice.SAVE;
-        target=null;
-        assertTrue(!c.open() && c.document()==original && errors==0,"cancel save as");
-        target=file;
-        broken=true;
-        assertTrue(!c.quit() && c.state()==DIRTY && errors==1 && c.path()==null,"failed save before quit");
-        broken=false;
-        assertTrue(c.saveAs() && c.state()==CLEAN && file.equals(c.path()),"save as");
-        byte[] valid=disk.get(file);
-        assertTrue(format().decode(read(file)).size()==1 && original.size()==1 && original.version()==1,"save callback");
+        assertTrue(c.save());
         c.add(TEXT);
-        c.undo();
-        assertTrue(c.state()==CLEAN && !c.available(SAVE) && c.available(REDO),"saved node");
-        c.redo();
-        assertTrue(c.state()==DIRTY,"redo dirty");
-        answer=Choice.DISCARD;
-        disk.put(file,"2,2\nline;1,1;1,2;3\ninvalid".getBytes(StandardCharsets.UTF_8));
-        assertTrue(!c.open() && c.document()==original && original.size()==2 && errors==2,"parse rollback");
-        broken=true;
-        assertTrue(!c.open() && c.document()==original && errors==3,"read rollback");
-        target=other;
-        assertTrue(!c.saveAs() && file.equals(c.path()) && errors==4,"failed save as retains path");
-        broken=false;
-        target=file;
-        assertTrue(!c.export() && errors==5,"protect source");
-        target=Path.of("image.png");
-        assertTrue(c.export() && disk.get(target).length==2 && c.state()==DIRTY,"export is not save");
-        disk.put(file,valid);
-        stale.press(A,false,ViewTest.STYLE);
-        assertTrue(c.open() && c.document()!=original && !c.available(UNDO),"replace after validated read");
+        answer = Choice.DISCARD;
+        stale.press(A, false, ViewTest.STYLE);
+        assertTrue(c.open() && c.document() != original && !c.available(UNDO));
         stale.release(B);
-        assertTrue(c.state()==CLEAN && c.document().size()==1 && original.size()==2,"old document isolated");
+        assertTrue(c.state() == CLEAN && c.document().size() == 1 && original.size() == 2);
+    }
+
+    @Test
+    void saveBeforeNewAndQuit() throws IOException {
+        answer = Choice.SAVE;
         c.add(TEXT);
-        answer=Choice.SAVE;
-        assertTrue(c.create(200,140) && c.path()==null && read(file).contains(TEXT.value()),"save before new");
+        assertTrue(c.create(200, 140) && c.path() == null && read(file).contains(TEXT.value()));
         c.add(BOX);
-        target=other;
-        assertTrue(c.quit() && c.state()==CLOSED && read(other).contains("rect;"),"terminal state");
+        target = other;
+        assertTrue(c.quit() && c.state() == CLOSED && read(other).contains("rect;"));
         blocked(CLOSED);
     }
 
@@ -275,5 +307,54 @@ final class AppTest implements Dialogs, FilesStore {
         c.undo();
         assertTrue(c.state()==DIRTY && c.available(REDO),"dirty with redo");
         assertTrue(c.save() && c.state()==CLEAN && c.available(REDO),"callback cannot redo");
+    }
+
+    @Test
+    void replacementDuringSelectionCannotLockTheNewDocument() {
+        c.add(LINE);
+        answer = Choice.DISCARD;
+        var old = c.document();
+        var input = new Interaction(c);
+        c.onStateChange(() -> {
+            c.onStateChange(() -> {});
+            c.create(200, 100);
+        });
+        input.press(A, false, ViewTest.STYLE);
+        input.release(B);
+        assertTrue(c.document() != old && !input.inGesture());
+        assertTrue(c.available(ADD) && c.available(EXPORT));
+        assertTrue(c.add(BOX) && c.undo() && c.document().size() == 0);
+        assertTrue(c.beginGesture(old) == null);
+    }
+
+    @Test
+    void replacementDuringGestureStartReleasesTheLock() {
+        var input = new Interaction(c);
+        input.choose(ViewTest.catalog().tools().forShape(BOX));
+        c.onStateChange(() -> {
+            c.onStateChange(() -> {});
+            c.create(180, 90);
+        });
+        input.press(A, false, ViewTest.STYLE);
+        input.release(B);
+        assertTrue(!input.inGesture() && c.document().size() == 0);
+        assertTrue(c.available(ADD) && c.available(EXPORT));
+    }
+
+    @Test
+    void toolChangeDuringGestureStartCancelsTheOldDraft() {
+        var input = new Interaction(c);
+        var tools = ViewTest.catalog().tools();
+        input.choose(tools.forShape(BOX));
+        c.onStateChange(() -> {
+            c.onStateChange(() -> {});
+            input.choose(tools.forShape(LINE));
+        });
+        input.press(A, false, ViewTest.STYLE);
+        input.release(B);
+        assertTrue(c.document().size() == 0 && !input.inGesture() && c.available(ADD));
+        input.press(A, false, ViewTest.STYLE);
+        input.release(B);
+        assertTrue(c.document().size() == 1 && c.document().get(0) instanceof shapes.Line);
     }
 }

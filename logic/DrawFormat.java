@@ -15,7 +15,7 @@ public final class DrawFormat {
     public boolean supports(Shape s) { return writer.supports(s.getClass()); }
 
     public <S extends Shape> void register(String tag, Class<S> type, int fields,
-            Function<String[], S> read, Function<S, String> write) {
+            Function<Fields, S> read, Function<S, String> write) {
         if (sealed) throw new IllegalStateException("Формат уже используется");
         if (reader.knows(tag) || writer.supports(type) || !tag.matches("[a-z]+"))
             throw new IllegalArgumentException("Конфликт формата " + tag);
@@ -31,13 +31,6 @@ public final class DrawFormat {
     public String encode(Drawing.Read drawing) { return writer.encode(drawing); }
     public Drawing decode(String data) { return reader.decode(data); }
 
-    public static int number(String s) { return DrawingReader.number(s); }
-    public static boolean flag(String s) {
-        int n = number(s);
-        if (n != 0 && n != 1) throw new IllegalArgumentException("Неверная заливка");
-        return n == 1;
-    }
-    public static Pt point(String s) { return DrawingReader.point(s); }
     public static String coords(Pt p) { return p.x() + "," + p.y(); }
     public static String pair(Shape s) {
         // Preserve the original handle order, even for an inverted drag.

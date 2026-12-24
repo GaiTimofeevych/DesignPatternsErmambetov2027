@@ -103,7 +103,7 @@ final class OracleTest {
                     }
                     case 7 -> {
                         for(int i:group)v.set(i,v.get(i).style(rgb,fill));
-                        d.style(group,rgb,fill);
+                        d.style(group, StyleChange.both(rgb,fill));
                     }
                 }
                 if(!v.equals(prev.values)){

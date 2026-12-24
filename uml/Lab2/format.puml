@@ -1,0 +1,52 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+skinparam packageStyle rectangle
+title ЛР2. Запись и восстановление рисунка
+package "logic" #E2F3ED {
+ class DrawFormat {
+   + register(tag, type, fields, read, write)
+   + encode(drawing : Read) : String
+   + decode(data : String) : Drawing
+ }
+ class DrawingWriter <<Сериализация>> {
+   - writers : Map
+   ~ encode(drawing : Read) : String
+ }
+ class DrawingReader <<Десериализация>> {
+   - readers : Map
+   ~ decode(data : String) : Drawing
+ }
+ class Fields {
+   + point() : Pt
+   + number() : int
+   + flag() : boolean
+   + text() : String
+ }
+ class "Drawing.Read" as Read {
+   + iterator() : Iterator<Shape>
+ }
+ class Drawing {
+   ~ load(values : List<Shape>)
+ }
+ DrawFormat *--> "1" DrawingWriter : writer
+ DrawFormat *--> "1" DrawingReader : reader
+ DrawingWriter ..> Read : обходит снимок
+ DrawingReader ..> Drawing : создаёт и заполняет
+ DrawingReader ..> Fields : разбирает строку
+ Drawing *--> "1" Read : read
+}
+@enduml

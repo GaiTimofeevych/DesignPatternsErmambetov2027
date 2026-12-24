@@ -1,25 +1,26 @@
 package view;
 
 import java.util.*;
-import app.Controller;
+import app.Action;
+import app.Editing;
 import logic.*;
 import shapes.*;
 
 /** One pointer session per open document. */
 public final class Interaction {
-    private final Controller controller;
+    private final Editing controller;
     private final Drawing.Read document;
-    private Controller.Gesture gesture;
+    private Editing.Gesture gesture;
     private Tool<?> tool;
     private State state = new Ready();
 
-    public Interaction(Controller controller) {
+    public Interaction(Editing controller) {
         this.controller = controller;
         document = controller.document();
     }
 
     private boolean active() {
-        return document==controller.document() && controller.available(Controller.Action.EDIT);
+        return document==controller.document() && controller.available(Action.EDIT);
     }
 
     private interface State {
@@ -38,20 +39,29 @@ public final class Interaction {
             if (tool!=null) {
                 Tool<?> chosen = tool;
                 var started = chosen.begin(p,style);
-                if (started.isPresent() && active() && state==this && chosen==tool) {
-                    gesture = controller.beginGesture();
-                    if (gesture==null) return;
+                if (started.isPresent() && start(chosen)) {
                     Building building = new Building(started.get());
                     state = building;
                     building.commit();
                 }
                 return;
             }
-            if (controller.selectAt(p,shift)) {
-                gesture = controller.beginGesture();
-                if (gesture!=null) state = new Moving(p);
-            }
+            if (controller.selectAt(p, shift) && start(null)) state = new Moving(p);
         }
+
+        private boolean start(Tool<?> chosen) {
+            if (state != this || chosen != tool) return false;
+            var token = controller.beginGesture(document);
+            if (token == null) return false;
+            // A listener can switch tools while beginGesture notifies the UI.
+            if (state != this || chosen != tool) {
+                controller.endGesture(token);
+                return false;
+            }
+            gesture = token;
+            return true;
+        }
+
         public String hint() {
             return tool==null ? "Shift — добавить к выделению" : tool.name() + " · щёлкните на холсте";
         }
@@ -129,7 +139,7 @@ public final class Interaction {
         controller.clearSelection();
     }
     public void all() {
-        if (!active() || !controller.available(Controller.Action.ALL)) return;
+        if (!active() || !controller.available(Action.ALL)) return;
         tool = null;
         controller.selectAll();
     }
