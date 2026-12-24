@@ -1,0 +1,64 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР5. Проверка каждого зарегистрированного инструмента без окна
+package "tests" #EDF2FB {
+ class AllTests
+ class ToolContractTest {
+  {static} ~ run()
+  {static} - create(input : Interaction)
+ }
+ class AppTest
+ class "ViewTest.Trace" as Trace {
+   ~ paths : int
+   ~ ovals : int
+   ~ texts : int
+   ~ marks : int
+ }
+ AllTests ..> ToolContractTest : запускает
+ ToolContractTest ..> AppTest : создаёт окружение
+ ToolContractTest ..> Trace : проверяет вывод
+}
+package "app" {
+ class Controller
+ interface Dialogs
+ interface FilesStore
+}
+package "view" #E2F3ED {
+ class Interaction
+ class Scene
+ interface Ink
+ class Tools
+ Scene --> "1" Ink : ink
+ Scene --> "1" Tools : tools
+}
+package "logic" {
+ class DrawFormat
+}
+AppTest --> "1" Controller : c
+AppTest ..|> Dialogs
+AppTest ..|> FilesStore
+Trace ..|> Ink
+ToolContractTest ..> Interaction : ввод
+ToolContractTest ..> Scene : вывод
+ToolContractTest ..> Tools : все инструменты
+ToolContractTest ..> DrawFormat : запись и чтение
+note bottom of Trace
+  Регистрирует операции Ink.
+  Сравнение пикселей PNG выполняет
+  отдельная проверка gui.PanelCheck.
+end note
+@enduml

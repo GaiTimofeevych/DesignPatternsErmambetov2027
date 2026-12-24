@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР5. Что связывает палитру, холст и формат
+participant ToolBox as UI
+participant Tools as T
+participant "Interaction и черновик" as I
+participant Controller as C
+participant Scene as S
+participant PolygonTool as P
+participant Ink as K
+UI -> T : получить все инструменты для кнопок
+UI -> I : выбрать инструмент из списка
+I -> P : начать контур с текущим стилем
+P --> I : черновик
+I -> C : добавить готовый многоугольник
+note over I,S : Рисунок рассылает Diff. При следующей отрисовке холст уже знает новый слой.
+S -> T : показать слой через общий интерфейс
+T -> P : выбрать инструмент по классу фигуры
+P -> K : нарисовать замкнутый контур
+note over T,K : Настройки записи и чтения зарегистрированы отдельно в DrawFormat.
+@enduml

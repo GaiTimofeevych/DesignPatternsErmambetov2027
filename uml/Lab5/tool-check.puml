@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР5. Один сценарий для всех инструментов каталога
+participant ToolContractTest as Test
+participant Tools as Registry
+participant Interaction as Input
+participant Controller as C
+participant DrawFormat as F
+participant "Scene и инструменты" as Scene
+participant "ViewTest.Trace" as Trace
+Test -> Registry : получить все инструменты
+loop для каждого инструмента в новом документе
+ Test -> Input : выбрать инструмент и выполнить жест
+ Input -> C : добавить готовую фигуру
+ Test -> C : проверить один слой, один Diff и тип результата
+ Test -> F : сохранить текст и загрузить его заново
+ F --> Test : отдельный рисунок без истории
+ Test -> Test : сравнить точки, стиль и повторную запись
+ Test -> Scene : нарисовать восстановленный слой
+ Scene -> Trace : передать графические операции
+ Test -> Trace : проверить наличие вывода и отсутствие выделения
+ Test -> C : отменить и повторить исходную правку
+end
+@enduml

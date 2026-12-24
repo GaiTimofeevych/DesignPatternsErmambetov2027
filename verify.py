@@ -7,6 +7,8 @@ import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from verify_uml import inspect
+
 def git(*args):
     return subprocess.check_output(["git", *args])
 
@@ -103,6 +105,8 @@ public class Smoke {
 """, encoding="utf-8")
             sources.append(smoke)
         run(*compiler,"-d","out",*sources)
+        if n in (2, 3, 4, 7):
+            inspect(root, 5 if n == 7 else n)
         run("java","-Djava.awt.headless=true","-cp","out","tests.AllTests" if n>=2 else "Smoke")
 
 if __name__=="__main__":
@@ -111,4 +115,9 @@ if __name__=="__main__":
     git("diff","--exit-code",reference("lab5"),reference("main"))
     git("diff","--exit-code",reference("lab4"),reference("lab5"),"--",
         "gui","app","logic","view",":(exclude)view/PolygonTool.java")
+    diamond = reference("experiment-diamond")
+    subprocess.run(["git", "merge-base", "--is-ancestor", reference("main"), diamond], check=True)
+    changes = git("diff", "--name-only", reference("main"), diamond).decode().splitlines()
+    if set(changes) != {"shapes/Diamond.java", "view/DiamondTool.java", "setup/Catalog.java"}:
+        raise ValueError(f"Unexpected extension changes: {changes}")
     print("All stages PASS. lab5 and main have identical trees.")

@@ -5,12 +5,13 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР5. Как сохранённый контур попадает на экран
+title ЛР5. Запись контура и открытие сохранённого файла
 participant Controller as C
 participant FilesStore as S
 participant DrawFormat as F
 participant DrawingWriter as W
 participant DrawingReader as R
+participant "Правило poly из Catalog" as Factory
 participant Polygon as P
 participant DrawGUI as V
 == Сохранение ==
@@ -23,7 +24,8 @@ C -> S : сохранить в UTF-8
 C -> S : прочитать данные
 C -> F : восстановить документ
 F -> R : применить правило по тегу poly
-R -> P : проверить вершины и собрать фигуру
+R -> Factory : передать разобранные поля
+Factory -> P : проверить вершины и создать фигуру
 alt все записи корректны
  R --> F : рисунок с готовым многоугольником
  F --> C : новый документ
