@@ -20,5 +20,7 @@ public final class TextTool extends Tool<Text> {
         });
     }
 
-    public void paint(Text text, Ink ink) { ink.text(text); }
+    public void paint(Text text, Ink ink) {
+        ink.text(text.first(), text.points().get(1), text.value(), text.size(), text.rgb());
+    }
 }

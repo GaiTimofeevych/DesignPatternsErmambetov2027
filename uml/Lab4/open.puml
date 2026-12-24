@@ -1,41 +1,32 @@
 @startuml
-title ЛР4 • Когда можно заменить рисунок
-actor Пользователь as U
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР4. Безопасная замена документа
 participant DrawGUI as V
 participant Controller as C
-participant Dialogs as A
-participant FilesStore as F
-participant DrawFormat as D
-U -> V : открыть
-V -> C : open()
-C -> A : chooseOpen()
-opt выбран путь и есть изменения
-C -> A : confirmChanges()
-opt SAVE
-C -> C : сохранить текущий документ
+participant Dialogs as UI
+participant FilesStore as S
+participant DrawFormat as F
+V -> C : открыть рисунок
+C -> UI : выбрать источник
+opt есть несохранённые изменения
+ C -> UI : сохранить, отбросить или отменить
 end
+alt можно продолжить
+ C -> S : прочитать данные
+ C -> F : восстановить отдельный документ
+ alt весь документ корректен
+  C -> C : сменить документ и сбросить выбор
+  C -> V : привязать холст к новому рисунку
+ else ошибка данных
+  C -> UI : повторить, выбрать другой путь или отменить
+  note over C,F : До успешного чтения прежний документ остаётся активным
+ end
+else отказ или неудачная запись
+ C -> V : восстановить доступные действия
 end
-break отмена или не удалось сохранить
-C --> V : прежний документ
-end
-loop пока выбран путь
-C -> F : read(source)
-opt данные прочитаны
-C -> D : decode(data)
-break разбор успешен
-C -> C : install(next,source)
-C --> V : true
-V -> V : bind() нового документа
-end
-end
-C -> A : recover после ошибки чтения или разбора
-A --> C : RETRY / OTHER / CANCEL
-break CANCEL
-C --> V : false
-end
-opt OTHER
-C -> A : chooseOpen()
-end
-end
-note over C,V : отказ от нового пути сохраняет прежний документ
 @enduml

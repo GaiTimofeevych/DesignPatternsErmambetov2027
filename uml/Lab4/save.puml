@@ -1,42 +1,40 @@
 @startuml
-title ЛР4 • Сохранение и повтор после отказа
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР4. Сохранение с согласованием ошибок
 actor Пользователь as U
 participant DrawGUI as V
 participant Controller as C
 participant Dialogs as A
 participant DrawFormat as F
-participant FilesStore as Disk
+participant FilesStore as S
 U -> V : Сохранить как
-V -> C : saveAs()
-note over C : BUSY, запомнить версию v
-loop до успеха или отмены
-opt цель не задана
-C -> A : chooseSave(draw)
+V -> C : сохранить рисунок
+C -> V : BUSY, действия недоступны
+loop выбор пути и повтор по решению пользователя
+ C -> A : запросить недостающий путь и при необходимости подтвердить замену
+ break отмена или отказ заменить
+  note over C,A : Путь и сохранённая версия прежние
+ end
+ C -> F : представить документ в формате .draw
+ alt данные пригодны для записи
+  C -> S : записать байты UTF-8
+  break запись успешна
+   note over C : Запомнить путь и версию
+  end
+  S --> C : ошибка записи
+ else ошибка кодирования
+  note over C,F : Запись не начинается
+ end
+ C -> A : предложить варианты восстановления
+ A --> C : повторить с тем же путём, сменить путь или отменить
+ break действие отменено
+  note over C : Версия сохранения прежняя
+ end
 end
-opt цель выбрана и файл существует
-C -> A : overwrite(target)
-end
-break отмена или отказ заменить
-C --> V : false, путь и saved прежние
-end
-opt цель доступна
-C -> F : encode(read)
-alt кодирование успешно
-C -> Disk : write(target,bytes)
-break запись успешна
-note over C : path = target, saved = v
-C --> V : true, выход из цикла
-end
-Disk --> C : сбой записи
-else ошибка формата или UTF-8
-note over C : файл не записывается
-end
-end
-C -> A : recover(target,message)
-A --> C : RETRY / OTHER / CANCEL
-break CANCEL
-C --> V : false, прежний saved
-end
-note over C : RETRY сохраняет цель, OTHER сбрасывает её
-end
+note over C,V : При любом выходе из BUSY окно получает итоговое состояние
 @enduml

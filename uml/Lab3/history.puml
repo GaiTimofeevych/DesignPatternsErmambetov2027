@@ -57,11 +57,12 @@ class Style {
 }
 class ShapeList {
  ~ plan(group, operation)
- ~ apply(changes)
+ ~ apply(diff : Diff)
 }
 class Diff <<record>> {
  + from, to : long
  + changes : List<Change>
+ + applyTo(layers)
 }
 Drawing *-- "1" History : history
 Drawing *-- "1" ChangePublisher : events
