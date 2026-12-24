@@ -98,7 +98,7 @@ public class Oracle {
                     case 5,6 -> {
                         int dx=random.nextInt(7)-3,dy=random.nextInt(7)-3;
                         for(int i:group)v.set(i,v.get(i).shift(dx,dy));
-                        d.move(group,dx,dy);
+                        d.move(group,new Shift(dx, dy));
                     }
                     case 7 -> {
                         for(int i:group)v.set(i,v.get(i).style(rgb,fill));

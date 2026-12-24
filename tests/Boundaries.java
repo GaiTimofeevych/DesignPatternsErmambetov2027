@@ -53,12 +53,12 @@ final class Boundaries {
             protected Shape copy(List<Pt> points,int rgb,boolean fill) { return LINE; }
             public boolean includes(Pt p) { return false; }
         };
-        rejects(IllegalArgumentException.class, () -> brokenCopy.move(1,1));
+        rejects(IllegalArgumentException.class, () -> brokenCopy.move(new Shift(1, 1)));
         rejects(IllegalArgumentException.class, () -> c.add(brokenCopy));
         var f = format();
         var legacy = f.decode(Files.readString(Path.of("examples/esimerkki.draw")));
         Drawing single = new Drawing(130,90);
-        single.add(legacy.get(82).move(-125,-10).style(0,false));
+        single.add(legacy.get(82).move(new Shift(-125, -10)).style(0,false));
         Drawing restored = f.decode(f.encode(single));
         var t = (Text)restored.get(0);
         check(t.size()==27 && t.value().equals("AAaaaargh!") && t.first().equals(new Pt(10,57)),

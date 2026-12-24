@@ -29,14 +29,16 @@ interface "Controller.Png" as Png {
   + render(read)
 }
 Dialogs <|.. SwingDialogs
-class "адаптер DISK" as Disk
+class "FilesStore.DISK" as Disk
 FilesStore <|.. Disk
 class PngExport
 Png <|.. PngExport
 PngExport ..> SwingInk : png
+PngExport --> "1" Tools : tools
 DrawGUI ..> Catalog : единый комплект
-DrawGUI --> "1" Controller
+DrawGUI *--> "1" Controller
 Controller --> "1" Selection
+Selection --> "1" Read : document
 Controller --> "0..1" Gesture
 Controller --> "1" Dialogs
 Controller --> "1" FilesStore
@@ -65,4 +67,5 @@ interface Subscriber
 CanvasPanel ..|> Subscriber
 CanvasPanel ..> Diff : applyTo
 DrawGUI --> "1" Interaction
+Controller --> "1" Subscriber : updateSelection
 @enduml

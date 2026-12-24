@@ -68,9 +68,13 @@ package "view" {
  PolygonTool ..> Ink : рисует контур
 }
 package "shapes" #E2F3ED {
- abstract class Shape
+ abstract class Shape {
+  + bounds() : Bounds
+  + move(shift : Shift) : Shape
+ }
  class Polygon {
-  + Polygon(points,rgb,fill)
+  + Polygon(vertices,rgb,fill)
+  + vertices() : List<Pt>
   + fillable()
   # copy(points,rgb,fill)
   + includes(point)
@@ -80,10 +84,11 @@ package "shapes" #E2F3ED {
  Shape --> "1..*" Pt : points {ordered}
 }
 ToolBox ..> Tools : строит кнопки
+ToolBox --> "0..*" Tool : ключи кнопок
 Catalog --> "1" Tools : tools
 Catalog --> "1" DrawFormat : format
 Catalog ..> PolygonTool : создаёт
-Catalog ..> Polygon : читает тег poly
+Catalog ..> Polygon : задаёт правило poly
 Builder ..> Polygon : создаёт после проверки
 note bottom of Polygon
   Три или более разных вершин.

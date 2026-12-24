@@ -22,6 +22,8 @@ public final class Text extends Shape {
                     && !Character.isISOControl(c) && Character.getType(c)!=Character.FORMAT);
     }
 
+    public Pt lowerLeft() { return first(); }
+    public Pt upperRight() { return points().get(1); }
     public int size() { return size; }
     public String value() { return value; }
 
@@ -30,7 +32,6 @@ public final class Text extends Shape {
     }
 
     @Override public boolean includes(Pt p) {
-        Pt a = first(), b = points().get(1);
-        return p.x() >= a.x()-2 && p.x() <= b.x()+2 && p.y() <= a.y()+2 && p.y() >= b.y()-2;
+        return bounds().contains(p, 2);
     }
 }

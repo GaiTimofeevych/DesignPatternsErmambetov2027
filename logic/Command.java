@@ -3,6 +3,7 @@ package logic;
 import java.util.*;
 import logic.Diff.Change;
 import shapes.Shape;
+import shapes.Shift;
 
 /** A command plans once. Redo replays the original values and layer indices. */
 abstract sealed class Command {
@@ -52,13 +53,12 @@ abstract sealed class Command {
     }
 
     static final class Move extends Group {
-        private final int dx, dy;
-        Move(Collection<Integer> group, int dx, int dy) {
+        private final Shift shift;
+        Move(Collection<Integer> group, Shift shift) {
             super(group);
-            this.dx = dx;
-            this.dy = dy;
+            this.shift = Objects.requireNonNull(shift);
         }
-        @Override Shape transform(Shape shape) { return shape.move(dx, dy); }
+        @Override Shape transform(Shape shape) { return shape.move(shift); }
     }
 
     static final class Style extends Group {

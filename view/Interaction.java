@@ -65,10 +65,11 @@ public final class Interaction {
         Moving(Pt start) { this.start = start; }
         public void interruptDrag() { cancel(); }
         public void hover(Pt p) {
+            Shift shift = Shift.between(start,p);
             invalid = false;
             try {
                 for (int i : selected())
-                    preview.put(i,document.get(i).move(p.x()-start.x(),p.y()-start.y()));
+                    preview.put(i,document.get(i).move(shift));
             } catch (IllegalArgumentException | ArithmeticException ex) {
                 preview.clear();
                 invalid = true;
@@ -77,7 +78,7 @@ public final class Interaction {
         public Shape display(int i, Shape s) { return preview.getOrDefault(i,s); }
         public void release(Pt p) {
             cancel();
-            controller.move(controller.selection(),p.x()-start.x(),p.y()-start.y());
+            controller.move(controller.selection(), Shift.between(start,p));
         }
         public String hint() {
             return invalid ? "Сдвиг вне диапазона" : "Перенос группы · Esc — отменить";

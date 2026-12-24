@@ -22,7 +22,7 @@ class Drawing {
   + iterator()
   + add(shape)
   + delete(group)
-  + move(group,dx,dy)
+  + move(group, shift : Shift)
   + style(group,rgb,fill)
   + undo()
   + redo()
@@ -34,13 +34,13 @@ class ShapeList {
   ~ hit(p)
 }
 abstract class Shape {
-  - points
   - rgb
   - filled
   + fillable()
   + filled()
   + style(color,fill)
-  + move(dx,dy)
+  + move(shift : Shift)
+  + bounds() : Bounds
   {abstract} # copy(points,rgb,filled)
   {abstract} + includes(point)
 }
@@ -52,7 +52,6 @@ abstract class Command {
 class Diff {
   + from
   + to
-  + changes
   + applyTo(layers)
   + structural()
 }
@@ -66,6 +65,9 @@ abstract class Group
 Command <|-- Group
 Group <|-- Delete
 Group <|-- Move
+Move --> "1" Shift : shift
+Shape ..> Bounds : границы
+class "Command.Style" as Style
 Group <|-- Style
 ShapeList --> "0..*" Shape : {ordered}
 Drawing ..|> Publisher
@@ -74,7 +76,7 @@ Drawing *-- "1" ChangePublisher
 ChangePublisher ..|> Publisher
 ChangePublisher --> "0..*" Subscriber : listeners
 Command ..> ShapeList : apply
-Diff --> "1..*" Change
+Diff --> "1..*" Change : changes
 Command --> "0..1" Diff : result
 Change --> "0..1" Shape : before
 Change --> "0..1" Shape : after

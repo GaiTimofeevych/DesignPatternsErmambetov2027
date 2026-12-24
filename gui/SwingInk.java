@@ -9,6 +9,7 @@ import java.util.List;
 import javax.imageio.ImageIO;
 import logic.Drawing;
 import shapes.Pt;
+import shapes.Bounds;
 import view.*;
 
 public final class SwingInk implements Ink {
@@ -54,12 +55,10 @@ public final class SwingInk implements Ink {
     }
 
     public void mark(List<Pt> points) {
-        Rectangle bounds = new Rectangle(points.get(0).x(),points.get(0).y(),0,0);
-        for (Pt p : points) bounds.add(p.x(),p.y());
-        bounds.grow(4,4);
+        Bounds box = Bounds.enclosing(points);
         g.setStroke(new BasicStroke(1));
         g.setColor(new Color(0x9238bd));
-        g.draw(bounds);
+        g.drawRect(box.topLeft().x()-4,box.topLeft().y()-4,box.width()+8,box.height()+8);
     }
 
     public static byte[] png(Drawing.Read drawing, Tools tools) throws IOException {

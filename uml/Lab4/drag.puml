@@ -13,6 +13,7 @@ participant DragTool as T
 participant "Черновик" as B
 participant Controller as C
 participant Drawing as D
+participant ChangePublisher as P
 U -> V : нажать кнопку мыши
 V -> I : начать построение
 I -> T : создать черновик с начальной точкой и стилем
@@ -32,6 +33,7 @@ else отпускание в допустимой точке
  I -> C : освободить жест
  I -> C : запросить добавление
  C -> D : добавить после проверки прав
- D -> V : Diff через издателя
+ D -> P : передать изменение
+ P -> V : обновить видимые слои
 end
 @enduml

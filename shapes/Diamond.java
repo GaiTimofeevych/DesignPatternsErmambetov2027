@@ -6,12 +6,14 @@ import java.util.List;
 public final class Diamond extends Shape {
     public Diamond(Pt a, Pt b, int rgb, boolean fill) {
         super(List.of(a,b),rgb,fill);
-        if (Math.abs(a.x()-b.x())<2 || Math.abs(a.y()-b.y())<2)
+        Bounds box = bounds();
+        if (box.width()<2 || box.height()<2)
             throw new IllegalArgumentException("Слишком узкий ромб");
     }
 
     public List<Pt> outline() {
-        Pt a=first(), b=points().get(1);
+        Bounds box = bounds();
+        Pt a=box.topLeft(), b=box.bottomRight();
         int x=Math.floorDiv(a.x()+b.x(),2), y=Math.floorDiv(a.y()+b.y(),2);
         return List.of(new Pt(x,a.y()),new Pt(b.x(),y),new Pt(x,b.y()),new Pt(a.x(),y));
     }

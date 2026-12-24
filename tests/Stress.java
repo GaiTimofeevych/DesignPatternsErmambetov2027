@@ -40,7 +40,7 @@ public class Stress {
                         case 2 -> d.add(new Line(p,p.plus(3,9),step));
                         case 3 -> d.add(new Polygon(List.of(p,p.plus(30,0),p.plus(0,14)),step,true));
                         case 4 -> d.delete(selected);
-                        case 5 -> d.move(selected,random.nextInt(5)-2,random.nextInt(5)-2);
+                        case 5 -> d.move(selected,new Shift(random.nextInt(5)-2,random.nextInt(5)-2));
                         case 6 -> d.style(selected,step,false);
                     }
                     String current = format.encode(d);
