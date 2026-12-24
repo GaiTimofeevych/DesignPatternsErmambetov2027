@@ -19,6 +19,12 @@ def reference(name):
 
 stages = ["lab0","lab1","lab2","lab3","lab4","lab5-analysis","lab5-design","lab5"]
 
+def check_diagrams(root,lab):
+    folder = root / "uml" / f"Lab{lab}"
+    for path in (folder / f"Lab{lab}.asta", folder / "structure.png"):
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"Missing diagram: {path}")
+
 def verify(n):
     branch = stages[n]
     ref = reference(branch)
@@ -55,14 +61,19 @@ def verify(n):
         sources = sorted(root.glob("*/*.java"))
         compiler = ["javac","--release","17","-encoding","UTF-8"]
         if n>=2:
-            core = [p for p in sources if p.parent.name in ("logic","shapes","actions")]
+            for lab in range(2,min(n,4)+1):
+                check_diagrams(root,lab)
+            if n==7:
+                check_diagrams(root,5)
+            core = [p for p in sources if p.parent.name in ("logic","shapes")]
             # Do not let javac compile dependencies implicitly from other source folders.
             (root/"empty").mkdir()
             isolated = [*compiler,"--limit-modules","java.base","-sourcepath","empty"]
             run(*isolated,"-classpath","empty","-d","model",*core)
             if n==2:
-                independent = [p for p in core if p.parent.name!="actions" and p.name!="LegacyHistory.java"]
-                run(*isolated,"-classpath","empty","-d","independent",*independent)
+                # The adapter is a client of the complete compiled model.
+                run(*isolated,"-classpath","model","-d","adapter",
+                    *(p for p in sources if p.parent.name=="actions"))
             if n>=3 and not (root/"logic"/"History.java").exists():
                 raise ValueError("Missing History")
             if n>=4:
