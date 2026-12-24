@@ -1,15 +1,21 @@
 @startuml
+skinparam defaultFontName Arial
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
-skinparam ArrowColor #375774
-skinparam ClassBackgroundColor #F2F7FB
-skinparam ClassBorderColor #375774
-skinparam ranksep 45
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
 hide empty members
-title ЛР2. Подписчик и издатель
-
-package "logic • контракт модели" {
+title ЛР2. Подписка на изменения рисунка
+package "logic" #E2F3ED {
  interface Publisher {
   + subscribe(listener : Subscriber)
   + unsubscribe(listener : Subscriber)
@@ -17,14 +23,18 @@ package "logic • контракт модели" {
  interface Subscriber {
   + changed(diff : Diff)
  }
+ class Drawing {
+  + add(shape : Shape)
+  + delete(group : Collection)
+  + replay(diff : Diff, reverse : boolean)
+ }
  class ChangePublisher {
-  - listeners : Set<Subscriber>
   ~ publish(diff : Diff)
  }
  class Diff <<record>> {
   + from : long
   + to : long
-  + applyTo(layers)
+  + applyTo(layers : List)
   + structural() : boolean
  }
  class "Diff.Change" as Change <<record>> {
@@ -32,21 +42,23 @@ package "logic • контракт модели" {
   + before : Shape [0..1]
   + after : Shape [0..1]
  }
- class Drawing
  Drawing ..|> Publisher
  ChangePublisher ..|> Publisher
- Drawing *-- "1" ChangePublisher : events
- ChangePublisher --> "0..*" Subscriber : listeners
- Subscriber ..> Diff : читает
- Diff --> "1..*" Change : changes
+ Drawing *--> "1" ChangePublisher : events
+ ChangePublisher --> "0..*" Subscriber : listeners {unique}
+ Subscriber ..> Diff : параметр changed
+ Diff --> "1..*" Change : changes {ordered}
 }
-class CanvasPanel
+package "gui" {
+ class CanvasPanel
+}
+package "actions" {
+ class LegacyHistory
+}
 CanvasPanel ..|> Subscriber
 LegacyHistory ..|> Subscriber
-DrawingController ..> Drawing : install и подписка панели
-LegacyHistory ..> Drawing : подписка адаптера
-CanvasPanel ..> Diff : applyTo
-note bottom of CanvasPanel : Обновляет список видимых слоёв
-note bottom of LegacyHistory : changed → addAction вне повтора
-
+note bottom of Subscriber
+  Модель знает только контракт.
+  Подписчики живут независимо от издателя.
+end note
 @enduml
