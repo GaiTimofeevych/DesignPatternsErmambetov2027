@@ -1,4 +1,19 @@
 @startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
 title ЛР4 • Права записи и границы документа
 class Controller {
   - drawing : Drawing
@@ -8,6 +23,7 @@ class Controller {
   + endGesture(owner)
   + style(group,rgb,fill)
   + document() : Drawing.Read
+  + onStateChange(listener : Runnable)
   + available(action)
   + add(shape)
   + move(group,dx,dy)
@@ -34,19 +50,19 @@ class "Controller.Selection" as Choice <<record>> {
 }
 Controller --> "1" Choice : актуальный выбор
 Controller --> "0..1" Gesture : блокировка стиля
-Interaction --> Gesture : владелец
+Interaction --> "0..1" Gesture : владелец
 Controller --> "1" Drawing : текущий
 Drawing *-- "1" Read
-DrawGUI --> Controller
-DrawGUI --> Read : подписывает панель
+DrawGUI *--> "1" Controller
+DrawGUI --> "1" Read : document
 interface Subscriber {
   + changed(diff : Diff)
 }
 DrawGUI *-- CanvasPanel
 CanvasPanel ..|> Subscriber
 CanvasPanel ..> Diff : applyTo
-Controller ..> Subscriber : обновление выбора
-Interaction --> Read : показ
+Controller --> "1" Subscriber : updateSelection
+Interaction --> "1" Read : document
 Interaction --> Controller : запрос правки
 ToolBox --> Controller : стиль
 note bottom of Read
