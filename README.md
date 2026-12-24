@@ -1,30 +1,11 @@
-# Паттерны проектирования — Draw
+# Draw
 
-Векторный графический редактор на Java.
+Векторный редактор · Java 17 · Swing
 
-Проект по дисциплине «Паттерны проектирования».
+| Работа | Материалы | Диаграммы |
+| --- | --- | --- |
+| [ЛР0](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0) | Исходный редактор | [Классы и шесть сценариев](uml/Original) |
+| [ЛР1](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab1) | [Словарь классов и проектные ошибки](reports/lab1_ermambetov.docx) | [Исходная модель](uml/Original/classes.svg) |
+| [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | [Модель, Iterator и Observer](reports/02-model.md) | [UML](uml/Lab2) |
 
-## Лабораторные работы
-
-| Работа | Содержание |
-| --- | --- |
-| [ЛР0](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0) | Исходный проект и UML-диаграммы, выданные преподавателями |
-| [ЛР1](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab1) | Анализ проектных ошибок · [Анализ](reports/01-analysis.md) · [Отчёт DOCX](reports/lab1_ermambetov.docx) |
-| [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | Отделение модели. Iterator и Observer · [Отчёт](reports/02-model.md) · [Astah](uml/Lab2/Lab2.asta) |
-| [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | Command. Undo/Redo |
-| [ЛР4](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab4) | MVC. State, Bridge и Tool |
-| [ЛР5](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5) | Зачётное задание. Проектирование и реализация многоугольника |
-
-[Состав пакетов ЛР2](uml/Lab2/structure.png) · [Компоненты](uml/Lab2/components.svg) · [Связи Observer](uml/Lab2/subscriptions.svg) · [Подключение подписчиков](uml/Lab2/binding.svg) · [Уведомления](uml/Lab2/observer.svg)
-
-[Границы, точки и перенос](uml/Lab2/geometry.svg)
-
-## Запуск
-
-Требуется JDK 17 или новее.
-
-Склонируйте репозиторий, откройте проект в IntelliJ IDEA, выберите JDK и отметьте корневую папку как `Sources Root`. Запустите класс `gui.DrawGUI`.
-
-Для сборки и запуска автоматических тестов в Windows выполните `.\build.ps1` в PowerShell из корня проекта.
-
-Исходный редактор Draw — Alex Lagerstedt.
+Исходный проект — [Draw, Alex Lagerstedt](https://github.com/aolagers/draw).

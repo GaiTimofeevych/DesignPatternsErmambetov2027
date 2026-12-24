@@ -1,37 +1,79 @@
 @startuml
-title ЛР0 • Архитектура Original по коду
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР0. Исходный редактор Draw
+class DrawGUI
+class MouseListener
+class MenuListener
+class ToolBox
+class DrawIO {
+ + open(file, controller)
+ + save(file, controller)
+ + export(file, controller)
+}
 class DrawingController {
  - tool : Tool
- + getDrawing() : Drawing
- + addShape(s)
+ + addShape(shape)
  + recordMovement(delta)
  + deleteSelectedShapes()
  + undo()
+ + redo()
 }
 class Drawing {
- + insertShape(s)
- + removeShape(s)
- + getShapeAt(point)
- + iterator()
+ + insertShape(shape)
+ + removeShape(shape)
+ + getShapeAt(point) : Shape
+ + iterator() : Iterator<Shape>
  + paintComponent(g)
 }
 class Selection {
- + add(s)
- + isEmpty()
- + clone()
+ + add(shape)
+ + empty()
+ + clone() : Selection
 }
 abstract class Shape {
+ # point1, point2 : Point
+ # color : Color
  + move(dx,dy)
  + setPoint2(point)
+ + includes(point) : boolean
+ {abstract} + drawShape(g)
+}
+abstract class FillableShape {
+ # filled : boolean
+ + setFilled(value)
 }
 interface DrawAction {
  + execute()
  + undo()
  + redo()
 }
+class UndoManager {
+ - undoStack, redoStack : Stack<DrawAction>
+ + addAction(action)
+ + undo()
+ + redo()
+}
+DrawGUI --> DrawingController
+DrawGUI --> MouseListener
+DrawGUI --> ToolBox
 MouseListener --> DrawingController
+ToolBox --> DrawingController
 MenuListener --> DrawingController
-MenuListener ..> DrawIO : save
+MenuListener ..> DrawIO
 DrawIO ..> DrawingController
 DrawingController --> Drawing
 DrawingController --> Selection
@@ -40,9 +82,11 @@ UndoManager --> "*" DrawAction
 DrawAction <|.. DeleteAction
 DrawAction <|.. AddAction
 DrawAction <|.. MoveAction
+DrawAction <|.. ColorAction
+DrawAction <|.. FillAction
 JPanel <|-- Drawing
-Drawing --> "*" Shape : слои
-Selection --> "*" Shape : общие ссылки
+Drawing --> "*" Shape : слои {ordered}
+Selection --> "*" Shape : выделение
 Shape <|-- Line
 Shape <|-- Text
 Shape <|-- FillableShape
