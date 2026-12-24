@@ -1,14 +1,21 @@
 @startuml
+skinparam defaultFontName Arial
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
-skinparam ArrowColor #375774
-skinparam ClassBackgroundColor #F2F7FB
-skinparam ClassBorderColor #375774
-skinparam ranksep 45
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
 hide empty members
-title ЛР3. Кто хранит историю и выполняет команды
-
+title ЛР3. Один документ, одна история, четыре команды
+package "logic" #E2F3ED {
 class Drawing {
  + add(shape)
  + delete(group)
@@ -34,23 +41,23 @@ abstract class Command {
  ~ redo(receiver) : Diff
  {abstract} ~ plan(receiver) : List<Change>
 }
-abstract class Group {
+abstract class "Command.Group" as Group {
  - group : List<Integer>
  ~ plan(receiver) : List<Change>
  {abstract} ~ transform(shape) : Shape
 }
-class Add {
+class "Command.Add" as Add {
  - shape : Shape
  ~ plan(receiver) : List<Change>
 }
-class Delete {
+class "Command.Delete" as Delete {
  ~ transform(shape) : Shape [0..1]
 }
-class Move {
+class "Command.Move" as Move {
  - dx, dy : int
  ~ transform(shape) : Shape
 }
-class Style {
+class "Command.Style" as Style {
  - rgb : Integer
  - fill : Boolean
  ~ transform(shape) : Shape
@@ -64,6 +71,10 @@ class Diff <<record>> {
  + changes : List<Change>
  + applyTo(layers)
 }
+class ChangePublisher {
+ ~ publish(diff : Diff)
+}
+}
 Drawing *-- "1" History : history
 Drawing *-- "1" ChangePublisher : events
 Drawing *-- "1" ShapeList : layers
@@ -76,6 +87,10 @@ Command <|-- Group
 Group <|-- Delete
 Group <|-- Move
 Group <|-- Style
-note bottom of Delete : Возвращает null для удаления слоя.
+note bottom of Group
+  plan обходит группу по индексам.
+  transform задаёт результат для одной фигуры.
+  Для удаления результат пуст.
+end note
 
 @enduml
