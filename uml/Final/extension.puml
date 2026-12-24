@@ -1,26 +1,28 @@
 @startuml
-title Draw • Подключение типа и граница расширения
-participant "DrawGUI" as GUI
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title Draw. Регистрация инструмента и формата
+participant DrawGUI as V
 participant Catalog as C
-participant Tools as T
 participant DrawFormat as F
-participant ToolBox as P
-GUI -> C : создать с вводом надписи
-loop каждая пара, включая PolygonTool
-C -> F : register(tag,tool.type(),fields,reader,writer)
-C -> T : register(tool)
+participant Tools as T
+participant ToolBox as B
+V -> C : собрать инструменты и кодеки
+loop каждый поддерживаемый примитив
+ C -> F : зарегистрировать тип, тег и преобразования данных
+ C -> T : зарегистрировать способ ввода и показа
 end
-C -> F : types()
-F --> C : классы фигур
-C -> T : seal(types)
-alt одинаковые непустые наборы
-C -> F : seal()
-C --> GUI : согласованный комплект
-GUI -> GUI : создать Controller и PngExport из одного Catalog
-GUI -> P : создать палитру из того же комплекта
-P -> T : all()
-T --> P : инструменты по порядку
-else расхождение
-T --> C : исключение до запуска редактора
+C -> T : сверить набор типов с форматом
+alt наборы совпадают и не пусты
+ C -> F : закрыть регистрацию
+ C --> V : согласованный комплект
+ V -> B : создать палитру
+ B -> T : запросить все инструменты
+else конфликт
+ note over C,V : Окно редактора с неполным комплектом не запускается
 end
 @enduml

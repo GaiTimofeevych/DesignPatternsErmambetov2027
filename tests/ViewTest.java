@@ -19,7 +19,7 @@ final class ViewTest {
         public void mark(List<Pt> points) { marks++; }
         public void path(List<Pt> points, boolean closed, int rgb, boolean fill) { paths++; }
         public void oval(Pt a, Pt b, int rgb, boolean fill) { ovals++; }
-        public void text(Text text) { texts++; }
+        public void text(Pt a, Pt b, String value, int size, int rgb) { texts++; }
     }
 
     static void run() throws Exception {

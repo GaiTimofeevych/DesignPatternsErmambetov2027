@@ -1,23 +1,23 @@
 @startuml
-title ЛР4 • Правка выделения
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР4. Перенос и срок действия выбора
 participant Interaction as I
-participant ToolBox as T
 participant Controller as C
 participant Drawing as D
-I -> C : selectAt(point,shift)
-I -> C : beginGesture()
-T -> C : available(FILL)
-C --> T : false
-opt прямой запрос стиля во время переноса
-T -> C : style(selection,...)
-C --> T : false без Diff
-end
-I -> C : endGesture(owner)
-I -> C : move(selection,dx,dy)
-alt текущий выбор и ненулевой сдвиг
-C -> D : move(indices,dx,dy)
-D -> C : Diff, заменить снимок выбора
-else устаревший снимок
-C --> I : отказ без изменения документа
+participant CanvasPanel as V
+I -> C : выбрать группу и начать перенос
+note over I,C : Стиль, история и экспорт заблокированы
+I -> C : завершить жест и запросить сдвиг
+alt актуальный выбор и ненулевой сдвиг
+ C -> D : переместить группу одной командой
+ D -> C : Diff через издателя, обновить версию выбора
+ D -> V : применить тот же Diff к отображаемым слоям
+else замена документа или устаревший выбор
+ C --> I : отказ без изменений
 end
 @enduml

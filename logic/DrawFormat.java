@@ -31,7 +31,13 @@ public final class DrawFormat {
             if (value == null || value.getClass() != type) throw new IllegalArgumentException("Тип записи " + tag);
             return value;
         });
-        writers.put(type, s -> tag + ";" + write.apply(type.cast(s)));
+        writers.put(type, s -> {
+            String payload = write.apply(type.cast(s));
+            if (payload == null || payload.indexOf('\n') >= 0 || payload.indexOf('\r') >= 0
+                    || payload.chars().filter(c -> c == ';').count() < fields - 2)
+                throw new IllegalArgumentException("Некорректная запись " + tag);
+            return tag + ";" + payload;
+        });
     }
 
     public String encode(Drawing drawing) { return encode(drawing.read()); }

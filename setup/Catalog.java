@@ -52,14 +52,15 @@ public final class Catalog {
 
     private <S extends Shape> void add(Tool<S> tool, String tag, int fields,
             Function<String[],S> reader, Function<S,String> writer) {
+        boolean fillable = tool.fillable();
         format.register(tag,tool.type(),fields,
-                a -> checked(tool,reader.apply(a)), s -> writer.apply(checked(tool,s)));
+                a -> checked(fillable,reader.apply(a)), s -> writer.apply(checked(fillable,s)));
         tools.register(tool);
     }
 
-    private static <S extends Shape> S checked(Tool<S> tool, S shape) {
-        if (shape==null || shape.fillable()!=tool.fillable())
-            throw new IllegalArgumentException("Несогласованная заливка " + tool.name());
+    private static <S extends Shape> S checked(boolean fillable, S shape) {
+        if (shape==null || shape.fillable()!=fillable)
+            throw new IllegalArgumentException("Несогласованная заливка фигуры");
         return shape;
     }
 

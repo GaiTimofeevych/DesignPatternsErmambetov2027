@@ -1,39 +1,32 @@
 @startuml
-title ЛР5 • Сохранение и повторный показ контура
-actor Пользователь as U
-participant DrawGUI as UI
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР5. Как сохранённый контур попадает на экран
+participant DrawGUI as V
 participant Controller as C
 participant DrawFormat as F
-participant FilesStore as Disk
-participant CanvasPanel as A
-participant "Scene.Editor" as S
+participant FilesStore as S
+participant CanvasPanel as P
 participant Tools as T
-participant PolygonTool as P
-note over UI,C : Известен путь, документ изменён
-U -> UI : Сохранить
-UI -> C : save()
-C -> F : encode(read)
-F --> C : данные с записью poly
-C -> Disk : write(path,bytes)
-C --> UI : true, saved = v
-U -> UI : Открыть тот же файл
-UI -> C : open()
-C -> Disk : read(выбранный путь)
-C -> F : decode(data)
-alt корректные вершины
-F --> C : Drawing с Polygon
-C -> C : install(next,source)
-C --> UI : true
-UI -> UI : bind()
-UI -> A : repaint()
-... следующий кадр Swing ...
-A -> S : render(read)
-S -> T : paint(polygon,ink)
-T -> P : render(shape,ink)
-P -> P : paint(polygon,ink)
-note right of T : Ink.path замыкает контур
-else ошибка формата
-note over C : recover через Dialogs
-note over UI,C : Прежняя модель остаётся активной
+participant PolygonTool as Tool
+V -> C : сохранить файл
+C -> F : закодировать рисунок с контуром
+F --> C : запись poly с вершинами и стилем
+C -> S : записать файл
+== Открытие сохранённого файла ==
+V -> C : открыть рисунок
+C -> S : прочитать данные
+C -> F : проверить записи и восстановить фигуры
+alt корректный рисунок
+ C -> V : документ заменён
+ V -> P : передать начальные слои и подписать на Diff
+ P -> T : показать слой через Scene
+ T -> Tool : нарисовать контур через Ink
+else неверная геометрия
+ C -> Dialogs : запросить решение, прежний документ остаётся активным
 end
 @enduml

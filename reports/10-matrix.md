@@ -6,7 +6,7 @@
 |---|---|---|---|
 |ЛР1, анализ исходного редактора|Связь модели с интерфейсом и ошибки истории|Словарь классов и разбор ошибок|[Отчёт ЛР1](lab1_ermambetov.docx), [схемы](01-analysis.md)|
 |Модель без GUI|JPanel хранила слои|logic и shapes, отдельный Pt|verify.py, сборка java.base|
-|Итератор и события|Изменяемая коллекция, repaint без данных|Снимок и упорядоченный Diff|AllTests.model, Oracle|
+|Итератор и события|Изменяемая коллекция, repaint без данных|Снимок, Subscriber и применение Diff к слоям|AllTests.projection, HistoryTest.replayGroup, Oracle|
 |Версии и история|Потеря порядка при Undo|History, четыре команды и два стека|HistoryTest, Stress|
 |Инкапсуляция, наследование, полиморфизм|Состояние заливки и поддержка смешиваются|Shape.fillable, filled, checkedCopy, неизменяемые точки|AllTests, PolygonTest, Boundaries|
 |MVC, автомат и согласование|Обход через прямой запрос и старые индексы|Controller, Selection, Gesture, Read, Dialogs|AppTest.selection, PanelCheck.palette, [автомат](../uml/Lab4/states.svg)|
@@ -27,4 +27,4 @@
 |ISP|Ink получает операции вывода, Read не даёт правок, ввод подписи нужен только TextTool. Пустые фазы Draft остаются компромиссом.|
 |DIP|Controller зависит от Dialogs, FilesStore и Png. AppTest заменяет все три. Пакеты вне gui и тестов собираются без java.desktop.|
 
-[Результаты и порядок проверки](09-tests.md)
+[Результаты и порядок проверки](09-tests.md) · [Разбор исправлений](11-review.md)

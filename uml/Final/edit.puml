@@ -1,52 +1,32 @@
 @startuml
-title Draw • Три самостоятельных намерения
-actor Пользователь as U
-participant DrawGUI as V
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title Draw. Один контур в истории документа
 participant Interaction as I
-participant "черновик : Builder" as B
 participant Controller as C
 participant Drawing as D
 participant History as H
-participant "Command.Add" as Q
 participant ChangePublisher as P
-== Завершение допустимого контура ==
-U -> I : Enter через CanvasPanel
-I -> B : finish()
-I -> B : result()
-B --> I : Polygon
-I -> C : endGesture(owner)
-I -> C : add(polygon)
-note over I,C : Запрет BUSY и CLOSED действует даже при прямом запросе к Controller
-C -> D : add(polygon)
-D -> H : execute(add)
-H -> Q : execute(layers,0,1)
-H --> D : Diff(0,1,+polygon)
-D -> P : publish(diff)
-P -> C : обновление выбора по Diff
-P -> V : changed(diff)
-C --> I : true
-== Позже, если добавление состоялось ==
-opt пользователь выбирает отмену
-U -> V : Ctrl+Z
-V -> C : undo()
-C -> D : undo()
-D -> H : undo()
-H -> Q : undo(layers)
-H --> D : Diff 1 → 0
-D -> P : publish(diff)
-P -> V : changed(Diff 1 → 0)
-C --> V : true
-end
-== Отдельный запрос при доступном повторе ==
-opt пользователь выбирает повтор
-U -> V : Ctrl+Y
-V -> C : redo()
-C -> D : redo()
-D -> H : redo()
-H -> Q : redo(layers)
-H --> D : Diff 0 → 1
-D -> P : publish(diff)
-P -> V : changed(Diff 0 → 1)
-C --> V : true
-end
+participant CanvasPanel as V
+I -> C : завершить жест и передать готовый Polygon
+C -> D : добавить фигуру
+D -> H : выполнить Add
+H --> D : Diff добавления
+D -> P : опубликовать правку
+P -> C : сбросить старое выделение
+P -> V : добавить слой на холст
+== Отмена ==
+C -> D : отменить
+D -> H : вернуть прежнюю версию
+D -> P : опубликовать обратное изменение
+P -> V : убрать слой
+== Повтор ==
+C -> D : повторить
+D -> H : применить сохранённую команду
+D -> P : опубликовать исходное изменение
+P -> V : восстановить тот же слой
 @enduml

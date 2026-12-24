@@ -17,7 +17,6 @@ public final class DrawGUI extends JPanel {
     private final JLabel status = new JLabel();
     private Drawing.Read document;
     private Interaction session;
-    private final Subscriber listener = this::changed;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -52,23 +51,27 @@ public final class DrawGUI extends JPanel {
         add(new JScrollPane(desk),BorderLayout.CENTER);
         add(palette,BorderLayout.WEST);
         add(status,BorderLayout.SOUTH);
-        controller.onStateChange(this::refresh);
+        controller.onStateChange(this::stateChanged);
         bind();
         session.choose(tools.all().get(0));
         refresh();
     }
 
     private void bind() {
-        if (document!=null) document.unsubscribe(listener);
+        if (document!=null) document.unsubscribe(canvas);
         document = controller.document();
         session = new Interaction(controller);
-        document.subscribe(listener);
-        canvas.setPreferredSize(new Dimension(document.width(),document.height()));
-        canvas.revalidate();
+        document.subscribe(canvas);
+        canvas.bind(document);
     }
 
-    private void changed(Diff diff) {
-        frame();
+    private void stateChanged() {
+        if (controller.state()==Controller.State.CLOSED) {
+            document.unsubscribe(canvas);
+            return;
+        }
+        if (document!=controller.document()) bind();
+        refresh();
     }
 
     Interaction session() { return session; }
@@ -93,11 +96,12 @@ public final class DrawGUI extends JPanel {
 
     void perform(Action action) {
         if (!controller.available(action)) return;
-        session.cancelMove();
+        session.interruptDrag();
         switch (action) {
             case NEW -> {
                 Dimension d = SwingDialogs.dimensions(this);
                 if (d!=null) controller.create(d.width,d.height);
+                else refresh();
             }
             case OPEN -> controller.open();
             case SAVE -> controller.save();
@@ -105,21 +109,17 @@ public final class DrawGUI extends JPanel {
             case EXPORT -> controller.export();
             case QUIT -> {
                 if (controller.quit()) {
-                    document.unsubscribe(listener);
                     Window owner = SwingUtilities.getWindowAncestor(this);
                     if (owner!=null) owner.dispose();
                     return;
                 }
             }
-            case UNDO -> { controller.undo(); return; }
-            case REDO -> { controller.redo(); return; }
-            case ALL -> session.all();
-            case CLEAR -> session.clear();
-            case DELETE -> { controller.delete(controller.selection()); return; }
+            case UNDO -> controller.undo();
+            case REDO -> controller.redo();
+            case ALL -> { session.all(); refresh(); }
+            case CLEAR -> { session.clear(); refresh(); }
+            case DELETE -> controller.delete(controller.selection());
             case EDIT, ADD, MOVE, COLOR, FILL -> { }
         }
-        if (document!=controller.document()) bind();
-        refresh();
     }
-
 }

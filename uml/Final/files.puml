@@ -42,6 +42,10 @@ Controller --> "1" FilesStore
 Controller --> "1" Png
 Controller --> "1" DrawFormat
 Controller --> "1" Drawing
-DrawGUI --> "1" Read : подписка на Diff
+DrawGUI --> "1" Read : подписывает панель
+DrawGUI *-- CanvasPanel
+interface Subscriber
+CanvasPanel ..|> Subscriber
+CanvasPanel ..> Diff : applyTo
 DrawGUI --> "1" Interaction
 @enduml

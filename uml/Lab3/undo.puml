@@ -1,40 +1,32 @@
 @startuml
 skinparam shadowing false
-skinparam classAttributeIconSize 0
 skinparam defaultFontName Arial
-skinparam ArrowColor #375774
-skinparam ClassBackgroundColor #F2F7FB
-skinparam ClassBorderColor #375774
-skinparam ranksep 45
-hide empty members
-title ЛР3. Удаление, отмена и повтор одной группы
-
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР3. Одно удаление и один шаг истории
 participant Drawing as D
 participant History as H
-participant "delete : Command.Delete" as Q
+participant "delete : Delete" as Q
 participant ShapeList as L
 participant ChangePublisher as P
-D -> H : execute(delete)
-H -> Q : execute(layers, 3, 4)
-Q -> L : plan([0, 2], удалить)
-Q -> L : apply(удалить 2, затем 0)
-Q --> H : Diff 3 → 4
-H -> H : в done, очистить undone
-H --> D : Diff 3 → 4
-D -> P : publish(diff)
+note over D,L : Версия 3. Слои A, B, C, D
+D -> H : выполнить удаление слоёв 0 и 2
+H -> Q : подготовить и применить группу
+Q -> L : удалить C, затем A
+H --> D : команда в done, версия 4
+D -> P : один Diff для группы
 == Отмена ==
-D -> H : undo()
-H -> Q : undo(layers)
-Q -> L : apply(вернуть 0, затем 2)
-H -> H : done → undone
-H --> D : Diff 4 → 3
-D -> P : publish(diff)
+D -> H : вернуть предыдущую версию
+H -> Q : отменить последнюю команду
+Q -> L : вставить A на место 0, C на место 2
+H --> D : команда в undone, версия 3
+D -> P : обратный Diff
 == Повтор ==
-D -> H : redo()
-H -> Q : redo(layers)
-Q -> L : apply(тот же пакет удаления)
-H -> H : undone → done
-H --> D : Diff 3 → 4
-D -> P : publish(diff)
-
+D -> H : повторить правку
+H -> Q : применить сохранённый пакет
+Q -> L : удалить C, затем A
+H --> D : команда в done, версия 4
+D -> P : исходный Diff
 @enduml

@@ -1,38 +1,31 @@
 @startuml
-title ЛР5 • Проект завершения контура
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР5. Решение о завершении контура
 actor Пользователь as U
 participant Interaction as I
-participant Building as S
 participant "PolygonTool.Builder" as B
 participant Controller as C
 participant Drawing as D
-participant DrawGUI as V
-loop после первой точки
-U -> I : щелчок
-I -> S : press(point,shift,style)
-S -> B : press(point)
-S -> B : result()
-B --> S : пусто
+loop построение до подтверждения
+ U -> I : добавить точку
+ I -> B : сохранить новую вершину
 end
 alt Enter или правая кнопка
-U -> I : подтвердить
-I -> S : finish()
-S -> B : finish()
-S -> B : result()
-alt от трёх разных вершин, не все на одной прямой
-B --> S : Polygon
-opt активный сеанс и ожидаемый тип с верной политикой заливки
-S -> I : cancel()
-I -> C : endGesture(owner)
-S -> C : add(polygon)
-C -> D : add(polygon)
-D -> V : changed(diff)
-end
-else построение не закончено
-B --> S : пусто, черновик сохранён
-end
+ U -> I : замкнуть контур
+ I -> B : проверить вершины
+ alt допустимый контур
+  B --> I : готовая фигура
+  I -> C : завершить жест и запросить добавление
+  C -> D : зафиксировать одну команду
+ else меньше трёх разных точек или все лежат на прямой
+  B --> I : подсказка, черновик сохранён
+ end
 else Esc или смена инструмента
-U -> I : отменить
-I -> I : cancel()
+ I -> C : освободить жест без изменения рисунка
 end
 @enduml
