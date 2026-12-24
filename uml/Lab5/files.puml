@@ -1,0 +1,75 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+skinparam packageStyle rectangle
+title ЛР5. Сериализация и десериализация многоугольника
+package "setup" {
+ class Catalog {
+   - add(tool, tag, fields, reader, writer)
+   {static} - readPolygon(row : Fields) : Polygon
+ }
+}
+package "shapes" #E2F3ED {
+ class Polygon {
+   + vertices() : List<Pt>
+   + filled() : boolean
+ }
+}
+package "logic" #E2F3ED {
+ class DrawFormat {
+   + register(tag, type, fields, read, write)
+   + encode(drawing : Read) : String
+   + decode(data : String) : Drawing
+ }
+ class DrawingWriter <<Сериализация>> {
+   - writers : Map
+   ~ encode(drawing : Read) : String
+ }
+ class DrawingReader <<Десериализация>> {
+   - readers : Map
+   ~ decode(data : String) : Drawing
+ }
+ class Fields {
+   + point() : Pt
+   + number() : int
+   + flag() : boolean
+   + text() : String
+ }
+ class "Drawing.Read" as Read {
+   + iterator() : Iterator<Shape>
+ }
+ class Drawing {
+   ~ load(values : List<Shape>)
+ }
+ DrawFormat *--> "1" DrawingWriter : writer
+ DrawFormat *--> "1" DrawingReader : reader
+ DrawingWriter ..> Read : обходит снимок
+ DrawingReader ..> Drawing : создаёт и заполняет
+ DrawingReader ..> Fields : разбирает строку
+ Drawing *--> "1" Read : read
+}
+Catalog --> "1" DrawFormat : format
+Catalog ..> Fields : читает цвет, заливку и вершины
+Catalog ..> Polygon : правило poly
+note bottom of DrawingWriter
+  Ключ — класс Polygon.
+  Результат — строка с тегом poly.
+end note
+note bottom of DrawingReader
+  Ключ — тег poly.
+  Конструктор проверяет контур.
+end note
+@enduml

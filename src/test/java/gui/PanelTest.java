@@ -1,5 +1,6 @@
 package gui;
 
+import shapes.StyleChange;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import shapes.Shift;
@@ -10,6 +11,7 @@ import java.nio.file.Path;
 import java.util.*;
 import javax.swing.*;
 import app.*;
+import app.Action;
 import setup.Catalog;
 import view.*;
 import shapes.Pt;
@@ -101,7 +103,7 @@ final class PanelCheck implements Dialogs, FilesStore {
         c.selectAll();
         assertTrue(buttons.get("Удалить").isEnabled() && buttons.get("Снять выделение").isEnabled(),
                 "direct selection updates the menu");
-        var gesture = c.beginGesture();
+        var gesture = c.beginGesture(c.document());
         assertTrue(!buttons.get("Удалить").isEnabled() && !buttons.get("Отменить").isEnabled(),
                 "gesture locks actions without a mouse event");
         c.endGesture(gesture);
@@ -173,7 +175,7 @@ final class PanelCheck implements Dialogs, FilesStore {
         mouse(MouseEvent.MOUSE_PRESSED,20,20,0);
         var target=c.selection();
         before=c.document().version();
-        assertTrue(!fill.isEnabled() && !c.style(target,null,false) && !c.undo()
+        assertTrue(!fill.isEnabled() && !c.style(target, StyleChange.fill(false)) && !c.undo()
                 && !c.move(target,new Shift(2, 2)) && !c.delete(target) && panel.session().inGesture()
                 && before==c.document().version(),"gesture policy");
         mouse(MouseEvent.MOUSE_RELEASED,22,22,0);
@@ -252,7 +254,7 @@ final class PanelCheck implements Dialogs, FilesStore {
         click("Выделение");
         mouse(MouseEvent.MOUSE_PRESSED,20,20,0);
         assertTrue(panel.session().inGesture() && !export.isEnabled()
-                && !c.available(Controller.Action.EXPORT), "no export menu during move");
+                && !c.available(Action.EXPORT), "no export menu during move");
         export.doClick(0);
         assertTrue(!c.export() && data==null && c.state()==Controller.State.DIRTY
                 && events.size()==1, "export refused before nested event loop");

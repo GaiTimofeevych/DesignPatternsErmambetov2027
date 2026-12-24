@@ -37,7 +37,7 @@ public final class PolygonTool extends Tool<Polygon> {
             line.add(cursor);
             ink.path(line,false,style.rgb(),false);
             for (Pt p : vertices) {
-                if (Math.abs(p.x()) > 10_000_000-3 || Math.abs(p.y()) > 10_000_000-3)
+                if (Math.abs(p.x()) > Pt.LIMIT - 3 || Math.abs(p.y()) > Pt.LIMIT - 3)
                     ink.mark(List.of(p));
                 else ink.oval(p.plus(-3,-3),p.plus(3,3),0x813eb2,true);
             }

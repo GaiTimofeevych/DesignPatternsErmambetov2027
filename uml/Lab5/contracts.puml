@@ -17,7 +17,8 @@ hide empty members
 title ЛР5. Проверка каждого зарегистрированного инструмента в JUnit 5
 package "tests" #EDF2FB {
  class ToolContractTest {
-  ~ run()
+  ~ registeredTools() : Stream<DynamicTest>
+  {static} - verify(catalog, tool)
   {static} - create(input : Interaction)
  }
  class AppTest

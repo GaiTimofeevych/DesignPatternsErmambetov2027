@@ -14,73 +14,70 @@ skinparam NoteBorderColor #CBA967
 skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
-title Draw • Сценарии приложения и адаптеры
-class "Drawing.Read" as Read
-class Controller {
-  + state() : State
-  + available(action) : boolean
-  + open()
-  + save()
-  + saveAs()
-  + export()
-  + quit()
-  - mayReplace()
+skinparam packageStyle rectangle
+title Draw. Документ, хранение и экспорт
+package "app" {
+ class Controller {
+   + open()
+   + save()
+   + saveAs()
+   + export()
+ }
+ class DocumentFiles {
+   ~ open(source) : Opened
+   ~ save(document, path) : Path
+   ~ export(document, source) : boolean
+ }
+ interface FilesStore
+ interface Dialogs
+ interface PngRenderer
+ class DiskFiles
+ Controller *--> "1" DocumentFiles : files
+ DocumentFiles --> "1" FilesStore : store
+ DocumentFiles --> "1" Dialogs : dialogs
+ DocumentFiles --> "1" PngRenderer : png
+ Controller --> "1" Dialogs
+ DiskFiles ..|> FilesStore
 }
-interface Dialogs {
-  + chooseOpen()
-  + chooseSave(extension)
-  + overwrite(path)
-  + confirmChanges()
-  + recover(path,message)
+package "gui" {
+ class SwingDialogs
+ class PngExport
 }
-interface FilesStore {
-  + same(a,b)
-  + exists(path)
-  + read(path)
-  + writeText(path : Path, text : String)
-  + write(path,data)
+SwingDialogs ..|> Dialogs
+PngExport ..|> PngRenderer
+package "logic" #E2F3ED {
+ class DrawFormat {
+   + register(tag, type, fields, read, write)
+   + encode(drawing : Read) : String
+   + decode(data : String) : Drawing
+ }
+ class DrawingWriter <<Сериализация>> {
+   - writers : Map
+   ~ encode(drawing : Read) : String
+ }
+ class DrawingReader <<Десериализация>> {
+   - readers : Map
+   ~ decode(data : String) : Drawing
+ }
+ class Fields {
+   + point() : Pt
+   + number() : int
+   + flag() : boolean
+   + text() : String
+ }
+ class "Drawing.Read" as Read {
+   + iterator() : Iterator<Shape>
+ }
+ class Drawing {
+   ~ load(values : List<Shape>)
+ }
+ DrawFormat *--> "1" DrawingWriter : writer
+ DrawFormat *--> "1" DrawingReader : reader
+ DrawingWriter ..> Read : обходит снимок
+ DrawingReader ..> Drawing : создаёт и заполняет
+ DrawingReader ..> Fields : разбирает строку
+ Drawing *--> "1" Read : read
 }
-interface "Controller.Png" as Png {
-  + render(read)
-}
-Dialogs <|.. SwingDialogs
-class "FilesStore.DISK" as Disk
-FilesStore <|.. Disk
-class PngExport
-Png <|.. PngExport
-PngExport ..> SwingInk : png
-PngExport --> "1" Tools : tools
-DrawGUI ..> Catalog : единый комплект
-DrawGUI *--> "1" Controller
-Controller --> "1" Selection
-Selection --> "1" Read : document
-Controller --> "0..1" Gesture
-Controller --> "1" Dialogs
-Controller --> "1" FilesStore
-Controller --> "1" Png
-class DrawFormat {
-  + register(tag, type, fields, read, write)
-  + encode(drawing : Read) : String
-  + decode(data : String) : Drawing
-}
-class DrawingWriter {
-  ~ encode(drawing : Read) : String
-}
-class DrawingReader {
-  ~ decode(data : String) : Drawing
-}
-DrawFormat *--> "1" DrawingWriter : writer
-DrawFormat *--> "1" DrawingReader : reader
-DrawingWriter ..> Read : снимок слоёв
-DrawingReader ..> Drawing : создаёт
-Catalog --> "1" DrawFormat
-Controller --> "1" DrawFormat
-Controller --> "1" Drawing
-DrawGUI --> "1" Read : подписывает панель
-DrawGUI *-- CanvasPanel
-interface Subscriber
-CanvasPanel ..|> Subscriber
-CanvasPanel ..> Diff : applyTo
-DrawGUI --> "1" Interaction
-Controller --> "1" Subscriber : updateSelection
+DocumentFiles --> "1" DrawFormat : format
+Controller --> "1" DrawFormat : проверка типа
 @enduml

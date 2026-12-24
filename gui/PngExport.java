@@ -1,6 +1,6 @@
 package gui;
 
-import app.Controller;
+import app.PngRenderer;
 import java.awt.*;
 import java.io.IOException;
 import java.util.concurrent.ExecutionException;
@@ -9,7 +9,7 @@ import logic.Drawing;
 import view.Tools;
 
 /** Keep the controller synchronous while Swing processes repaint events during rasterization. */
-final class PngExport implements Controller.Png {
+final class PngExport implements PngRenderer {
     private final Tools tools;
     PngExport(Tools tools) { this.tools = tools; }
 
