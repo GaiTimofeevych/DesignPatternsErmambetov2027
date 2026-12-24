@@ -1,0 +1,51 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+title ЛР4. Экспорт чистого рисунка в PNG
+actor Пользователь as U
+participant DrawGUI as V
+participant Controller as C
+participant Dialogs as A
+participant PngExport as E
+participant SwingInk as G
+participant Scene as S
+participant FilesStore as F
+U -> V : экспортировать PNG
+V -> C : запросить экспорт
+alt активный жест или контроллер занят
+ C --> V : действие недоступно
+else экспорт разрешён
+ C -> V : заблокировать команды
+ C -> A : выбрать путь и подтвердить замену, если нужно
+ alt путь подтверждён и не совпадает с файлом рисунка
+  C -> E : передать документ только для чтения
+  E -> E : получить размеры и снимок слоёв на EDT
+  group Фоновая задача
+   E -> G : подготовить изображение
+   G -> S : вывести слои без рамок и черновика
+   G -> G : закодировать изображение в PNG
+  end
+  alt изображение получено
+   E --> C : байты PNG
+   C -> F : записать файл
+   opt сбой записи
+    F --> C : ошибка
+    C -> A : повторить, выбрать другой путь или отменить
+   end
+  else сбой вывода
+   E --> C : ошибка изображения
+   C -> A : повторить, выбрать другой путь или отменить
+  end
+  note over C,F : При повторе контроллер заново готовит изображение. Путь .draw и сохранённая версия прежние.
+ else путь совпал с файлом рисунка
+  C -> A : запросить решение до записи
+ else отмена или отказ заменить файл
+  note over C,A : Запись не начинается
+ end
+ C -> V : восстановить доступные действия
+end
+@enduml
