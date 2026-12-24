@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР2. Обход снимка рисунка
+participant "Клиент модели" as U
+participant Drawing as D
+participant ShapeList as L
+participant "Итератор снимка" as I
+U -> D : начать обход
+D -> L : запросить снимок слоёв
+L --> D : A, B
+D --> U : итератор по A, B
+U -> D : добавить фигуру C
+D -> L : добавить новый слой
+U -> I : продолжить начатый обход
+I --> U : только A и B
+U -> D : начать новый обход
+D --> U : итератор по A, B, C
+@enduml

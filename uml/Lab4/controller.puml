@@ -15,6 +15,7 @@ skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
 title ЛР4 • Права записи и границы документа
+class "Controller.Gesture" as Gesture
 class Controller {
   - saved : long
   + selection() : Selection
@@ -23,7 +24,7 @@ class Controller {
   + style(group,rgb,fill)
   + document() : Drawing.Read
   + onStateChange(listener : Runnable)
-  + available(action)
+  + available(action) : boolean
   + add(shape)
   + move(group, shift : Shift)
   + undo()
@@ -48,8 +49,8 @@ class "Controller.Selection" as Choice <<record>> {
 }
 Controller --> "1" Choice : selection
 Choice --> "1" Read : document
-Controller --> "0..1" Gesture : блокировка стиля
-Interaction --> "0..1" Gesture : владелец
+Controller --> "0..1" Gesture : активный жест
+Interaction --> Gesture : владелец [0..1]
 Controller --> "1" Drawing : текущий
 Drawing *-- "1" Read
 DrawGUI *--> "1" Controller

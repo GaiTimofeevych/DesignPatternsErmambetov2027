@@ -5,22 +5,29 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР4. Команды при занятом контроллере
-participant DrawGUI as V
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР4. Кто разрешает действия над рисунком
+participant "Представление\nDrawGUI и меню" as V
 participant Controller as C
-participant FilesStore as S
 participant Drawing as D
-V -> C : сохранить изменения
-C -> V : временно отключить действия
-C -> S : записать документ
-opt вложенная команда во время записи
- V -> C : отменить правку
- C --> V : отказ, пока приложение занято
+V -> C : запросить доступные команды
+C --> V : разрешить отмену последней правки
+V -> C : начать сохранение
+C -> V : сообщить о занятости
+V -> C : уточнить доступность команд
+C --> V : все команды временно запрещены
+opt повторный запрос во время записи
+ V -> C : запросить отмену правки
+ C --> V : отклонить без обращения к рисунку
 end
-S --> C : результат записи
-C -> V : обновить доступные действия
-opt после завершения доступна отмена
- V -> C : отменить правку
- C -> D : отменить последнюю команду
-end
+C -> V : сообщить о завершении
+V -> C : уточнить доступность команд
+C --> V : отмена снова доступна
+V -> C : отменить последнюю правку
+C -> D : вернуть предыдущую версию
 @enduml
