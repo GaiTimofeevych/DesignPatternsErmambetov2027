@@ -110,12 +110,11 @@ public final class Controller {
             case UNDO -> ready && drawing.canUndo();
             case REDO -> ready && drawing.canRedo();
             case ALL -> ready && drawing.size()>0;
-            case DELETE, CLEAR, MOVE -> ready && selected;
+            case DELETE, CLEAR, MOVE, COLOR -> ready && selected;
             case ADD, EXPORT -> ready;
-            case COLOR -> ready && selected;
             case FILL -> ready && selected && selection.indices().stream().anyMatch(i -> drawing.get(i).fillable());
             case SAVE -> state()==State.DIRTY || path==null;
-            default -> true;
+            case NEW, OPEN, SAVE_AS, QUIT, EDIT -> true;
         };
     }
 
@@ -178,32 +177,31 @@ public final class Controller {
     }
 
     private boolean write(Path target, boolean export) {
-        Drawing.Read source = document();
-        long version = source.version();
-        boolean ask = target==null;
+        boolean confirmOverwrite = target==null;
         while (true) {
             if (target==null) target = dialogs.chooseSave(export ? "png" : "draw");
             if (target==null) return false;
             try {
                 if (export && path!=null && files.same(target,path))
                     throw new IllegalArgumentException("Выберите другое имя для PNG");
-                if (ask && files.exists(target) && !dialogs.overwrite(target)) return false;
-                if (export) {
-                    files.write(target, png.render(source));
-                    return true;
-                }
-                files.writeText(target, format.encode(source));
-                path = target;
-                saved = version;
-                return source==document() && source.version()==version;
+                if (confirmOverwrite && files.exists(target) && !dialogs.overwrite(target)) return false;
+                if (export) files.write(target, png.render(document()));
+                else saveDocument(target);
+                return true;
             } catch (IOException | IllegalArgumentException | SecurityException e) {
                 switch (dialogs.recover(target,"Запись — " + e.getMessage())) {
                     case CANCEL -> { return false; }
-                    case OTHER -> { target = null; ask = true; }
+                    case OTHER -> { target = null; confirmOverwrite = true; }
                     case RETRY -> { }
                 }
             }
         }
+    }
+
+    private void saveDocument(Path target) throws IOException {
+        files.writeText(target, format.encode(document()));
+        path = target;
+        saved = drawing.version();
     }
 
     private boolean mayReplace() {

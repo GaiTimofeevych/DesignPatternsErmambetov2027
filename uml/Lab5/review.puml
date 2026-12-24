@@ -19,6 +19,7 @@ component "setup\nCatalog" as R
 component "gui\nToolBox · CanvasPanel" as G
 component "view\nTool · Tools · Ink · Interaction" as V
 component "app\nController · Dialogs · FilesStore" as C
+skinparam packageStyle rectangle
 package "Модель" #E2F3ED {
  component "logic\nDrawing · History · Diff\nDrawFormat · DrawingReader · DrawingWriter" as M
  component "shapes\nPt · Bounds · Shift · Shape · Line · Text · Rectangle · Circle" as S

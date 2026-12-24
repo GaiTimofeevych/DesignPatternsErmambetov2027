@@ -3,7 +3,7 @@ title ЛР4 • Автомат приложения
 [*] --> CLEAN
 CLEAN --> DIRTY : правка или уход с сохранённой версии
 DIRTY --> CLEAN : undo / redo к сохранённой версии
-CLEAN --> BUSY : NEW, OPEN, SAVE, SAVE_AS, EXPORT, QUIT
+CLEAN --> BUSY : NEW, OPEN, SAVE_AS, EXPORT, QUIT\nили SAVE [нет пути]
 DIRTY --> BUSY : NEW, OPEN, SAVE, SAVE_AS, EXPORT, QUIT
 BUSY --> CLOSED : QUIT разрешён
 BUSY --> CLEAN : текущая версия сохранена
