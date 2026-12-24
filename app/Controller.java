@@ -1,7 +1,6 @@
 package app;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.TreeSet;
@@ -171,14 +170,6 @@ public final class Controller {
         }
     }
 
-    private byte[] encode(Drawing.Read source) throws IOException {
-        var input = java.nio.CharBuffer.wrap(format.encode(source));
-        var buffer = StandardCharsets.UTF_8.newEncoder().encode(input);
-        byte[] bytes = new byte[buffer.remaining()];
-        buffer.get(bytes);
-        return bytes;
-    }
-
     private boolean write(Path target, boolean export) {
         Drawing.Read source = document();
         long version = source.version();
@@ -190,9 +181,11 @@ public final class Controller {
                 if (export && path!=null && files.same(target,path))
                     throw new IllegalArgumentException("Выберите другое имя для PNG");
                 if (ask && files.exists(target) && !dialogs.overwrite(target)) return false;
-                byte[] data = export ? png.render(source) : encode(source);
-                files.write(target,data);
-                if (export) return true;
+                if (export) {
+                    files.write(target, png.render(source));
+                    return true;
+                }
+                files.writeText(target, format.encode(source));
                 path = target;
                 saved = version;
                 return source==document() && source.version()==version;

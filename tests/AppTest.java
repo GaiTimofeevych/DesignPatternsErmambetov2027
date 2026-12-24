@@ -70,12 +70,28 @@ final class AppTest implements Dialogs, FilesStore {
         new AppTest().notifications();
         new AppTest().selection();
         badWriter();
+        new AppTest().fileRoundTrip();
         new AppTest(FilesStore.DISK,format()).realDisk();
         Path tmp = Files.createTempFile("draw-test",".draw");
         try {
             FilesStore.DISK.write(tmp,"ёж".getBytes(StandardCharsets.UTF_8));
             check(FilesStore.DISK.exists(tmp) && FilesStore.DISK.read(tmp).equals("ёж"),"disk file");
         } finally { Files.deleteIfExists(tmp); }
+    }
+
+    private void fileRoundTrip() throws IOException {
+        c.add(TEXT);
+        c.add(BOX);
+        check(c.save(), "save two layers through the writer");
+        String original = read(file);
+        var active = c.document();
+        disk.put(file, (original + "bad;1\n").getBytes(StandardCharsets.UTF_8));
+        check(!c.open() && c.document()==active && c.available(UNDO) && c.state()==CLEAN,
+                "partial read never replaces document or history");
+        disk.put(file, original.getBytes(StandardCharsets.UTF_8));
+        check(c.open() && c.document()!=active && c.document().size()==2 && !c.available(UNDO),
+                "complete read installs a fresh document");
+        check(c.saveAs() && original.equals(read(file)), "UTF-8 and layer order survive a round trip");
     }
 
     private static void badWriter() {
