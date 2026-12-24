@@ -1,11 +1,12 @@
 package tests;
 
+import org.junit.jupiter.api.Test;
 import java.util.*;
 import logic.*;
 import shapes.*;
 
 /** Expected values use only integers, strings and immutable lists. No Shape operations in reference transitions. */
-public class Oracle {
+final class OracleTest {
     record XY(int x,int y) {
         Pt point() { return new Pt(x,y); }
     }
@@ -37,7 +38,7 @@ public class Oracle {
         }
     }
     record Node(long v,List<Value> values) {}
-    static int seed,step,total,edits;
+    static int seed,step;
     static void require(boolean ok) {
         if(!ok) throw new AssertionError("seed "+seed+" step "+step);
     }
@@ -106,18 +107,18 @@ public class Oracle {
                     }
                 }
                 if(!v.equals(prev.values)){
-                    done.push(prev); redo.clear(); current=new Node(++id,List.copyOf(v));edits++;
+                    done.push(prev); redo.clear(); current=new Node(++id,List.copyOf(v));
                 }
             }
             require(d.version()==current.v && d.size()==current.values.size());
             require(d.canUndo()==!done.isEmpty() && d.canRedo()==!redo.isEmpty());
             for(int i=0;i<d.size();i++)current.values.get(i).compare(d.get(i));
             require(events.size()==(current==prev?0:1));
-            if(!events.isEmpty()){checkDiff(events.get(0),prev,current);total++;}
+            if(!events.isEmpty()){checkDiff(events.get(0),prev,current);}
         }
     }
-    public static void main(String[] args){
+    @Test
+    void randomEditsMatchIndependentModel() {
         for(seed=0;seed<10;seed++)run();
-        System.out.println("Oracle PASS 10 x 5000 steps, "+edits+" edits, "+total+" diffs, 5 types");
     }
 }

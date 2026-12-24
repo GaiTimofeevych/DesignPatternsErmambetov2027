@@ -5,47 +5,39 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР4. Экспорт чистого рисунка в PNG
-actor Пользователь as U
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР4. Экспорт рисунка без элементов редактирования
 participant DrawGUI as V
 participant Controller as C
 participant Dialogs as A
 participant PngExport as E
-participant SwingInk as G
-participant Scene as S
-participant FilesStore as F
-U -> V : экспортировать PNG
+participant "SwingInk и Scene" as G
+participant FilesStore as S
 V -> C : запросить экспорт
-alt активный жест или контроллер занят
- C --> V : действие недоступно
+alt контроллер занят или идёт жест
+ C --> V : экспорт недоступен
 else экспорт разрешён
- C -> V : заблокировать команды
- C -> A : выбрать путь и подтвердить замену, если нужно
- alt путь подтверждён и не совпадает с файлом рисунка
-  C -> E : передать документ только для чтения
-  E -> E : получить размеры и снимок слоёв на EDT
-  group Фоновая задача
-   E -> G : подготовить изображение
-   G -> S : вывести слои без рамок и черновика
-   G -> G : закодировать изображение в PNG
+ C -> V : временно отключить команды
+ C -> A : согласовать путь к изображению
+ alt выбран отдельный файл
+  C -> E : передать рисунок для чтения
+  E -> G : вывести снимок слоёв без выделения и черновика
+  opt изображение подготовлено
+   E --> C : изображение PNG
+   C -> S : записать PNG
   end
-  alt изображение получено
-   E --> C : байты PNG
-   C -> F : записать файл
-   opt сбой записи
-    F --> C : ошибка
-    C -> A : повторить, выбрать другой путь или отменить
-   end
-  else сбой вывода
-   E --> C : ошибка изображения
-   C -> A : повторить, выбрать другой путь или отменить
+  opt ошибка вывода или записи
+   C -> A : повторить, сменить путь или отменить
   end
-  note over C,F : При повторе контроллер заново готовит изображение. Путь .draw и сохранённая версия прежние.
- else путь совпал с файлом рисунка
-  C -> A : запросить решение до записи
- else отмена или отказ заменить файл
-  note over C,A : Запись не начинается
+ else выбран файл самого рисунка
+  C -> A : предупредить и запросить другое решение
  end
- C -> V : восстановить доступные действия
+ C -> V : восстановить доступные команды
+ note over V,C : Путь документа и отметка сохранения остаются прежними.
 end
 @enduml

@@ -1,11 +1,29 @@
 @startuml
-title ЛР0 • Удаление группы
-MenuListener -> DrawingController : deleteSelectedShapes()
-DrawingController -> DeleteAction : создать с выбором
-DeleteAction -> Selection : clone()
-DrawingController -> DeleteAction : execute()
-loop каждая ссылка в копии
-DeleteAction -> Drawing : removeShape(s)
-end
-DrawingController -> UndoManager : addAction(del)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР0. Удаление группы
+actor Пользователь as U
+participant MenuListener as V
+participant DrawingController as C
+participant DeleteAction as A
+participant Selection as S
+participant Drawing as D
+participant UndoManager as H
+U -> V : удалить выделенные фигуры
+V -> C : удалить группу
+C -> A : создать команду для текущего выбора
+A -> S : получить копию списка ссылок
+C -> A : выполнить команду
+A -> D : удалить фигуры из копии выбора
+C -> H : запомнить одно действие для всей группы
 @enduml

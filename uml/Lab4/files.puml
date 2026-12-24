@@ -19,6 +19,7 @@ package "app" {
  interface Dialogs {
    + chooseOpen() : Path
    + chooseSave(extension : String) : Path
+   + overwrite(path : Path) : boolean
    + confirmChanges() : Choice
    + recover(path : Path, message : String) : Recovery
  }

@@ -1,6 +1,27 @@
 @startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
 title Draw • Состояние и версии
-class "Drawing.Read" as Read
+class "Drawing.Read" as Read {
+  + version() : long
+  + snapshot() : List<Shape>
+}
+interface "Iterable<Shape>" as It
+Drawing ..|> It
+Read ..|> It
 skinparam nodesep 68
 skinparam ranksep 55
 interface Subscriber {
@@ -49,9 +70,8 @@ abstract class Command {
   ~ redo(receiver)
   ~ undo(receiver)
 }
-class Diff {
-  + from
-  + to
+class Diff <<record>> {
+  + from, to : long
   + applyTo(layers)
   + structural()
 }

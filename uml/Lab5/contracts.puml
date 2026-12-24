@@ -14,11 +14,10 @@ skinparam NoteBorderColor #CBA967
 skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
-title ЛР5. Проверка каждого зарегистрированного инструмента без окна
+title ЛР5. Проверка каждого зарегистрированного инструмента в JUnit 5
 package "tests" #EDF2FB {
- class AllTests
  class ToolContractTest {
-  {static} ~ run()
+  ~ run()
   {static} - create(input : Interaction)
  }
  class AppTest
@@ -28,7 +27,6 @@ package "tests" #EDF2FB {
    ~ texts : int
    ~ marks : int
  }
- AllTests ..> ToolContractTest : запускает
  ToolContractTest ..> AppTest : создаёт окружение
  ToolContractTest ..> Trace : проверяет вывод
 }

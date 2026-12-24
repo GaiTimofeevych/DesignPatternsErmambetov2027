@@ -1,9 +1,28 @@
 @startuml
-title ЛР0 • Выбор двух слоёв
-Пользователь -> MouseListener : SELECT, щелчок по первой фигуре
-MouseListener -> Drawing : getShapeAt(startPos)
-MouseListener -> Selection : добавить фигуру
-Пользователь -> MouseListener : Shift и щелчок по второй
-MouseListener -> Drawing : getShapeAt(startPos)
-MouseListener -> Selection : добавить без сброса первой
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР0. Выбор нескольких примитивов
+actor Пользователь as U
+participant MouseListener as M
+participant Drawing as D
+participant Selection as S
+U -> M : выбрать первую фигуру
+M -> D : найти верхнюю фигуру под указателем
+D --> M : фигура A
+M -> S : начать выделение с A
+U -> M : выбрать ещё одну фигуру с Shift
+M -> D : найти верхнюю фигуру под указателем
+D --> M : фигура B
+M -> S : добавить B к выделению
+note over D,S : В группе хранятся ссылки на A и B из рисунка.
 @enduml

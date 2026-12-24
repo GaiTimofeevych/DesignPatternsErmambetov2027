@@ -1,5 +1,7 @@
 package tests;
 
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import app.Controller;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,15 +9,16 @@ import logic.Diff;
 import setup.Catalog;
 import shapes.Pt;
 import view.*;
-import static tests.AllTests.check;
 
 /** Exercise the actual registry through the same protocol as the editor. */
 final class ToolContractTest {
-    static void run() {
+    @Test
+    void run() {
         Catalog catalog = ViewTest.catalog();
         Tools tools = catalog.tools();
         for (Tool<?> tool : tools.all()) {
-            Controller controller = new AppTest(null, catalog.format()).c;
+            AppTest app = new AppTest();
+            Controller controller = app.use(app, catalog.format());
             Interaction input = new Interaction(controller);
             var events = new ArrayList<Diff>();
             controller.document().subscribe(events::add);
@@ -23,26 +26,25 @@ final class ToolContractTest {
             create(input);
             var doc = controller.document();
             String name = tool.name();
-            check(!input.inGesture() && doc.size()==1 && events.size()==1, name + " / one edit");
+            assertTrue(!input.inGesture() && doc.size()==1 && events.size()==1, name + " / one edit");
             var product = doc.get(0);
-            check(product.getClass()==tool.type() && tools.forShape(product)==tool,
+            assertTrue(product.getClass()==tool.type() && tools.forShape(product)==tool,
                     name + " / dispatch by model type");
 
             String saved = catalog.format().encode(doc);
             var restored = catalog.format().decode(saved);
             var value = restored.get(0);
-            check(restored.size()==1 && !restored.canUndo() && value.getClass()==tool.type()
+            assertTrue(restored.size()==1 && !restored.canUndo() && value.getClass()==tool.type()
                     && value.points().equals(product.points()) && value.rgb()==product.rgb()
                     && value.filled()==product.filled() && saved.equals(catalog.format().encode(restored)),
                     name + " / saved values and fresh history");
 
             var trace = new ViewTest.Trace();
             new Scene(trace,tools).render(restored);
-            check(trace.paths+trace.ovals+trace.texts>0 && trace.marks==0, name + " / clean render");
-            check(controller.undo() && doc.size()==0 && controller.redo() && doc.get(0)==product
+            assertTrue(trace.paths+trace.ovals+trace.texts>0 && trace.marks==0, name + " / clean render");
+            assertTrue(controller.undo() && doc.size()==0 && controller.redo() && doc.get(0)==product
                     && events.size()==3, name + " / undo and redo");
         }
-        System.out.println("Tool contracts PASS: " + tools.all().size() + " registered tools");
     }
 
     private static void create(Interaction input) {

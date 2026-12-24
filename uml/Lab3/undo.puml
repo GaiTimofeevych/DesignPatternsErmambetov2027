@@ -5,28 +5,35 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР3. Одно удаление и один шаг истории
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР3. Удаление группы, отмена и повтор
 participant Drawing as D
 participant History as H
-participant "delete : Delete" as Q
+participant "Команда Delete" as Q
 participant ShapeList as L
 participant ChangePublisher as P
-note over D,L : Версия 3. Слои A, B, C, D
-D -> H : выполнить удаление слоёв 0 и 2
-H -> Q : подготовить и применить группу
-Q -> L : удалить C, затем A
-H --> D : команда в done, версия 4
-D -> P : один Diff для группы
+note over D,L : Исходный порядок слоёв — A, B, C, D
+D -> H : удалить A и C одной командой
+H -> Q : выполнить удаление
+Q -> L : убрать A и C
+note over Q : Команда хранит прежние позиции.
+D -> P : сообщить об удалении группы
+note over L : B, D
 == Отмена ==
 D -> H : вернуть предыдущую версию
-H -> Q : отменить последнюю команду
-Q -> L : вставить A на место 0, C на место 2
-H --> D : команда в undone, версия 3
-D -> P : обратный Diff
+H -> Q : отменить удаление
+Q -> L : вставить фигуры на прежние места
+D -> P : передать обратное изменение
+note over L : A, B, C, D
 == Повтор ==
-D -> H : повторить правку
-H -> Q : применить сохранённый пакет
-Q -> L : удалить C, затем A
-H --> D : команда в done, версия 4
-D -> P : исходный Diff
+D -> H : повторить удаление
+H -> Q : применить сохранённое изменение
+Q -> L : снова убрать A и C
+D -> P : передать исходное изменение
+note over L : B, D
 @enduml
