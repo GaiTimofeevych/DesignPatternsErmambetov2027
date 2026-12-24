@@ -15,6 +15,8 @@
 | [ЛР4](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab4) | MVC. State, Bridge и Tool |
 | [ЛР5](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5) | Зачётное задание. Проектирование и реализация многоугольника |
 
+[Состав пакетов ЛР3](uml/Lab3/structure.png) · [Компоненты](uml/Lab3/components.svg) · [Иерархия команд](uml/Lab3/history.svg) · [Отмена группы](uml/Lab3/undo.svg) · [Версии](uml/Lab3/versions.svg)
+
 ## Запуск
 
 Требуется JDK 17 или новее.
