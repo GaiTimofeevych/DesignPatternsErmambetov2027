@@ -6,27 +6,31 @@ skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
 title ЛР5. Как сохранённый контур попадает на экран
-participant DrawGUI as V
 participant Controller as C
-participant DrawFormat as F
 participant FilesStore as S
-participant CanvasPanel as P
-participant Tools as T
-participant PolygonTool as Tool
-V -> C : сохранить файл
-C -> F : закодировать рисунок с контуром
-F --> C : запись poly с вершинами и стилем
-C -> S : записать файл
-== Открытие сохранённого файла ==
-V -> C : открыть рисунок
+participant DrawFormat as F
+participant DrawingWriter as W
+participant DrawingReader as R
+participant Polygon as P
+participant DrawGUI as V
+== Сохранение ==
+C -> F : представить рисунок в формате .draw
+F -> W : взять правило для каждого класса
+W --> F : строка poly со стилем и вершинами среди остальных слоёв
+F --> C : текст документа
+C -> S : сохранить в UTF-8
+== Открытие ==
 C -> S : прочитать данные
-C -> F : проверить записи и восстановить фигуры
-alt корректный рисунок
- C -> V : документ заменён
- V -> P : передать начальные слои и подписать на Diff
- P -> T : показать слой через Scene
- T -> Tool : нарисовать контур через Ink
+C -> F : восстановить документ
+F -> R : применить правило по тегу poly
+R -> P : проверить вершины и собрать фигуру
+alt все записи корректны
+ R --> F : рисунок с готовым многоугольником
+ F --> C : новый документ
+ C -> V : переподключить панель и показать слои
 else неверная геометрия
- C -> Dialogs : запросить решение, прежний документ остаётся активным
+ R --> F : ошибка с номером строки
+ F --> C : загрузка прервана
+ note over C,S : Контроллер спрашивает решение через Dialogs. Старый рисунок остаётся активным.
 end
 @enduml

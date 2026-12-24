@@ -1,4 +1,19 @@
 @startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
 title ЛР4 • Парная регистрация до создания палитры
 class Catalog {
   - add(tool,tag,fields,reader,writer)
@@ -31,14 +46,16 @@ interface "Tool.Draft<S>" as Draft {
   + result() : Optional<S>
 }
 DrawGUI ..> Catalog : один комплект для панели и PNG
-Catalog --> "1" Tools
+Catalog --> "1" Tools : tools
 Catalog --> "1" DrawFormat
 Tools --> "1..*" Tool : после сборки
+ToolBox --> "0..*" Tool : ключи кнопок
 Tool <|-- Drag
 Tool <|-- TextTool
-Tool ..> Draft : создаёт
+Tool ..> Draft : тип результата begin
 ToolBox ..> Tools : all()
-Interaction ..> Draft : ведёт жест
+class "Interaction.Building" as Building
+Building --> "1" Draft : draft
 note bottom of DrawFormat
   Ключ типа совпадает с Tool.type().
   Кодек получает значение fillable,

@@ -70,15 +70,15 @@ Group <|-- Style
 ShapeList --> "0..*" Shape : {ordered}
 Drawing ..|> Publisher
 Read ..|> Publisher
-Drawing *-- ChangePublisher
+Drawing *-- "1" ChangePublisher
 ChangePublisher ..|> Publisher
-ChangePublisher --> "0..*" Subscriber : подписка
+ChangePublisher --> "0..*" Subscriber : listeners
 Command ..> ShapeList : apply
 Diff --> "1..*" Change
 Command --> "0..1" Diff : result
 Change --> "0..1" Shape : before
 Change --> "0..1" Shape : after
-DrawFormat ..> Drawing
+Subscriber ..> Diff : параметр changed
 Shape --> "1..*" Pt
 Shape <|-- Line
 Shape <|-- Text

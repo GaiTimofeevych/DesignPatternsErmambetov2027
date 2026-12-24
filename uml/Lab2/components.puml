@@ -1,39 +1,33 @@
 @startuml
+skinparam defaultFontName Arial
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
-skinparam ArrowColor #375774
-skinparam ClassBackgroundColor #F2F7FB
-skinparam ClassBorderColor #375774
-skinparam ranksep 45
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
 hide empty members
-title ЛР2. Контракты модели и внешние клиенты
-
-package "Внешняя часть" {
- component "gui\nDrawingController, CanvasPanel" as UI
- component "logic.LegacyHistory\nадаптер ЛР2" as Adapter
- component "actions\nUndoManager, DrawAction" as Legacy
+title ЛР2. Зависимости пакетов
+component "gui\nDrawGUI · DrawingController\nCanvasPanel" as GUI
+package "Модель рисунка" #E2F3ED {
+  component "logic\nDrawing · ShapeList · DrawFormat\nPublisher · Subscriber · ChangePublisher\nDiff · Diff.Change" as Core
+  component "shapes\nShape · Pt\nLine · Text · Rectangle · Circle" as Geometry
 }
-package "Модель • только java.base" {
- component "logic.Drawing\nсостояние и операции" as D
- component "logic.ShapeList\nслои и снимки" as L
- component "logic.ChangePublisher\nPublisher, Subscriber, Diff" as P
- component "shapes\nShape, Pt" as S
- component "logic.DrawFormat\nтекстовый формат" as F
-}
-UI ..> D : add, move, delete, style\niterator, hit
-UI ..> Adapter : undo, redo
-Adapter ..> Legacy : addAction
-Adapter ..> D : subscribe, edit
-UI ..> P : реализует Subscriber
-D ..> L : plan, apply, snapshot
-D ..> P : subscribe, publish
-F ..> D : encode, decode
-F ..> S : создаёт фигуры
-L ..> S : хранит значения
-note bottom of P
-  После правки уведомляет Subscriber.changed(diff).
-  Обратной зависимости от gui нет.
+GUI ..> Core : запросы и подписка
+GUI ..> Geometry : ввод и показ
+Core ..> Geometry : значения слоёв
+component "actions\nLegacyHistory · UndoManager\nDrawAction" as Old
+GUI ..> Old : отмена и повтор
+Old ..> Core : подписка и применение Diff
+note bottom of Old
+  Переходный адаптер ЛР2.
+  Удаляется при появлении History в ЛР3.
 end note
-
 @enduml

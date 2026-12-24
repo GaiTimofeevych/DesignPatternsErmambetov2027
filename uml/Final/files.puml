@@ -22,6 +22,7 @@ interface FilesStore {
   + same(a,b)
   + exists(path)
   + read(path)
+  + writeText(path : Path, text : String)
   + write(path,data)
 }
 interface "Controller.Png" as Png {
@@ -40,6 +41,22 @@ Controller --> "0..1" Gesture
 Controller --> "1" Dialogs
 Controller --> "1" FilesStore
 Controller --> "1" Png
+class DrawFormat {
+  + register(tag, type, fields, read, write)
+  + encode(drawing : Read) : String
+  + decode(data : String) : Drawing
+}
+class DrawingWriter {
+  ~ encode(drawing : Read) : String
+}
+class DrawingReader {
+  ~ decode(data : String) : Drawing
+}
+DrawFormat *--> "1" DrawingWriter : writer
+DrawFormat *--> "1" DrawingReader : reader
+DrawingWriter ..> Read : снимок слоёв
+DrawingReader ..> Drawing : создаёт
+Catalog --> "1" DrawFormat
 Controller --> "1" DrawFormat
 Controller --> "1" Drawing
 DrawGUI --> "1" Read : подписывает панель

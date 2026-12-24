@@ -1,25 +1,48 @@
 @startuml
-title ЛР5 • Итоги ЛР1–4 и оставшиеся проблемы
-component "Модель" as M
-component "Controller" as C
-component "View" as V
-V ..> C : запрос действия
-V ..> M : Read и Diff
-C ..> M : операции документа
-note left of M
-  Получили независимую геометрию, снимки,
-  групповые команды и обратимый Diff.
-  Остались неограниченная история
-  и позиционные поля формата.
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР5. Какие части редактора затронет новый примитив
+component "setup\nCatalog" as R
+component "gui\nToolBox · CanvasPanel" as G
+component "view\nTool · Tools · Ink · Interaction" as V
+component "app\nController · Dialogs · FilesStore" as C
+package "Модель" #E2F3ED {
+ component "logic\nDrawing · History · Diff\nDrawFormat · DrawingReader · DrawingWriter" as M
+ component "shapes\nPt · Shape · Line · Text · Rectangle · Circle" as S
+}
+G ..> V : общий ввод и показ
+G ..> C : запросы действий
+V ..> C : готовая фигура
+V ..> M : чтение слоёв
+C ..> M : правки и файлы
+M ..> S : значения
+R ..> V : новый инструмент
+R ..> M : правила чтения и записи
+R ..> S : класс фигуры
+note bottom of S
+  Добавить Polygon. Проверять вершины
+  при построении и при загрузке.
 end note
-note bottom of C
-  Защищены выбор, жест и версия файла.
-  Чтение и запись блокируют поток окна.
+note left of V
+  Реализовать новый Tool и Draft.
+  Предусмотреть завершение по Enter
+  и отказ без команды.
 end note
-note right of V
-  Палитра строится из Tools.
-  Scene отделена от Ink.
-  Остаются полная перерисовка
-  и пустые методы Draft.
+note right of R
+  Подключить инструмент и тег poly
+  одной регистрацией.
 end note
 @enduml

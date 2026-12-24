@@ -1,32 +1,31 @@
 @startuml
+skinparam defaultFontName Arial
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
-skinparam ArrowColor #375774
-skinparam ClassBackgroundColor #F2F7FB
-skinparam ClassBorderColor #375774
-skinparam ranksep 45
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
 hide empty members
-title ЛР3. От запроса до события
-
-component "Клиент\nDrawingController" as UI
-package "Модель" {
- component "Документ\nDrawing" as D
- component "История\nHistory" as H
- component "Операции\nCommand и реализации" as C
- component "Слои\nShapeList" as L
- component "Уведомления\nChangePublisher" as E
+title ЛР3. Зависимости пакетов
+component "gui\nDrawGUI · DrawingController\nCanvasPanel" as GUI
+package "Модель рисунка" #E2F3ED {
+  component "logic\nDrawing · ShapeList · DrawFormat\nPublisher · Subscriber · ChangePublisher\nDiff · Diff.Change\nHistory · Command\nAdd · Group · Delete · Move · Style" as Core
+  component "shapes\nShape · Pt\nLine · Text · Rectangle · Circle" as Geometry
 }
-UI ..> D : правка, undo, redo
-D ..> H : execute(command), undo(), redo()\nрезультат — Diff или отсутствие правки
-D ..> C : создаёт запрос
-H ..> C : execute / undo / redo
-C ..> L : plan, apply
-D ..> L : hit, snapshot
-D ..> E : publish(diff) после фиксации
-note right of H
-  Управляет двумя стеками и версиями.
-  Не зависит от интерфейса и рассылки.
+GUI ..> Core : запросы и подписка
+GUI ..> Geometry : ввод и показ
+Core ..> Geometry : значения слоёв
+note left of Core
+  History хранит версии и два стека.
+  Команда готовит изменение для ShapeList.
+  Drawing рассылает результат один раз.
 end note
-
 @enduml

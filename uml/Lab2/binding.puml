@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР2. Кто устанавливает и снимает подписки
+package "gui" {
+ class DrawingController {
+   + install(next : Drawing)
+ }
+ class CanvasPanel
+ DrawingController --> "1" CanvasPanel : panel
+ CanvasPanel --> "1" DrawingController : c
+}
+package "actions" {
+ class LegacyHistory {
+   + changed(diff : Diff)
+   + undo()
+   + redo()
+ }
+ class UndoManager
+ LegacyHistory *--> "1" UndoManager : history
+}
+package "logic" #E2F3ED {
+ class Drawing
+ interface Subscriber
+}
+DrawingController --> "1" Drawing : drawing
+DrawingController --> "1" LegacyHistory : history
+LegacyHistory --> "1" Drawing : drawing
+CanvasPanel ..|> Subscriber
+LegacyHistory ..|> Subscriber
+note right of DrawingController
+  install снимает обе предыдущие подписки.
+  Новый адаптер подписывается в конструкторе.
+  Контроллер подключает новую панель.
+end note
+@enduml

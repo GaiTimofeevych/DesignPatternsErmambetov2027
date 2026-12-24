@@ -89,7 +89,18 @@ public final class PanelCheck implements Dialogs, FilesStore {
         drag(10,10,40,40,false);
         click("Эллипс"); drag(60,10,90,40,false);
         check(paint().getRGB(20,20)!=-1 && paint().getRGB(75,25)!=-1,"canvas");
-        click("Выделение"); point(20,20);
+        click("Выделение");
+        c.selectAll();
+        check(buttons.get("Удалить").isEnabled() && buttons.get("Снять выделение").isEnabled(),
+                "direct selection updates the menu");
+        var gesture = c.beginGesture();
+        check(!buttons.get("Удалить").isEnabled() && !buttons.get("Отменить").isEnabled(),
+                "gesture locks actions without a mouse event");
+        c.endGesture(gesture);
+        check(buttons.get("Удалить").isEnabled(), "gesture releases menu actions");
+        c.clearSelection();
+        check(!buttons.get("Удалить").isEnabled(), "direct clear updates the menu");
+        point(20,20);
         drag(75,25,80,30,true);
         check(panel.session().selected().size()==2 && c.document().get(0).first().equals(new Pt(15,15))
                 && c.document().get(1).first().equals(new Pt(65,15)),"group");
