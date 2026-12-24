@@ -17,6 +17,8 @@
 
 [Состав пакетов ЛР2](uml/Lab2/structure.png) · [Компоненты](uml/Lab2/components.svg) · [Связи Observer](uml/Lab2/subscriptions.svg) · [Подключение подписчиков](uml/Lab2/binding.svg) · [Уведомления](uml/Lab2/observer.svg)
 
+[Границы, точки и перенос](uml/Lab2/geometry.svg)
+
 ## Запуск
 
 Требуется JDK 17 или новее.

@@ -1,0 +1,67 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #39536C
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #39536C
+skinparam PackageBorderColor #638197
+skinparam PackageBackgroundColor #F1F6FC
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #396485
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+skinparam ranksep 44
+skinparam nodesep 38
+hide empty members
+title ЛР2. Опорные точки, границы и перемещение
+package "shapes" #E2F3ED {
+  class Pt <<record>> {
+    + x : int
+    + y : int
+    + plus(dx,dy) : Pt
+  }
+  class Bounds <<record>> {
+    + {static} enclosing(points : List<Pt>) : Bounds
+    + width() : int
+    + height() : int
+    + corners() : List<Pt>
+    + contains(p : Pt, margin : int) : boolean
+  }
+  class Shift <<record>> {
+    + horizontal : int
+    + vertical : int
+    + {static} between(origin, destination) : Shift
+    + applyTo(point : Pt) : Pt
+  }
+  abstract class Shape {
+    + points() : List<Pt>
+    + bounds() : Bounds
+    + move(shift : Shift) : Shape
+    {abstract} # copy(points, rgb, filled) : Shape
+  }
+  class Line {
+    + origin() : Pt
+    + destination() : Pt
+  }
+  class Text {
+    + lowerLeft() : Pt
+    + upperRight() : Pt
+  }
+  class Rectangle
+  class Circle
+  Shape --> "1..*" Pt : points {ordered}
+  Shape ..> Bounds : вычисляет
+  Shape ..> Shift : аргумент move
+  Bounds --> "2" Pt : topLeft, bottomRight
+  Shift ..> Pt : переносит
+  Shape <|-- Line
+  Shape <|-- Text
+  Shape <|-- Circle
+  Shape <|-- Rectangle
+}
+note bottom of Line
+  Смена направления меняет порядок точек.
+  Границы отрезка остаются прежними.
+end note
+@enduml
