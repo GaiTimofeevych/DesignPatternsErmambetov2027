@@ -1,8 +1,10 @@
 package shapes;
 
 public record Pt(int x, int y) {
+    public static final int LIMIT = 10_000_000;
+
     public Pt {
-        if (Math.abs((long)x) > 10_000_000 || Math.abs((long)y) > 10_000_000)
+        if (Math.abs((long) x) > LIMIT || Math.abs((long) y) > LIMIT)
             throw new IllegalArgumentException("Координата вне диапазона");
     }
 

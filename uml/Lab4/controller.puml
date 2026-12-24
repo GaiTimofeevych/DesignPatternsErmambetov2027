@@ -14,59 +14,71 @@ skinparam NoteBorderColor #CBA967
 skinparam ranksep 44
 skinparam nodesep 38
 hide empty members
-title ЛР4 • Права записи и границы документа
-class "Controller.Gesture" as Gesture
-class Controller {
-  - saved : long
-  + selection() : Selection
-  + beginGesture()
-  + endGesture(owner)
-  + style(group,rgb,fill)
-  + document() : Drawing.Read
-  + onStateChange(listener : Runnable)
-  + available(action) : boolean
-  + add(shape)
-  + move(group, shift : Shift)
-  + undo()
-  - edit(action,request)
+skinparam packageStyle rectangle
+title ЛР4. Управление правками и доступ к рисунку
+package "gui" {
+ class DrawGUI
+ class CanvasPanel
+ class ToolBox
 }
-class Drawing {
-  + read() : Read
-  + add(shape)
-  + move(group, shift : Shift)
-  + undo()
+package "view" {
+ class Interaction {
+   + choose(tool)
+   + press(point, shift, style)
+   + cancel()
+ }
 }
-class "Drawing.Read" as Read {
-  + get(index)
-  + hit(point)
-  + version()
-  + subscribe(listener)
-  + unsubscribe(listener)
+package "app" {
+ interface Editing {
+   + document() : Drawing.Read
+   + selection() : Selection
+   + available(action : Action) : boolean
+   + beginGesture(document) : Gesture
+   + endGesture(owner)
+   + add(shape)
+   + move(group, shift)
+   + style(group, change)
+ }
+ class Controller {
+   + state() : State
+   + undo()
+   + redo()
+   + delete(group)
+   + onStateChange(listener)
+   - edit(action, request)
+ }
+ class "Editing.Gesture" as Gesture
+ class Selection <<record>> {
+   + version : long
+   + indices : Set
+   ~ after(diff) : Selection
+ }
+ Controller ..|> Editing
+ Controller --> "1" Selection : selection
+ Controller --> "0..1" Gesture : gesture
 }
-class "Controller.Selection" as Choice <<record>> {
-  + version : long
-  + indices : Set
+package "logic" #E2F3ED {
+ class Drawing {
+   + read() : Read
+   + add(shape)
+   + move(group, shift)
+   + style(group, change)
+   + undo()
+ }
+ class "Drawing.Read" as Read {
+   + version() : long
+   + snapshot() : List<Shape>
+   + subscribe(listener)
+   + unsubscribe(listener)
+ }
+ Drawing *--> "1" Read : read
 }
-Controller --> "1" Choice : selection
-Choice --> "1" Read : document
-Controller --> "0..1" Gesture : активный жест
-Interaction --> Gesture : владелец [0..1]
-Controller --> "1" Drawing : текущий
-Drawing *-- "1" Read
 DrawGUI *--> "1" Controller
-DrawGUI --> "1" Read : document
-interface Subscriber {
-  + changed(diff : Diff)
-}
-DrawGUI *-- CanvasPanel
-CanvasPanel ..|> Subscriber
-CanvasPanel ..> Diff : applyTo
-Controller --> "1" Subscriber : updateSelection
+Controller --> "1" Drawing : drawing
+Selection --> "1" Read : document
 Interaction --> "1" Read : document
-Interaction --> "1" Controller : controller
-ToolBox --> "1" Controller : controller
-note bottom of Read
-  Отдельный объект.
-  Нет метода возврата Drawing.
-end note
+Interaction --> "0..1" Gesture : gesture
+Interaction --> "1" Editing
+CanvasPanel --> "1" Editing
+ToolBox --> "1" Editing
 @enduml

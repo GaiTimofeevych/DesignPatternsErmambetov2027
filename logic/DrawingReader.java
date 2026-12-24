@@ -10,12 +10,9 @@ final class DrawingReader {
 
     boolean knows(String tag) { return readers.containsKey(tag); }
 
-    <S extends Shape> void register(String tag, Class<S> type, int fields, Function<String[],S> read) {
+    <S extends Shape> void register(String tag, Class<S> type, int fields, Function<Fields,S> read) {
         readers.put(tag, line -> {
-            // The last field owns the remainder, including any semicolons.
-            String[] a = line.split(";", fields);
-            if (a.length != fields) throw new IllegalArgumentException("Число полей");
-            S value = read.apply(a);
+            S value = read.apply(new Fields(line, fields));
             if (value == null || value.getClass() != type) throw new IllegalArgumentException("Тип записи " + tag);
             return value;
         });
@@ -26,7 +23,7 @@ final class DrawingReader {
         int row = 1;
         try {
             if (!lines.hasNext()) throw new IllegalArgumentException("Нет заголовка");
-            Pt size = point(lines.next());
+            Pt size = Fields.parsePoint(lines.next());
             Drawing result = new Drawing(size.x(), size.y());
             List<Shape> values = new ArrayList<>();
             while (lines.hasNext()) {
@@ -44,12 +41,5 @@ final class DrawingReader {
         } catch (IllegalArgumentException ex) {
             throw new IllegalArgumentException("Строка " + row + " — " + ex.getMessage(), ex);
         }
-    }
-
-    static int number(String s) { return Integer.parseInt(s.trim()); }
-    static Pt point(String s) {
-        String[] xy = s.split(",", -1);
-        if (xy.length != 2) throw new IllegalArgumentException("Неверная точка");
-        return new Pt(number(xy[0]), number(xy[1]));
     }
 }

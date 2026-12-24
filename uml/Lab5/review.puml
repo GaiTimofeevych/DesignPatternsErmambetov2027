@@ -18,11 +18,11 @@ title ЛР5. Какие части редактора затронет новы�
 component "setup\nCatalog" as R
 component "gui\nToolBox · CanvasPanel" as G
 component "view\nTool · Tools · Ink · Interaction" as V
-component "app\nController · Dialogs · FilesStore" as C
+component "app\nController · Editing · Dialogs\nDocumentFiles · FilesStore · DiskFiles" as C
 skinparam packageStyle rectangle
 package "Модель" #E2F3ED {
- component "logic\nDrawing · History · Diff\nDrawFormat · DrawingReader · DrawingWriter" as M
- component "shapes\nPt · Bounds · Shift · Shape · Line · Text · Rectangle · Circle" as S
+ component "logic\nDrawing · Drawing.Read · History · Diff\nDrawFormat · Fields · DrawingReader · DrawingWriter" as M
+ component "shapes\nPt · Bounds · Shift · StyleChange\nShape · Line · Text · Rectangle · Circle" as S
 }
 G ..> R : сборка при запуске
 G ..> V : общий ввод и показ

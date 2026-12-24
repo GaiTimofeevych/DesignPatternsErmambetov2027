@@ -38,6 +38,7 @@ class Building {
   - commit()
 }
 Interaction *-- "1" State : текущий режим жеста
+Interaction --> "1" Editing : controller
 State <|.. Ready
 State <|.. Moving
 State <|.. Building
@@ -46,6 +47,7 @@ Building --> "1" Draft
 Ready ..> Moving : попадание
 Ready ..> Building : начало ввода
 Moving ..> Shift : между нажатием и отпусканием
-Moving ..> Controller : move
-Building ..> Controller : add
+interface Editing
+Moving ..> Editing : move
+Building ..> Editing : add
 @enduml
