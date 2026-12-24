@@ -21,14 +21,15 @@ public abstract class Shape {
     }
 
     public final List<Pt> points() { return points; }
+    public final Bounds bounds() { return Bounds.enclosing(points); }
     public final Pt first() { return points.get(0); }
     public final int rgb() { return rgb; }
     public boolean fillable() { return false; }
     public final boolean filled() { return fillable() && filled; }
 
-    public final Shape move(int dx, int dy) {
-        if (dx == 0 && dy == 0) return this;
-        return checkedCopy(points.stream().map(p -> p.plus(dx, dy)).toList(), rgb, filled());
+    public final Shape move(Shift shift) {
+        if (shift.equals(Shift.NONE)) return this;
+        return checkedCopy(points.stream().map(shift::applyTo).toList(), rgb, filled());
     }
 
     public final Shape style(Integer color, Boolean fill) {

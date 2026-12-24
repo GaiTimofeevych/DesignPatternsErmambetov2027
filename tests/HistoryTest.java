@@ -25,7 +25,7 @@ final class HistoryTest {
         Drawing isolated = new Drawing(80,80);
         isolated.add(BOX);
         var selection = new ArrayList<>(List.of(0));
-        isolated.move(selection, 5, 6);
+        isolated.move(selection, new Shift(5, 6));
         Shape moved = isolated.get(0);
         selection.clear();
         isolated.undo();
@@ -55,7 +55,7 @@ final class HistoryTest {
         d.add(TEXT);
         d.add(OVAL);
         var group = new ArrayList<>(List.of(3,1));
-        d.move(group,4,-2);
+        d.move(group,new Shift(4, -2));
         group.clear();
         check(d.get(1).first().equals(A.plus(4,-2)) && d.get(3).first().equals(B.plus(4,-2)), "group move");
         d.undo();
@@ -72,7 +72,7 @@ final class HistoryTest {
         long discarded = d.version();
         d.undo();
         d.style(List.of(0), null, true);
-        rejects(IndexOutOfBoundsException.class, () -> d.move(List.of(0,42),1,1));
+        rejects(IndexOutOfBoundsException.class, () -> d.move(List.of(0,42),new Shift(1, 1)));
         check(d.canRedo(), "empty and invalid edits preserve redo");
         d.style(List.of(0,1), 88, false);
         check(!d.canRedo() && d.version()>discarded && !d.get(1).filled(), "fresh branch");
@@ -98,7 +98,7 @@ final class HistoryTest {
             public boolean includes(Pt p) { return false; }
         };
         batch.add(nested);
-        rejects(IllegalStateException.class, () -> batch.move(List.of(1,4),2,3));
+        rejects(IllegalStateException.class, () -> batch.move(List.of(1,4),new Shift(2, 3)));
         check(batch.version()==6 && !batch.canRedo() && batch.get(4)==nested && events.size()==4,
                 "no reentrant history during planning");
         batch.undo();

@@ -11,7 +11,12 @@ participant Interaction as I
 participant "PolygonTool.Builder" as B
 participant Controller as C
 participant Drawing as D
-loop построение до подтверждения
+participant PolygonTool as T
+U -> I : указать первую вершину
+I -> T : начать контур с текущим стилем
+T -> B : создать черновик
+I -> C : занять жест
+loop остальные вершины
  U -> I : добавить точку
  I -> B : сохранить новую вершину
 end

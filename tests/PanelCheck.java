@@ -1,5 +1,6 @@
 package gui;
 
+import shapes.Shift;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
@@ -168,7 +169,7 @@ public final class PanelCheck implements Dialogs, FilesStore {
         var target=c.selection();
         before=c.document().version();
         check(!fill.isEnabled() && !c.style(target,null,false) && !c.undo()
-                && !c.move(target,2,2) && !c.delete(target) && panel.session().inGesture()
+                && !c.move(target,new Shift(2, 2)) && !c.delete(target) && panel.session().inGesture()
                 && before==c.document().version(),"gesture policy");
         mouse(MouseEvent.MOUSE_RELEASED,22,22,0);
         check(fill.isEnabled() && c.document().version()==before+1,"gesture completed");
@@ -201,6 +202,41 @@ public final class PanelCheck implements Dialogs, FilesStore {
                 "direct open binds initial snapshot");
         check(!c.undo() && !buttons.get("Отменить").isEnabled(), "opened history is empty");
         System.out.println("Projection PASS: interrupted drag, group, undo, rebind, pixel check");
+    }
+
+    private int[] exportedPixels() {
+        check(c.export(), "PNG request");
+        try {
+            var image = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(data));
+            int width = c.document().width(), height = c.document().height();
+            check(image!=null && image.getWidth()==width && image.getHeight()==height, "PNG dimensions");
+            return image.getRGB(0,0,width,height,null,0,width);
+        } catch (java.io.IOException e) {
+            throw new AssertionError("Invalid PNG",e);
+        }
+    }
+
+    private void exportSelection() {
+        index(panel);
+        canvas.setSize(canvas.getPreferredSize());
+        click("Прямоугольник");
+        click("Заливка");
+        drag(80,60,20,20,false);
+        click("Выделение");
+        check(c.save() && c.state()==Controller.State.CLEAN, "saved source");
+        var path = c.path();
+        c.selectAll();
+        check(c.move(c.selection(),new Shift(5,5)), "move after save");
+        var selected = c.selection();
+        long version = c.document().version();
+        int[] marked = exportedPixels();
+        check(marked[40*c.document().width()+40]!=Color.WHITE.getRGB(), "export contains the layer");
+        check(c.selection()==selected && !selected.indices().isEmpty() && path.equals(c.path())
+                && c.state()==Controller.State.DIRTY && c.document().version()==version, "export leaves edits intact");
+        c.clearSelection();
+        check(Arrays.equals(marked,exportedPixels()), "export never includes selection handles");
+        check(c.undo() && c.state()==Controller.State.CLEAN, "undo returns to original save point");
+        System.out.println("PNG pixels PASS: selection, path and save point");
     }
 
     void exportDuringMove() {
@@ -245,6 +281,7 @@ public final class PanelCheck implements Dialogs, FilesStore {
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> new PanelCheck().dragAndRebind());
         SwingUtilities.invokeAndWait(() -> new PanelCheck().exportDuringMove());
+        SwingUtilities.invokeAndWait(() -> new PanelCheck().exportSelection());
         SwingUtilities.invokeAndWait(() -> new PanelCheck().palette());
         SwingUtilities.invokeAndWait(() -> new PanelCheck().run(args.length>0));
     }

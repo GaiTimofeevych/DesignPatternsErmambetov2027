@@ -32,6 +32,8 @@
 
 Отдельный [эксперимент с ромбом](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/compare/main...experiment-diamond) показывает полный объём изменений для ещё одной фигуры.
 
+[Сцена и вывод](uml/Lab4/output.svg) · [Экспорт PNG](uml/Lab4/export.svg)
+
 ## Запуск
 
 Требуется JDK 17 или новее.

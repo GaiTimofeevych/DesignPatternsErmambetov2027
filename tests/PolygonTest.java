@@ -93,9 +93,9 @@ final class PolygonTest {
         check(raw.equals(f.encode(restored)) && restored.get(0).points().equals(d.get(0).points())
                 && restored.get(5).filled(), "mixed round trip");
         for (Shape s : restored) {
-            Shape moved = s.move(7,-3);
+            Shape moved = s.move(new Shift(7, -3));
             check(moved.getClass()==s.getClass() && moved.rgb()==s.rgb() && moved.filled()==s.filled()
-                    && moved.move(-7,3).points().equals(s.points()),"primitive contract");
+                    && moved.move(new Shift(-7, 3)).points().equals(s.points()),"primitive contract");
             tools.paint(s,trace);
         }
         check(tool.fillable() && triangle.fillable(),"polygon fill contract");

@@ -10,7 +10,7 @@ public final class PolygonTool extends Tool<Polygon> {
         return Optional.of(new Builder(start,style));
     }
     @Override public void paint(Polygon polygon, Ink ink) {
-        ink.path(polygon.points(),true,polygon.rgb(),polygon.filled());
+        ink.path(polygon.vertices(),true,polygon.rgb(),polygon.filled());
     }
 
     private static final class Builder implements Draft<Polygon> {
