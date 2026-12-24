@@ -47,7 +47,7 @@ final class DrawingTest {
         d.add(LINE);
         d.add(OVAL);
         d.move(List.of(2,0),new Shift(1, 2));
-        d.style(List.of(0,1,2),33,false);
+        d.style(List.of(0,1,2), StyleChange.both(33,false));
         d.delete(List.of(2,0));
         assertTrue(layers.equals(List.of(d.get(0)))
                 && layers.get(0) instanceof Line, "nonadjacent removal");
@@ -102,7 +102,7 @@ final class DrawingTest {
         var f = format();
         for (Shape s : List.of(LINE,BOX,OVAL,TEXT)) {
             d.add(s);
-            assertTrue(s.move(new Shift(1, 1)).getClass()==s.getClass() && s.style(3,true).rgb()==0xff000003,"copy type/style");
+            assertTrue(s.move(new Shift(1, 1)).getClass()==s.getClass() && s.style(StyleChange.both(3,true)).rgb()==0xff000003,"copy type/style");
         }
         assertThrows(IllegalArgumentException.class, () -> new Rectangle(A,A.plus(0,10),0,true));
         assertThrows(IllegalArgumentException.class, () -> new Circle(A,A.plus(3,0),0,false));
@@ -111,8 +111,8 @@ final class DrawingTest {
         assertThrows(IllegalArgumentException.class, () -> new Text(B,A,0,12,"bad box"));
         var wide = new DrawFormat();
         wide.register("seg",Line.class,7,
-                a -> new Line(new Pt(Integer.parseInt(a[1]),Integer.parseInt(a[2])),
-                        new Pt(Integer.parseInt(a[3]),Integer.parseInt(a[4])),Integer.parseInt(a[5])),
+                row -> new Line(new Pt(row.number(), row.number()),
+                        new Pt(row.number(), row.number()), row.number()),
                 s -> s.origin().x()+";"+s.origin().y()+";"+s.destination().x()+";"+
                         s.destination().y()+";" + s.rgb() + ";solid");
         String sample="90,90\nseg;5;6;32;48;-16777216;solid\n";
@@ -122,9 +122,9 @@ final class DrawingTest {
         assertTrue(second.equals(wide.encode(wide.decode(second))), "independent coordinates");
         for (Shape s : List.of(LINE,BOX,OVAL,TEXT)) {
             boolean area = s==BOX || s==OVAL;
-            assertTrue(s.fillable()==area && s.style(null,true).filled()==area, "fill capability");
-            Shape copy = s.style(null,true).move(new Shift(1, 2)).style(7,null);
-            assertTrue(copy.filled()==area && !copy.style(null,false).filled(), "style and move");
+            assertTrue(s.fillable()==area && s.style(StyleChange.fill(true)).filled()==area, "fill capability");
+            Shape copy = s.style(StyleChange.fill(true)).move(new Shift(1, 2)).style(StyleChange.color(7));
+            assertTrue(copy.filled()==area && !copy.style(StyleChange.fill(false)).filled(), "style and move");
             Drawing example = new Drawing(90,90);
             example.add(copy);
             Shape loaded = f.decode(f.encode(example)).get(0);
@@ -154,5 +154,26 @@ final class DrawingTest {
         for (String bad : List.of("", "0,1", "3,4\nfoo", "1,2\nrect;1,2;0,0;0;2",
                 "1,2\nline;1,;0,0;0", "1,2\ntext;1,1;2,2;0;12;", "1,2\nline;1,1;2,2;0;bad"))
             assertThrows(IllegalArgumentException.class, () -> f.decode(bad));
+    }
+
+    @Test
+    void malformedRowReportsItsOwnLineNumber() {
+        String data = "90,90\nline;5,6;32,48;123\nrect;1,1;5,6;0;2\n";
+        var error = assertThrows(IllegalArgumentException.class, () -> format().decode(data));
+        assertTrue(error.getMessage().contains("Строка 3"));
+    }
+
+    @Test
+    void independentReadProjectionOnlyExposesSnapshots() {
+        Drawing d = new Drawing(100, 100);
+        Drawing.Read read = d.read();
+        List<Diff> changes = new ArrayList<>();
+        read.subscribe(changes::add);
+        d.add(LINE);
+        var snapshot = read.snapshot();
+        d.add(BOX);
+        assertTrue(snapshot.equals(List.of(LINE)));
+        assertThrows(UnsupportedOperationException.class, snapshot::clear);
+        assertTrue(read.size() == 2 && changes.size() == 2);
     }
 }

@@ -42,6 +42,10 @@ package "logic" #E2F3ED {
   + before : Shape [0..1]
   + after : Shape [0..1]
  }
+ class "Drawing.Read" as Read
+ Drawing *--> "1" Read : read
+ Read ..|> Publisher
+ Publisher ..> Subscriber : параметр подписки
  Drawing ..|> Publisher
  ChangePublisher ..|> Publisher
  Drawing *--> "1" ChangePublisher : events
@@ -57,8 +61,4 @@ package "actions" {
 }
 CanvasPanel ..|> Subscriber
 LegacyHistory ..|> Subscriber
-note bottom of Subscriber
-  Модель знает только контракт.
-  Подписчики живут независимо от издателя.
-end note
 @enduml

@@ -51,6 +51,9 @@ Catalog --> "1" DrawFormat
 Tools --> "1..*" Tool : после сборки
 ToolBox --> "0..*" Tool : ключи кнопок
 Tool <|-- Drag
+Drag <|-- LineTool
+Drag <|-- RectangleTool
+Drag <|-- EllipseTool
 Tool <|-- TextTool
 Tool ..> Draft : тип результата begin
 ToolBox ..> Tools : all()

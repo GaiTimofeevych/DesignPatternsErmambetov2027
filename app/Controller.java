@@ -1,54 +1,38 @@
 package app;
 
-import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import logic.*;
-import shapes.Pt;
-import shapes.Shape;
-import shapes.Shift;
+import shapes.*;
 
-/** Single UI thread. Only private functions receive write access to the active model. */
-public final class Controller {
+/** Owns the editable document and decides which requests may change it. */
+public final class Controller implements Editing {
     public enum State { CLEAN, DIRTY, BUSY, CLOSED }
-    public enum Action { NEW, OPEN, SAVE, SAVE_AS, EXPORT, QUIT, UNDO, REDO, ALL, CLEAR, DELETE, EDIT, ADD, MOVE, COLOR, FILL }
-    @FunctionalInterface public interface Png { byte[] render(Drawing.Read document) throws IOException; }
 
     private final Dialogs dialogs;
-    private final FilesStore files;
+    private final DocumentFiles files;
     private final DrawFormat format;
-    private final Png png;
     private Drawing drawing;
     private Selection selection;
     private Gesture gesture;
-
-    /** Only the current instance is accepted. Even Undo does not revive an old selection. */
-    public record Selection(Drawing.Read document, long version, Set<Integer> indices) {
-        public Selection { indices = Set.copyOf(indices); }
-    }
-
-    /** Only the owner of the current pointer gesture can release it. */
-    public static final class Gesture { private Gesture() {} }
     private Path path;
     private long saved;
     private boolean busy, closed, editing;
     private Runnable onStateChange = () -> {};
 
-    private final Subscriber updateSelection = diff ->
-            select(diff.structural() ? Set.of() : selection.indices());
+    private final Subscriber updateSelection = diff -> selection = selection.after(diff);
 
-    /** The view re-reads available actions after each stable change of state. */
-    public void onStateChange(Runnable listener) { onStateChange = java.util.Objects.requireNonNull(listener); }
-
-    public Controller(Dialogs dialogs, FilesStore files, DrawFormat format, Png png) {
+    public Controller(Dialogs dialogs, FilesStore store, DrawFormat format, PngRenderer png) {
         this.dialogs = dialogs;
-        this.files = files;
         this.format = format;
-        this.png = png;
+        this.files = new DocumentFiles(dialogs, store, format, png);
         format.seal();
-        install(new Drawing(500,380),null);
+        install(new Drawing(500, 380), null);
+    }
+
+    public void onStateChange(Runnable listener) {
+        onStateChange = Objects.requireNonNull(listener);
     }
 
     public Drawing.Read document() { return drawing.read(); }
@@ -56,73 +40,67 @@ public final class Controller {
     public State state() {
         if (closed) return State.CLOSED;
         if (busy) return State.BUSY;
-        return drawing.version()==saved ? State.CLEAN : State.DIRTY;
+        return drawing.version() == saved ? State.CLEAN : State.DIRTY;
     }
 
     public Selection selection() { return selection; }
 
-    private void select(Set<Integer> indices) {
-        selection = new Selection(document(),drawing.version(),indices);
-        // edit() and perform() already notify once their whole operation has finished.
-        if (!editing && !busy) onStateChange.run();
+    private void select(Selection next) {
+        selection = next;
+        onStateChange.run();
     }
 
     public void selectAll() {
-        if (!available(Action.ALL)) return;
-        var all = new TreeSet<Integer>();
-        for (int i=0; i<drawing.size(); i++) all.add(i);
-        select(all);
+        if (available(Action.ALL)) select(selection.all());
     }
 
     public void clearSelection() {
-        if (available(Action.CLEAR)) select(Set.of());
+        if (available(Action.CLEAR)) select(Selection.empty(document()));
     }
 
-    public boolean selectAt(Pt point, boolean shift) {
-        if (!available(Action.EDIT) || gesture!=null) return false;
+    public boolean selectAt(Pt point, boolean extend) {
+        if (!available(Action.EDIT) || gesture != null) return false;
         int hit = drawing.hit(point);
-        var indices = new TreeSet<>(selection.indices());
-        if (!shift && !indices.contains(hit)) indices.clear();
-        if (hit>=0) indices.add(hit);
-        select(indices);
-        return hit>=0;
+        Selection next = selection.pick(hit, extend);
+        select(next);
+        return hit >= 0 && selection == next;
     }
 
-    public Gesture beginGesture() {
-        if (!available(Action.EDIT) || gesture!=null) return null;
+    public Gesture beginGesture(Drawing.Read owner) {
+        if (owner != document() || !available(Action.EDIT) || gesture != null) return null;
         Gesture started = new Gesture();
         gesture = started;
         onStateChange.run();
-        return gesture==started ? started : null;
+        return gesture == started ? started : null;
     }
 
     public void endGesture(Gesture owner) {
-        if (owner==null || owner!=gesture || !available(Action.EDIT)) return;
+        if (owner == null || owner != gesture || !available(Action.EDIT)) return;
         gesture = null;
         onStateChange.run();
     }
 
     public boolean available(Action action) {
         if (editing || busy || closed) return false;
-        boolean ready = gesture==null;
+        boolean ready = gesture == null;
         boolean selected = !selection.indices().isEmpty();
         return switch (action) {
             case UNDO -> ready && drawing.canUndo();
             case REDO -> ready && drawing.canRedo();
-            case ALL -> ready && drawing.size()>0;
+            case ALL -> ready && drawing.size() > 0;
             case DELETE, CLEAR, MOVE, COLOR -> ready && selected;
             case ADD, EXPORT -> ready;
-            case FILL -> ready && selected && selection.indices().stream().anyMatch(i -> drawing.get(i).fillable());
-            case SAVE -> state()==State.DIRTY || path==null;
+            case FILL -> ready && selection.canFill();
+            case SAVE -> state() == State.DIRTY || path == null;
             case NEW, OPEN, SAVE_AS, QUIT, EDIT -> true;
         };
     }
 
     /** The next tool style is separate from changes to the current selection. */
     public boolean canSetStyle(Action action, boolean toolActive, boolean toolFillable) {
-        if (action!=Action.COLOR && action!=Action.FILL) return false;
+        if (action != Action.COLOR && action != Action.FILL) return false;
         if (!toolActive) return available(action);
-        return available(Action.ADD) && (action==Action.COLOR || toolFillable);
+        return available(Action.ADD) && (action == Action.COLOR || toolFillable);
     }
 
     private boolean edit(Action action, Runnable request) {
@@ -131,35 +109,36 @@ public final class Controller {
         long before = drawing.version();
         try {
             request.run();
-            return drawing.version()!=before;
+            return drawing.version() != before;
         } finally {
             editing = false;
-            if (drawing.version()!=before) onStateChange.run();
+            if (drawing.version() != before) onStateChange.run();
         }
     }
 
     public boolean add(Shape shape) {
-        return edit(Action.ADD,() -> {
+        return edit(Action.ADD, () -> {
             if (!format.supports(shape)) throw new IllegalArgumentException("Тип не зарегистрирован");
             drawing.add(shape);
         });
     }
 
     private boolean current(Selection group) {
-        return group==selection && group.document()==document() && group.version()==drawing.version()
+        return group == selection && group.document() == document() && group.version() == drawing.version()
                 && !group.indices().isEmpty();
     }
 
     public boolean delete(Selection group) {
-        return current(group) && edit(Action.DELETE,() -> drawing.delete(group.indices()));
+        return current(group) && edit(Action.DELETE, () -> drawing.delete(group.indices()));
     }
     public boolean move(Selection group, Shift shift) {
-        return current(group) && edit(Action.MOVE,() -> drawing.move(group.indices(),shift));
+        return current(group) && edit(Action.MOVE, () -> drawing.move(group.indices(), shift));
     }
-    public boolean style(Selection group, Integer rgb, Boolean fill) {
-        if (!current(group) || (rgb==null && fill==null)) return false;
-        return edit(fill==null ? Action.COLOR : Action.FILL,() -> drawing.style(group.indices(),rgb,fill));
+    public boolean style(Selection group, StyleChange change) {
+        Action action = change.changesColor() ? Action.COLOR : Action.FILL;
+        return current(group) && edit(action, () -> drawing.style(group.indices(), change));
     }
+
     public boolean undo() { return edit(Action.UNDO,drawing::undo); }
     public boolean redo() { return edit(Action.REDO,drawing::redo); }
 
@@ -169,47 +148,26 @@ public final class Controller {
         try {
             onStateChange.run();
             return task.getAsBoolean();
-        }
-        finally {
+        } finally {
             busy = false;
             onStateChange.run();
         }
     }
 
-    private boolean write(Path target, boolean export) {
-        boolean confirmOverwrite = target==null;
-        while (true) {
-            if (target==null) target = dialogs.chooseSave(export ? "png" : "draw");
-            if (target==null) return false;
-            try {
-                if (export && path!=null && files.same(target,path))
-                    throw new IllegalArgumentException("Выберите другое имя для PNG");
-                if (confirmOverwrite && files.exists(target) && !dialogs.overwrite(target)) return false;
-                if (export) files.write(target, png.render(document()));
-                else saveDocument(target);
-                return true;
-            } catch (IOException | IllegalArgumentException | SecurityException e) {
-                switch (dialogs.recover(target,"Запись — " + e.getMessage())) {
-                    case CANCEL -> { return false; }
-                    case OTHER -> { target = null; confirmOverwrite = true; }
-                    case RETRY -> { }
-                }
-            }
-        }
-    }
-
-    private void saveDocument(Path target) throws IOException {
-        files.writeText(target, format.encode(document()));
-        path = target;
+    private boolean saveTo(Path target) {
+        Path written = files.save(document(), target);
+        if (written == null) return false;
+        path = written;
         saved = drawing.version();
+        return true;
     }
 
     private boolean mayReplace() {
-        if (drawing.version()==saved) return true;
+        if (drawing.version() == saved) return true;
         return switch (dialogs.confirmChanges()) {
             case DISCARD -> true;
             case CANCEL -> false;
-            case SAVE -> write(path,false);
+            case SAVE -> saveTo(path);
         };
     }
 
@@ -217,39 +175,30 @@ public final class Controller {
         if (drawing != null) drawing.unsubscribe(updateSelection);
         drawing = next;
         gesture = null;
-        select(Set.of());
+        selection = Selection.empty(document());
         drawing.subscribe(updateSelection);
         path = source;
         saved = next.version();
         return true;
     }
 
-    public boolean save() { return perform(Action.SAVE, () -> write(path,false)); }
-    public boolean saveAs() { return perform(Action.SAVE_AS, () -> write(null,false)); }
-    public boolean export() { return perform(Action.EXPORT, () -> write(null,true)); }
+    public boolean save() { return perform(Action.SAVE, () -> saveTo(path)); }
+    public boolean saveAs() { return perform(Action.SAVE_AS, () -> saveTo(null)); }
+    public boolean export() { return perform(Action.EXPORT, () -> files.export(document(), path)); }
 
     public boolean open() {
         return perform(Action.OPEN, () -> {
             Path source = dialogs.chooseOpen();
-            if (source==null || !mayReplace()) return false;
-            while (source!=null) {
-                try { return install(format.decode(files.read(source)),source); }
-                catch (IOException | IllegalArgumentException | SecurityException e) {
-                    switch (dialogs.recover(source,"Чтение — " + e.getMessage())) {
-                        case CANCEL -> { return false; }
-                        case OTHER -> source = dialogs.chooseOpen();
-                        case RETRY -> { }
-                    }
-                }
-            }
-            return false;
+            if (source == null || !mayReplace()) return false;
+            var opened = files.open(source);
+            return opened != null && install(opened.drawing(), opened.path());
         });
     }
 
     public boolean create(int width, int height) {
         return perform(Action.NEW, () -> {
-            Drawing next = new Drawing(width,height);
-            return mayReplace() && install(next,null);
+            Drawing next = new Drawing(width, height);
+            return mayReplace() && install(next, null);
         });
     }
 
