@@ -8,8 +8,8 @@ import shapes.Text;
 /** Fit the actual outline, including descenders, into the document rectangle. */
 final class Glyphs {
     static void draw(Graphics2D g, Text t) {
-        var a = t.first();
-        var b = t.points().get(1);
+        var a = t.lowerLeft();
+        var b = t.upperRight();
         var layout = new TextLayout(t.value(), new Font(Font.DIALOG, Font.PLAIN, t.size()), g.getFontRenderContext());
         Shape outline = layout.getOutline(null);
         var bounds = outline.getBounds2D();

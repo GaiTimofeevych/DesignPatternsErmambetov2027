@@ -17,7 +17,7 @@ public class CanvasPanel extends JPanel implements logic.Subscriber {
 
     private final DrawingController c;
     Shape draft;
-    int dx,dy;
+    Shift shift = Shift.NONE;
     public CanvasPanel(DrawingController c) {
         this.c=c;
         c.model().forEach(layers::add);
@@ -43,7 +43,7 @@ public class CanvasPanel extends JPanel implements logic.Subscriber {
             boolean selected=live && c.getSelection().contains(i++);
             Shape visible = s;
             if (selected) {
-                try { visible = s.move(dx,dy); }
+                try { visible = s.move(shift); }
                 catch (IllegalArgumentException ex) { /* keep original */ }
             }
             paintOne(g,visible,selected);
@@ -51,12 +51,13 @@ public class CanvasPanel extends JPanel implements logic.Subscriber {
         if(live && draft!=null) paintOne(g,draft,false);
     }
     private void paintOne(Graphics2D g, Shape s, boolean selected) {
-        Pt a=s.first(),b=s.points().get(1);
-        int x=Math.min(a.x(),b.x()),y=Math.min(a.y(),b.y());
-        int w=Math.abs(a.x()-b.x()),h=Math.abs(a.y()-b.y());
+        Bounds box = s.bounds();
+        int x = box.topLeft().x(), y = box.topLeft().y();
+        int w = box.width(), h = box.height();
         g.setColor(new Color(s.rgb()));
         g.setStroke(new BasicStroke(2));
-        if(s instanceof Line) g.drawLine(a.x(),a.y(),b.x(),b.y());
+        if(s instanceof Line line)
+            g.drawLine(line.origin().x(),line.origin().y(),line.destination().x(),line.destination().y());
         if(s instanceof shapes.Rectangle) {
             if(s.filled()) g.fillRect(x,y,w,h); else g.drawRect(x,y,w,h);
         }

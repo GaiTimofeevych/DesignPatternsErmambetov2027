@@ -96,7 +96,10 @@ public final class DrawFormat {
     }
     public static String coords(Pt p) { return p.x() + "," + p.y(); }
     private static String pair(Shape s) {
-        return coords(s.first()) + ";" + coords(s.points().get(1)) + ";" + s.rgb();
+        // Preserve the original handle order, even for an inverted drag.
+        if (s.points().size()!=2) throw new IllegalArgumentException("Ожидаются две опорные точки");
+        var handles = s.points().iterator();
+        return coords(handles.next()) + ";" + coords(handles.next()) + ";" + s.rgb();
     }
     private static String area(Shape s) { return pair(s) + ";" + (s.filled() ? 1 : 0); }
 }

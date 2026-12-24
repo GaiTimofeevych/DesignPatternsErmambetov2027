@@ -38,8 +38,8 @@ public final class Drawing implements Iterable<Shape>, Publisher {
         edit(plan(group, s -> null));
     }
 
-    public void move(Collection<Integer> group, int dx, int dy) {
-        edit(plan(group, s -> s.move(dx, dy)));
+    public void move(Collection<Integer> group, Shift shift) {
+        edit(plan(group, s -> s.move(shift)));
     }
 
     public void style(Collection<Integer> group, Integer rgb, Boolean fill) {
