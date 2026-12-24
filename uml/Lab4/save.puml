@@ -5,40 +5,44 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР4. Сохранение с согласованием ошибок
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР4. Решение пользователя при ошибке сохранения
 actor Пользователь as U
-participant DrawGUI as V
+participant "Окно и диалоги\nDrawGUI, Dialogs" as V
 participant Controller as C
-participant Dialogs as A
 participant DrawFormat as F
-participant DrawingWriter as W
 participant FilesStore as S
-U -> V : Сохранить как
-V -> C : сохранить рисунок
-C -> V : BUSY, действия недоступны
-loop выбор пути и повтор по решению пользователя
- C -> A : запросить недостающий путь и при необходимости подтвердить замену
- break отмена или отказ заменить
-  note over C,A : Путь и сохранённая версия прежние
+U -> V : сохранить рисунок
+V -> C : запросить сохранение
+C -> V : временно отключить команды
+loop до успеха или отмены
+ opt нужен новый путь
+  C -> V : запросить путь и подтверждение замены
+  V --> C : выбранный путь или отказ
  end
- C -> F : представить документ в формате .draw
- F -> W : преобразовать снимок слоёв в текст
- alt данные пригодны для записи
-  W --> F : заголовок и строки фигур
-  F --> C : текст .draw
-  C -> S : сохранить текст в UTF-8
-  break запись успешна
-   note over C : Запомнить путь и версию
+ break пользователь отказался
+  C -> V : вернуть доступные команды
+ end
+ C -> F : подготовить данные рисунка
+ opt данные подготовлены
+  C -> S : записать файл
+ end
+ alt сохранение завершено
+  C -> C : запомнить путь и версию
+  C -> V : обновить заголовок и команды
+ else ошибка подготовки или записи
+  C -> V : запросить решение по ошибке
+  V -> U : показать причину и варианты действий
+  U --> V : повторить, сменить путь или отменить
+  V --> C : решение пользователя
+  opt отмена
+   C -> V : вернуть команды с прежней отметкой сохранения
   end
-  S --> C : ошибка записи
- else ошибка кодирования
-  note over C,F : Запись не начинается
- end
- C -> A : предложить варианты восстановления
- A --> C : повторить с тем же путём, сменить путь или отменить
- break действие отменено
-  note over C : Версия сохранения прежняя
  end
 end
-note over C,V : При любом выходе из BUSY окно получает итоговое состояние
 @enduml

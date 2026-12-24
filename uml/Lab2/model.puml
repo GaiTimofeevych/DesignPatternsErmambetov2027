@@ -20,6 +20,7 @@ interface "Iterable<Shape>" as It {
 }
 package "logic" #E2F3ED {
 interface Publisher
+class ChangePublisher
 class Drawing {
  - width, height : int
  - version : long
@@ -66,6 +67,7 @@ class Circle
 }
 Drawing ..|> It
 Drawing ..|> Publisher
+ChangePublisher ..|> Publisher
 Drawing *-- "1" ChangePublisher : events
 DrawFormat ..> Drawing : восстанавливает
 Drawing *-- "1" ShapeList : layers
@@ -75,7 +77,7 @@ Shape <|-- Line
 Shape <|-- Text
 Shape <|-- Rectangle
 Shape <|-- Circle
-note right of ShapeList
+note left of ShapeList
   Итератор читает снимок.
   remove запрещён.
 end note

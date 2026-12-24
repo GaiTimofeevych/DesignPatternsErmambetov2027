@@ -5,22 +5,27 @@ skinparam sequenceArrowColor #375774
 skinparam sequenceParticipantBackgroundColor #EAF3FD
 skinparam sequenceParticipantBorderColor #375774
 hide footbox
-title ЛР4. Перенос и срок действия выбора
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР4. Перенос выделения
 participant Interaction as I
 participant Controller as C
 participant Drawing as D
-participant ChangePublisher as P
 participant CanvasPanel as V
-I -> C : выбрать группу и начать перенос
-note over I,C : Стиль, история и экспорт заблокированы
-I -> I : вычислить Shift от места нажатия до отпускания
-I -> C : завершить жест и запросить сдвиг
-alt актуальный выбор и ненулевой сдвиг
+I -> C : выбрать фигуры и начать перенос
+note over I,C : До отпускания кнопки виден только предварительный сдвиг.
+I -> C : завершить жест и запросить перенос исходной группы
+alt выбор актуален и сдвиг ненулевой
  C -> D : переместить группу одной командой
- D -> P : опубликовать один Diff
- P -> C : обновить версию выбора через подписку
- P -> V : обновить перемещённые слои
-else замена документа или устаревший выбор
- C --> I : отказ без изменений
+ D -> C : обновить выбор по событию модели
+ D -> V : обновить слои по тому же событию
+else документ или выделение изменились
+ C --> I : отклонить перенос
+else положение не изменилось
+ note over C,D : Нового шага истории нет.
 end
 @enduml

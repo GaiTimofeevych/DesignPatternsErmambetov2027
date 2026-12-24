@@ -1,13 +1,30 @@
 @startuml
-title ЛР0 • Перенос группы
-Пользователь -> MouseListener : drag в SELECT
-loop каждое приращение и каждая выбранная фигура
-MouseListener -> Shape : move(dx,dy)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceArrowColor #375774
+skinparam sequenceParticipantBackgroundColor #EAF3FD
+skinparam sequenceParticipantBorderColor #375774
+hide footbox
+skinparam ParticipantPadding 12
+skinparam maxMessageSize 225
+skinparam sequenceGroupBackgroundColor #F3F7FC
+skinparam sequenceGroupBorderColor #647F99
+skinparam NoteBackgroundColor #FFF6D8
+skinparam NoteBorderColor #CBA967
+title ЛР0. Перемещение выделенной группы
+actor Пользователь as U
+participant MouseListener as M
+participant "Выбранные фигуры" as S
+participant DrawingController as C
+participant UndoManager as H
+loop пока пользователь тянет выделение
+ U -> M : переместить указатель
+ M -> S : сдвинуть всю группу на приращение
 end
-Пользователь -> MouseListener : отпустить кнопку
-opt суммарный сдвиг ненулевой
-MouseListener -> DrawingController : recordMovement(total)
-DrawingController -> UndoManager : addAction(move)
-note over DrawingController : повторно сдвиг не выполняется
+U -> M : отпустить кнопку
+opt группа непуста и есть смещение
+ M -> C : зафиксировать суммарный сдвиг
+ C -> H : сохранить MoveAction для отмены
+ note over S,H : К этому моменту фигуры уже на новом месте.
 end
 @enduml
