@@ -38,7 +38,7 @@ public final class Controller {
     private final Subscriber updateSelection = diff ->
             select(diff.structural() ? Set.of() : selection.indices());
 
-    /** Notify after an edit and on both boundaries of a file operation. */
+    /** The view re-reads available actions after each stable change of state. */
     public void onStateChange(Runnable listener) { onStateChange = java.util.Objects.requireNonNull(listener); }
 
     public Controller(Dialogs dialogs, FilesStore files, DrawFormat format, Png png) {
@@ -62,6 +62,8 @@ public final class Controller {
 
     private void select(Set<Integer> indices) {
         selection = new Selection(document(),drawing.version(),indices);
+        // edit() and perform() already notify once their whole operation has finished.
+        if (!editing && !busy) onStateChange.run();
     }
 
     public void selectAll() {
@@ -87,12 +89,16 @@ public final class Controller {
 
     public Gesture beginGesture() {
         if (!available(Action.EDIT) || gesture!=null) return null;
-        gesture = new Gesture();
-        return gesture;
+        Gesture started = new Gesture();
+        gesture = started;
+        onStateChange.run();
+        return gesture==started ? started : null;
     }
 
     public void endGesture(Gesture owner) {
-        if (owner==gesture && available(Action.EDIT)) gesture = null;
+        if (owner==null || owner!=gesture || !available(Action.EDIT)) return;
+        gesture = null;
+        onStateChange.run();
     }
 
     public boolean available(Action action) {

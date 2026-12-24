@@ -68,6 +68,7 @@ final class AppTest implements Dialogs, FilesStore {
         new AppTest().scenarios();
         new AppTest().recovery();
         new AppTest().notifications();
+        new AppTest().actionAvailability();
         new AppTest().selection();
         badWriter();
         new AppTest().fileRoundTrip();
@@ -119,6 +120,20 @@ final class AppTest implements Dialogs, FilesStore {
         check(c.saveAs() && log.equals(List.of(BUSY,CLEAN)), "success reports saved version");
         log.clear();
         check(c.quit() && log.equals(List.of(BUSY,CLOSED)), "closing is observable");
+    }
+
+    private void actionAvailability() {
+        c.add(BOX);
+        List<Boolean> deleting = new ArrayList<>();
+        c.onStateChange(() -> deleting.add(c.available(DELETE)));
+        c.selectAll();
+        var gesture = c.beginGesture();
+        c.endGesture(null);
+        c.endGesture(gesture);
+        c.clearSelection();
+        c.selectAt(A,false);
+        c.delete(c.selection());
+        check(deleting.equals(List.of(true,false,true,false,true,false)), "only settled actions reach the UI");
     }
 
     private void selection() {
