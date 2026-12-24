@@ -1,6 +1,6 @@
-package logic;
+package actions;
 
-import actions.*;
+import logic.*;
 
 /** Keeps the old manager working until document history is introduced. */
 public final class LegacyHistory implements Subscriber {
@@ -15,8 +15,8 @@ public final class LegacyHistory implements Subscriber {
 
     @Override public void changed(Diff diff) {
         if (!replay) history.addAction(new DrawAction() {
-            public void execute() { drawing.edit(diff.changes()); }
-            public void undo() { drawing.edit(diff.changes().stream().map(Diff.Change::reverse).toList()); }
+            public void execute() { drawing.replay(diff, false); }
+            public void undo() { drawing.replay(diff, true); }
             public void redo() { execute(); }
             public String getDescription() { return "Edit"; }
         });

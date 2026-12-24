@@ -59,7 +59,15 @@ public final class Drawing implements Iterable<Shape>, Publisher {
         layers.load(values);
     }
 
-    void edit(List<Change> changes) {
+    /** Temporary bridge for the original undo manager. Only accepts a complete, applicable edit. */
+    public void replay(Diff diff, boolean reverse) {
+        List<Change> changes = reverse
+                ? diff.changes().stream().map(Change::reverse).toList() : diff.changes();
+        layers.validate(changes);
+        edit(changes);
+    }
+
+    private void edit(List<Change> changes) {
         if (editing) throw new IllegalStateException("Вложенное изменение рисунка");
         if (changes.isEmpty()) return;
         Diff diff = new Diff(version, version + 1, changes);

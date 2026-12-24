@@ -171,6 +171,7 @@ public final class AllTests {
 
     public static void main(String[] args) throws Exception {
         model();
+        LegacyTest.run();
         System.out.println("PASS " + count + " checks");
     }
 }

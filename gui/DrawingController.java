@@ -1,6 +1,7 @@
 package gui;
 
 import logic.*;
+import actions.LegacyHistory;
 import gui.DrawGUI;
 import gui.CanvasPanel;
 import java.util.*;
