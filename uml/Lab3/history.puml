@@ -20,7 +20,7 @@ class Drawing {
  + add(shape)
  + delete(group)
  + move(group, shift : Shift)
- + style(group, rgb, fill)
+ + style(group, change : StyleChange)
  + undo()
  + redo()
 }
@@ -57,8 +57,6 @@ class "Command.Move" as Move {
  ~ transform(shape) : Shape
 }
 class "Command.Style" as Style {
- - rgb : Integer
- - fill : Boolean
  ~ transform(shape) : Shape
 }
 class ShapeList {
@@ -74,7 +72,11 @@ class ChangePublisher {
  ~ publish(diff : Diff)
 }
 }
-class Shift <<record>>
+package "shapes" {
+ class Shift <<record>>
+ class StyleChange
+}
+Style --> "1" StyleChange : change
 Drawing *-- "1" History : history
 Drawing *-- "1" ChangePublisher : events
 Drawing *-- "1" ShapeList : layers

@@ -9,4 +9,6 @@
 | [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | [Модель, Iterator и Observer](reports/02-model.md) | [UML](uml/Lab2) |
 | [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | [Command, отмена и повтор](reports/03-history.md) | [UML](uml/Lab3) |
 
+`gui.DrawGUI` · [JUnit 5](src/test/java) · `mvn test`
+
 Исходный проект — [Draw, Alex Lagerstedt](https://github.com/aolagers/draw).

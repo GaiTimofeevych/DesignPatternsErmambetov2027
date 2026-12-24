@@ -4,6 +4,7 @@ import java.util.*;
 import logic.Diff.Change;
 import shapes.Shape;
 import shapes.Shift;
+import shapes.StyleChange;
 
 /** A command plans once. Redo replays the original values and layer indices. */
 abstract sealed class Command {
@@ -62,13 +63,13 @@ abstract sealed class Command {
     }
 
     static final class Style extends Group {
-        private final Integer rgb;
-        private final Boolean fill;
-        Style(Collection<Integer> group, Integer rgb, Boolean fill) {
+        private final StyleChange change;
+
+        Style(Collection<Integer> group, StyleChange change) {
             super(group);
-            this.rgb = rgb;
-            this.fill = fill;
+            this.change = Objects.requireNonNull(change);
         }
-        @Override Shape transform(Shape shape) { return shape.style(rgb, fill); }
+
+        @Override Shape transform(Shape shape) { return shape.style(change); }
     }
 }
