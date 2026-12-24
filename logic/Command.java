@@ -19,12 +19,13 @@ abstract sealed class Command {
 
     final Diff undo(ShapeList receiver) {
         var inverse = result.changes().stream().map(Change::reverse).toList();
-        receiver.apply(inverse);
-        return new Diff(result.to(), result.from(), inverse);
+        Diff rollback = new Diff(result.to(), result.from(), inverse);
+        receiver.apply(rollback);
+        return rollback;
     }
 
     final Diff redo(ShapeList receiver) {
-        receiver.apply(result.changes());
+        receiver.apply(result);
         return result;
     }
 

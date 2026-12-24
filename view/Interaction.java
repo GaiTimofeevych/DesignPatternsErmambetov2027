@@ -27,6 +27,7 @@ public final class Interaction {
         default void hover(Pt p) {}
         default void release(Pt p) {}
         default void finish() {}
+        default void interruptDrag() {}
         default void preview(Ink ink) {}
         default Shape display(int index, Shape s) { return s; }
         String hint();
@@ -62,6 +63,7 @@ public final class Interaction {
         private boolean invalid;
 
         Moving(Pt start) { this.start = start; }
+        public void interruptDrag() { cancel(); }
         public void hover(Pt p) {
             invalid = false;
             try {
@@ -89,6 +91,7 @@ public final class Interaction {
         public void hover(Pt p) { draft.hover(p); }
         public void release(Pt p) { draft.release(p); commit(); }
         public void finish() { draft.finish(); commit(); }
+        public void interruptDrag() { if (draft.needsRelease()) cancel(); }
         public void preview(Ink ink) { draft.preview(ink); }
         public String hint() { return draft.hint(); }
         private void commit() {
@@ -106,10 +109,7 @@ public final class Interaction {
         clear();
         tool = next;
     }
-    /** Modal commands can consume the release that would finish a move. */
-    public void cancelMove() {
-        if (state instanceof Moving) cancel();
-    }
+    public void interruptDrag() { state.interruptDrag(); }
     public void cancel() {
         if (gesture!=null && !active()) return;
         controller.endGesture(gesture);

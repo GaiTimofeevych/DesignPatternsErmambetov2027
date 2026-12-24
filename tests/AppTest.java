@@ -67,6 +67,7 @@ final class AppTest implements Dialogs, FilesStore {
     static void run() throws Exception {
         new AppTest().scenarios();
         new AppTest().recovery();
+        new AppTest().notifications();
         new AppTest().selection();
         badWriter();
         new AppTest(FilesStore.DISK,format()).realDisk();
@@ -85,6 +86,23 @@ final class AppTest implements Dialogs, FilesStore {
         custom.add(LINE);
         check(!custom.save() && test.errors==1 && test.disk.isEmpty() && custom.state()==DIRTY,
                 "invalid extension data must not be silently replaced");
+    }
+
+    private void notifications() {
+        var log = new ArrayList<Controller.State>();
+        c.onStateChange(() -> log.add(c.state()));
+        target = null;
+        check(!c.saveAs() && log.equals(List.of(BUSY,CLEAN)), "cancel reports exit from BUSY");
+        c.add(LINE);
+        log.clear();
+        target = file;
+        broken = true;
+        check(!c.saveAs() && log.equals(List.of(BUSY,DIRTY)), "failed write restores actions");
+        broken = false;
+        log.clear();
+        check(c.saveAs() && log.equals(List.of(BUSY,CLEAN)), "success reports saved version");
+        log.clear();
+        check(c.quit() && log.equals(List.of(BUSY,CLOSED)), "closing is observable");
     }
 
     private void selection() {

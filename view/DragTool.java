@@ -19,6 +19,7 @@ public abstract class DragTool<S extends Shape> extends Tool<S> {
             private S build(Pt p) {
                 return create(start, start.equals(p) ? start.plus(25,25) : p, style);
             }
+            public boolean needsRelease() { return !released; }
             public void release(Pt p) {
                 preview = Optional.of(build(p));
                 released = true;

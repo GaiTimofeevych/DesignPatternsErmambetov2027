@@ -25,6 +25,7 @@ abstract class "DragTool<S>" as Drag {
   # create(start,end,style)
 }
 interface "Tool.Draft<S>" as Draft {
+  + needsRelease() : boolean
   + release(point)
   + finish()
   + result() : Optional<S>
@@ -40,6 +41,7 @@ ToolBox ..> Tools : all()
 Interaction ..> Draft : ведёт жест
 note bottom of DrawFormat
   Ключ типа совпадает с Tool.type().
-  Формат не зависит от View.
+  Кодек получает значение fillable,
+  ссылка на Tool ему не нужна.
 end note
 @enduml

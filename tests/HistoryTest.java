@@ -6,7 +6,22 @@ import shapes.*;
 import static tests.AllTests.*;
 
 final class HistoryTest {
+    private static void replayGroup() {
+        Drawing d = new Drawing(200,120);
+        d.add(LINE);
+        d.add(BOX);
+        d.add(TEXT);
+        var screen = new ArrayList<Shape>(List.of(LINE,BOX,TEXT));
+        d.subscribe(diff -> diff.applyTo(screen));
+        d.delete(List.of(2,0));
+        d.undo();
+        check(screen.equals(List.of(LINE,BOX,TEXT)), "undo reinserts original layers");
+        d.redo();
+        check(screen.equals(List.of(BOX)), "redo replays the same indices");
+    }
+
     static void run() {
+        replayGroup();
         Drawing isolated = new Drawing(80,80);
         isolated.add(BOX);
         var selection = new ArrayList<>(List.of(0));
