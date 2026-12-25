@@ -2,7 +2,7 @@ package logic;
 
 import java.util.*;
 
-/** Only successful operations move the history cursor. */
+/** Пустая или отклонённая команда сохраняет возможность повтора. */
 final class History {
     private final ShapeList receiver;
     private final Deque<Command> done = new ArrayDeque<>();

@@ -10,7 +10,7 @@ public interface FilesStore {
     String read(Path file) throws IOException;
     void write(Path file, byte[] data) throws IOException;
 
-    /** Fail before opening the file if the text cannot be encoded losslessly. */
+    /** Сначала кодируем весь текст, чтобы при ошибке не затереть файл. */
     default void writeText(Path file, String text) throws IOException {
         var buffer = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text));
         byte[] bytes = new byte[buffer.remaining()];

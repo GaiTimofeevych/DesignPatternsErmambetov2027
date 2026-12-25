@@ -7,7 +7,7 @@ import logic.Fields;
 import shapes.*;
 import view.*;
 
-/** Composition root for the two independent registries. Only complete pairs can be installed. */
+/** Для каждой фигуры регистрируем инструмент и правила чтения и записи. */
 public final class Catalog {
     private final Tools tools = new Tools();
     private final DrawFormat format = new DrawFormat();

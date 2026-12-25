@@ -3,7 +3,7 @@ package logic;
 import java.util.*;
 import shapes.*;
 
-/** Single-threaded document. Listeners may read or unsubscribe, never edit. */
+/** Во время рассылки подписчики могут читать рисунок и отписываться. Правки запрещены. */
 public final class Drawing implements Iterable<Shape>, Publisher {
     private final int width, height;
     private final ShapeList layers = new ShapeList();
@@ -14,7 +14,6 @@ public final class Drawing implements Iterable<Shape>, Publisher {
     private final Read read = new Read();
     public Read read() { return read; }
 
-    /** Stable live projection. This is a different object, never a castable Drawing. */
     public final class Read implements Iterable<Shape>, Publisher {
         private Read() {}
         public int width() { return Drawing.this.width(); }
@@ -61,7 +60,6 @@ public final class Drawing implements Iterable<Shape>, Publisher {
     public void undo() { edit(history::undo); }
     public void redo() { edit(history::redo); }
 
-    // Keep the same guard during planning, mutation and notification.
     private void edit(java.util.function.Supplier<Diff> operation) {
         if (editing) throw new IllegalStateException("Вложенное изменение рисунка");
         editing = true;

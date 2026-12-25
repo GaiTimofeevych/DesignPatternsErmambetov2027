@@ -251,7 +251,6 @@ final class PanelCheck implements Dialogs, FilesStore {
         assertTrue(!c.export() && data==null && c.state()==Controller.State.DIRTY
                 && events.size()==1, "export refused before nested event loop");
 
-        // With export refused the EDT delivers release normally. Only this delta may commit.
         mouse(MouseEvent.MOUSE_RELEASED,30,30,0);
         assertTrue(!panel.session().inGesture() && export.isEnabled() && buttons.get("Отменить").isEnabled()
                 && c.document().get(0).first().equals(new Pt(20,20)), "release ends move");

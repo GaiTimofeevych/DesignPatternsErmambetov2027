@@ -6,7 +6,7 @@ import shapes.Shape;
 import shapes.Shift;
 import shapes.StyleChange;
 
-/** A command plans once. Redo replays the original values and layer indices. */
+/** При повторе используем сохранённые изменения, включая исходные номера слоёв. */
 abstract sealed class Command {
     private Diff result;
 

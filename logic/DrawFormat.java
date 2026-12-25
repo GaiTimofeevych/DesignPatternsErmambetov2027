@@ -4,7 +4,6 @@ import java.util.*;
 import java.util.function.Function;
 import shapes.*;
 
-/** Codec for single-line .draw records. No files, dialogs or history. */
 public final class DrawFormat {
     private final DrawingWriter writer = new DrawingWriter();
     private final DrawingReader reader = new DrawingReader();
@@ -33,7 +32,7 @@ public final class DrawFormat {
 
     public static String coords(Pt p) { return p.x() + "," + p.y(); }
     public static String pair(Shape s) {
-        // Preserve the original handle order, even for an inverted drag.
+        // Сохраняем точки в порядке ввода, даже если фигуру рисовали справа налево.
         if (s.points().size()!=2) throw new IllegalArgumentException("Ожидаются две опорные точки");
         return coords(s.first()) + ";" + coords(s.points().get(1)) + ";" + s.rgb();
     }

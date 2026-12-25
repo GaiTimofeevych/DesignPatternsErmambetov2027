@@ -76,7 +76,7 @@ final class BoundariesTest {
         assertTrue(ink>0 && outside==0,"glyphs fit saved geometry");
     }
 
-    // Simulate an extension compiled with erased generic types.
+    // Намеренно обходим проверку типов, чтобы получить от инструмента чужую фигуру.
     @SuppressWarnings({"rawtypes","unchecked"})
     private static Tool<Line> wrongTool() {
         return new Tool<Line>("Broken",Line.class) {

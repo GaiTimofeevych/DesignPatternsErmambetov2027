@@ -4,7 +4,6 @@ import java.util.*;
 import java.util.function.Function;
 import shapes.*;
 
-// Serializes a consistent layer snapshot. Only the registry may add a new shape type.
 final class DrawingWriter {
     private final Map<Class<?>, Function<Shape,String>> writers = new HashMap<>();
 

@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import logic.DrawFormat;
 import logic.Drawing;
 
-/** File operations never replace the active document or change its save point. */
+/** Текущий рисунок и сохранённую версию меняет контроллер после успешной операции. */
 final class DocumentFiles {
     record Opened(Drawing drawing, Path path) {}
 
