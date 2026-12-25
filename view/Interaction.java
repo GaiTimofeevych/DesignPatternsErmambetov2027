@@ -6,7 +6,6 @@ import app.Editing;
 import logic.*;
 import shapes.*;
 
-/** One pointer session per open document. */
 public final class Interaction {
     private final Editing controller;
     private final Drawing.Read document;
@@ -53,7 +52,7 @@ public final class Interaction {
             if (state != this || chosen != tool) return false;
             var token = controller.beginGesture(document);
             if (token == null) return false;
-            // A listener can switch tools while beginGesture notifies the UI.
+            // Пока beginGesture уведомлял слушателей, активный инструмент мог смениться.
             if (state != this || chosen != tool) {
                 controller.endGesture(token);
                 return false;
@@ -127,7 +126,7 @@ public final class Interaction {
     public void interruptDrag() { state.interruptDrag(); }
     public void cancel() {
         if (gesture!=null && !active()) return;
-        // Listeners may replace the document or selection when actions become available.
+        // Сбрасываем состояние до вызова endGesture, пока слушатели не сменили документ или выделение.
         var owner = gesture;
         gesture = null;
         state = new Ready();

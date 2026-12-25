@@ -2,7 +2,6 @@ package view;
 
 import shapes.Shape;
 
-/** A document view bound to a drawing backend for one render pass. */
 public class Scene {
     protected final Ink ink;
     private final Tools tools;

@@ -5,7 +5,7 @@ import java.util.TreeSet;
 import logic.Drawing;
 import logic.Diff;
 
-/** Layer indices belong to a particular document and version. */
+/** Индексы выделенных слоёв относятся к конкретной версии рисунка. */
 public record Selection(Drawing.Read document, long version, Set<Integer> indices) {
     public Selection { indices = Set.copyOf(indices); }
 

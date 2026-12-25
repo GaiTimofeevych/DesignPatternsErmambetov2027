@@ -2,7 +2,7 @@ package shapes;
 
 import java.util.List;
 
-/** Legacy name: the two points bound an ellipse. */
+/** В исходном Draw класс Circle задаёт эллипс по двум углам рамки. */
 public final class Circle extends Shape {
     public Circle(Pt anchor, Pt opposite, int rgb, boolean fill) {
         super(List.of(anchor,opposite), rgb, fill);

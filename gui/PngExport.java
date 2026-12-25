@@ -8,7 +8,7 @@ import javax.swing.SwingWorker;
 import logic.Drawing;
 import view.Tools;
 
-/** Keep the controller synchronous while Swing processes repaint events during rasterization. */
+/** Пока контроллер ждёт результат экспорта, Swing продолжает обрабатывать события окна. */
 final class PngExport implements PngRenderer {
     private final Tools tools;
     PngExport(Tools tools) { this.tools = tools; }

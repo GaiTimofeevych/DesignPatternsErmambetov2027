@@ -3,7 +3,6 @@ package app;
 import logic.Drawing;
 import shapes.*;
 
-/** Commands available to the canvas and palette. */
 public interface Editing {
     final class Gesture { Gesture() {} }
 

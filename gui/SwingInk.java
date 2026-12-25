@@ -41,7 +41,6 @@ public final class SwingInk implements Ink {
                 Math.abs(a.x()-b.x()), Math.abs(a.y()-b.y())),rgb,fill);
     }
 
-    /** Fit the actual glyph outline into the saved rectangle. */
     public void text(Pt a, Pt b, String value, int size, int rgb) {
         g.setColor(new Color(rgb));
         var layout = new TextLayout(value, new Font(Font.DIALOG, Font.PLAIN, size), g.getFontRenderContext());

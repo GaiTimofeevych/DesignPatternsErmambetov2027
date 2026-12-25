@@ -6,7 +6,6 @@ import java.util.function.BooleanSupplier;
 import logic.*;
 import shapes.*;
 
-/** Owns the editable document and decides which requests may change it. */
 public final class Controller implements Editing {
     public enum State { CLEAN, DIRTY, BUSY, CLOSED }
 
@@ -96,7 +95,7 @@ public final class Controller implements Editing {
         };
     }
 
-    /** The next tool style is separate from changes to the current selection. */
+    /** Стиль новой фигуры можно задать без выделения на холсте. */
     public boolean canSetStyle(Action action, boolean toolActive, boolean toolFillable) {
         if (action != Action.COLOR && action != Action.FILL) return false;
         if (!toolActive) return available(action);

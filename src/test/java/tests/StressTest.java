@@ -5,7 +5,6 @@ import java.util.*;
 import logic.*;
 import shapes.*;
 
-/** Recorded snapshot replay test, intentionally outside the editor and its history. */
 final class StressTest {
     @Test
     void restoresEveryVersionFromHistory() {

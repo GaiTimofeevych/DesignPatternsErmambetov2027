@@ -5,7 +5,7 @@ import java.util.*;
 import logic.*;
 import shapes.*;
 
-/** Expected values use only integers, strings and immutable lists. No Shape operations in reference transitions. */
+/** Ожидаемые координаты и стиль вычисляем независимо от методов Shape. */
 final class OracleTest {
     record XY(int x,int y) {
         Pt point() { return new Pt(x,y); }

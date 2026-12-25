@@ -1,18 +1,23 @@
 # Draw
 
-Векторный редактор · Java 17 · Swing
+Векторный редактор на Java 17 и Swing.
 
-| Работа | Материалы | Диаграммы |
+| Ветка | Работа | Диаграммы |
 | --- | --- | --- |
-| [ЛР0](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0) | Исходный редактор | [Классы и шесть сценариев](uml/Original) |
-| [ЛР1](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab1) | [Словарь классов и проектные ошибки](reports/lab1_ermambetov.docx) | [Исходная модель](uml/Original/classes.svg) |
-| [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | [Модель, Iterator и Observer](reports/02-model.md) | [UML](uml/Lab2) |
-| [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | [Command, отмена и повтор](reports/03-history.md) | [UML](uml/Lab3) |
-| [ЛР4](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab4) | [MVC, State, Bridge и Tool](reports/04-mvc.md) | [UML](uml/Lab4) |
-| [ЛР5](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5) | [Итоги и многоугольник](reports/05-credit.md) | [Анализ](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5-analysis/uml/Lab5) · [Проект](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5-design/uml/Lab5) · [UML](uml/Lab5) |
+| [ЛР0](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0) | Исходный редактор | [Классы и сценарии](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0/uml/Original) |
+| [ЛР1](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab1) | [Словарь классов и проектные ошибки](reports/lab1_ermambetov.docx) | [Классы](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/blob/lab1/uml/Original/classes.svg) |
+| [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | [Модель, итератор и подписчики](reports/02-model.md) | [Astah](uml/Lab2/Draw-Lab2.asta) · [SVG](uml/Lab2/SVG) |
+| [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | [Команды, отмена и повтор](reports/03-history.md) | [Astah](uml/Lab3/Draw-Lab3.asta) · [SVG](uml/Lab3/SVG) |
+| [ЛР4](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab4) | [MVC, состояние, мост и инструменты](reports/04-mvc.md) | [Astah](uml/Lab4/Draw-Lab4.asta) · [SVG](uml/Lab4/SVG) |
+| [ЛР5](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab5) | [Добавление многоугольника](reports/05-credit.md) | [Astah](uml/Lab5/Draw-Lab5.asta) · [SVG](uml/Lab5/SVG) |
 
-[Модель](uml/Final/model.svg) · [Компоненты](uml/Final/components.svg) · [Регистрация инструментов](uml/Final/extension.svg) · [Построение и вывод](uml/Lab5/dispatch.svg) · [Хранение и экспорт](uml/Final/files.svg) · [Обработка ошибок](uml/Lab4/save.svg)
+[Тесты JUnit 5](src/test/java) · [Исходники PlantUML](uml/PlantUML)
 
-`gui.DrawGUI` · [JUnit 5](src/test/java) · `mvn test`
+## Сборка и запуск
+
+```sh
+mvn test
+java -cp target/classes gui.DrawGUI
+```
 
 Исходный проект — [Draw, Alex Lagerstedt](https://github.com/aolagers/draw).

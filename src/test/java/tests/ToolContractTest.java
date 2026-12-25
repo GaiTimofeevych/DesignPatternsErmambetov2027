@@ -12,7 +12,6 @@ import setup.Catalog;
 import shapes.Pt;
 import view.*;
 
-/** Exercise the actual registry through the same protocol as the editor. */
 final class ToolContractTest {
     @TestFactory
     Stream<DynamicTest> registeredTools() {
@@ -56,7 +55,7 @@ final class ToolContractTest {
         var style = new Tool.Style(0x3569AB,true);
         var anchor = new Pt(120,90);
         input.press(anchor,false,style);
-        // Some drafts finish on press, some on release, others collect more points.
+        // Одним инструментам хватает щелчка, другим нужны перетаскивание или несколько точек.
         if (!input.inGesture()) return;
         var opposite = new Pt(30,40);
         input.hover(opposite);
