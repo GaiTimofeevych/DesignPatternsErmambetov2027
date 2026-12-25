@@ -2,7 +2,7 @@ package logic;
 
 import java.util.*;
 
-/** Listeners added or removed during delivery affect the next event. */
+/** Изменения в списке подписчиков действуют со следующего события. */
 final class ChangePublisher implements Publisher {
     private final Set<Subscriber> listeners = new LinkedHashSet<>();
 

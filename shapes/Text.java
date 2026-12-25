@@ -2,7 +2,6 @@ package shapes;
 
 import java.util.List;
 
-/** First point is the bottom left and the other is the top right of the glyph box. */
 public final class Text extends Shape {
     private final int size;
     private final String value;

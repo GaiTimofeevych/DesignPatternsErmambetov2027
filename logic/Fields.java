@@ -2,7 +2,7 @@ package logic;
 
 import shapes.Pt;
 
-/** A single .draw record. The final field may contain semicolons. */
+/** В последнем поле записи может встретиться точка с запятой. */
 public final class Fields {
     private final String[] values;
     private int index = 1;

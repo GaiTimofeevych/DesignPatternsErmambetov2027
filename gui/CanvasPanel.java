@@ -44,7 +44,7 @@ public class CanvasPanel extends JPanel implements logic.Subscriber {
             Shape visible = s;
             if (selected) {
                 try { visible = s.move(shift); }
-                catch (IllegalArgumentException ex) { /* keep original */ }
+                catch (IllegalArgumentException ex) { /* При недопустимом сдвиге показываем фигуру на прежнем месте. */ }
             }
             paintOne(g,visible,selected);
         }

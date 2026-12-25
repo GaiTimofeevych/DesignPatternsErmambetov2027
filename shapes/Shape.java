@@ -2,7 +2,7 @@ package shapes;
 
 import java.util.List;
 
-/** Immutable. Subclasses must preserve their type and attributes in copy. */
+/** Фигуры неизменяемы. При копировании сохраняем тип и свойства конкретной фигуры. */
 public abstract class Shape {
     private final List<Pt> points;
     private final int rgb;

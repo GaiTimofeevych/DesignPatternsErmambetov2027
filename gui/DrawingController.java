@@ -9,14 +9,12 @@ import java.awt.Color;
 import java.awt.Dimension;
 import shapes.Shape;
 
-/** Transitional adapter for the existing menus and history, removed after the split. */
 public class DrawingController {
     private final DrawGUI gui;
     private Tool tool = Tool.LINE;
     private CanvasPanel panel;
     private Drawing drawing;
     private final Set<Integer> selection = new TreeSet<>();
-
 
     public DrawingController(DrawGUI gui) { this.gui = gui; }
 

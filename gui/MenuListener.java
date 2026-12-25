@@ -12,15 +12,7 @@ import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
-
-
-/**
- * Listens to actions from the buttons in a menu and modifies the Drawing
- * through a DrawingController
- * 
- * @author Alex Lagerstedt
- * 
- */
+/** @author Alex Lagerstedt */
 public class MenuListener implements ActionListener {
 
 	DrawingController controller;

@@ -17,21 +17,10 @@ import javax.swing.JSpinner;
 import javax.swing.KeyStroke;
 import javax.swing.SpinnerNumberModel;
 
-/**
- * 
- * Represents a main menu for a DrawGUI
- * 
- * @author Alex Lagerstedt
- * 
- */
+/** @author Alex Lagerstedt */
 public class MainMenu extends JMenuBar {
 
-	/**
-	 * A dialog that asks the user for the size for a new Drawing.
-	 * 
-	 * @author Alex Lagerstedt
-	 * 
-	 */
+	/** @author Alex Lagerstedt */
 	public static class NewDrawingDialog extends JDialog implements
 			ActionListener {
 
@@ -95,11 +84,7 @@ public class MainMenu extends JMenuBar {
 			setVisible(false);
 		}
 
-		/**
-		 * Returns the size for a new Drawing.
-		 * 
-		 * @return the size chosen in the dialog
-		 */
+		/** При отмене диалога возвращает null. */
 		public Dimension getNewSize() {
 			return d;
 		}
@@ -117,8 +102,6 @@ public class MainMenu extends JMenuBar {
 				"img/document-new.png"));
 		JMenuItem open = new JMenuItem("Open", new ImageIcon(
 				"img/document-open.png"));
-		// JMenuItem save = new JMenuItem("Save", new ImageIcon(
-		// "img/document-save.png"));
 		JMenuItem saveas = new JMenuItem("Save as", new ImageIcon(
 				"img/document-save-as.png"));
 		JMenuItem export = new JMenuItem("Export PNG", new ImageIcon(
@@ -153,11 +136,6 @@ public class MainMenu extends JMenuBar {
 				java.awt.event.KeyEvent.VK_Z, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		quit.setAccelerator(KeyStroke.getKeyStroke(
 				java.awt.event.KeyEvent.VK_Q, java.awt.event.InputEvent.CTRL_DOWN_MASK));
-		// saveas.setAccelerator(KeyStroke.getKeyStroke(
-		// java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_DOWN_MASK
-		// | java.awt.Event.SHIFT_MASK));
-		// save.setAccelerator(KeyStroke.getKeyStroke(
-		// java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		export.setAccelerator(KeyStroke.getKeyStroke(
 				java.awt.event.KeyEvent.VK_E, java.awt.event.InputEvent.CTRL_DOWN_MASK));
 		saveas.setAccelerator(KeyStroke.getKeyStroke(
@@ -178,14 +156,12 @@ public class MainMenu extends JMenuBar {
 		clear.addActionListener(listener);
 		newdrawing.addActionListener(listener);
 		open.addActionListener(listener);
-		// save.addActionListener(listener);
 		saveas.addActionListener(listener);
 		export.addActionListener(listener);
 
 		fileMenu.add(newdrawing);
 		fileMenu.add(open);
 		fileMenu.addSeparator();
-		// fileMenu.add(save);
 		fileMenu.add(saveas);
 		fileMenu.add(export);
 		fileMenu.addSeparator();

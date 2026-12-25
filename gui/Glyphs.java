@@ -5,7 +5,7 @@ import java.awt.font.TextLayout;
 import java.awt.geom.AffineTransform;
 import shapes.Text;
 
-/** Fit the actual outline, including descenders, into the document rectangle. */
+/** Учитываем части букв, которые опускаются ниже строки. */
 final class Glyphs {
     static void draw(Graphics2D g, Text t) {
         var a = t.lowerLeft();

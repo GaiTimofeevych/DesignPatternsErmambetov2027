@@ -1,14 +1,21 @@
 # Draw
 
-Векторный редактор · Java 17 · Swing
+Векторный редактор на Java 17 и Swing.
 
-| Работа | Материалы | Диаграммы |
+| Ветка | Работа | Диаграммы |
 | --- | --- | --- |
-| [ЛР0](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0) | Исходный редактор | [Классы и шесть сценариев](uml/Original) |
-| [ЛР1](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab1) | [Словарь классов и проектные ошибки](reports/lab1_ermambetov.docx) | [Исходная модель](uml/Original/classes.svg) |
-| [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | [Модель, Iterator и Observer](reports/02-model.md) | [UML](uml/Lab2) |
-| [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | [Command, отмена и повтор](reports/03-history.md) | [UML](uml/Lab3) |
+| [ЛР0](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0) | Исходный редактор | [Классы и сценарии](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab0/uml/Original) |
+| [ЛР1](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab1) | [Словарь классов и проектные ошибки](reports/lab1_ermambetov.docx) | [Классы](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/blob/lab1/uml/Original/classes.svg) |
+| [ЛР2](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab2) | [Модель, итератор и подписчики](reports/02-model.md) | [Astah](uml/Lab2/Draw-Lab2.asta) · [SVG](uml/Lab2/SVG) |
+| [ЛР3](https://github.com/GaiTimofeevych/DesignPatternsErmambetov2027/tree/lab3) | [Команды, отмена и повтор](reports/03-history.md) | [Astah](uml/Lab3/Draw-Lab3.asta) · [SVG](uml/Lab3/SVG) |
 
-`gui.DrawGUI` · [JUnit 5](src/test/java) · `mvn test`
+[Тесты JUnit 5](src/test/java) · [Исходники PlantUML](uml/PlantUML)
+
+## Сборка и запуск
+
+```sh
+mvn test
+java -cp target/classes gui.DrawGUI
+```
 
 Исходный проект — [Draw, Alex Lagerstedt](https://github.com/aolagers/draw).

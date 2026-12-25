@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.function.Function;
 import shapes.*;
 
-// Creates a new document only. The caller decides when to replace the current one.
+// Читаем в новый рисунок, чтобы при ошибке сохранить текущий.
 final class DrawingReader {
     private final Map<String, Function<String, Shape>> readers = new HashMap<>();
 
