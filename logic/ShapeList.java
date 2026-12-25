@@ -28,7 +28,7 @@ final class ShapeList {
         return List.copyOf(changes);
     }
 
-    // Validate the entire batch before touching any layer.
+    // До изменения первого слоя проверяем всю группу.
     void validate(List<Change> changes) {
         if (changes.isEmpty()) return;
         boolean insert = changes.get(0).before()==null;

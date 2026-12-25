@@ -2,7 +2,6 @@ package shapes;
 
 import java.util.List;
 
-/** Axis-aligned extent of control points. A line may have zero width or height. */
 public record Bounds(Pt topLeft, Pt bottomRight) {
     public Bounds {
         if (topLeft.x() > bottomRight.x() || topLeft.y() > bottomRight.y())

@@ -2,7 +2,7 @@ package actions;
 
 import logic.*;
 
-/** Keeps the old manager working until document history is introduced. */
+/** При отмене и повторе пропускаем собственные события, чтобы не записать их в историю ещё раз. */
 public final class LegacyHistory implements Subscriber {
     private final Drawing drawing;
     private final UndoManager history = new UndoManager();

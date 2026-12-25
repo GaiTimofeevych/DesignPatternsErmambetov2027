@@ -1,6 +1,6 @@
 package shapes;
 
-/** A change can leave either part of a mixed selection's style untouched. */
+/** Значение null оставляет свойство каждой фигуры без изменений. */
 public final class StyleChange {
     private final Integer color;
     private final Boolean fill;

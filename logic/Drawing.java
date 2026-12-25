@@ -4,7 +4,7 @@ import java.util.*;
 import logic.Diff.Change;
 import shapes.*;
 
-/** Single-threaded document. Listeners may read or unsubscribe, never edit. */
+/** Во время рассылки подписчики могут читать рисунок и отписываться. Правки запрещены. */
 public final class Drawing implements Iterable<Shape>, Publisher {
     private final int width, height;
     private final ShapeList layers = new ShapeList();
@@ -15,7 +15,6 @@ public final class Drawing implements Iterable<Shape>, Publisher {
     private final Read read = new Read();
     public Read read() { return read; }
 
-    /** Stable live projection. This is a different object, never a castable Drawing. */
     public final class Read implements Iterable<Shape>, Publisher {
         private Read() {}
         public int width() { return Drawing.this.width(); }
@@ -64,7 +63,7 @@ public final class Drawing implements Iterable<Shape>, Publisher {
         edit(plan(group, s -> s.style(change)));
     }
 
-    // An extension may call back into the document from Shape.copy or from an iterator.
+    // Во время обхода группы или вызова copy возможна повторная попытка изменить рисунок.
     private List<Change> plan(Collection<Integer> group, java.util.function.UnaryOperator<Shape> operation) {
         if (editing) throw new IllegalStateException("Вложенное изменение рисунка");
         editing = true;
@@ -77,7 +76,6 @@ public final class Drawing implements Iterable<Shape>, Publisher {
         layers.load(values);
     }
 
-    /** Temporary bridge for the original undo manager. Only accepts a complete, applicable edit. */
     public void replay(Diff diff, boolean reverse) {
         List<Change> changes = reverse
                 ? diff.changes().stream().map(Change::reverse).toList() : diff.changes();

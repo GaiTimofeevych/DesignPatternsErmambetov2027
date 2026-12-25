@@ -118,9 +118,6 @@ public class ToolBox extends JToolBar implements ActionListener {
 
 	}
 
-	/**
-	 * Changes the active tool when a button is pressed.
-	 */
 	public void actionPerformed(ActionEvent e) {
 		Object source = e.getSource();
 

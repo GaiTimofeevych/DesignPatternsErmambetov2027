@@ -1,6 +1,5 @@
 package shapes;
 
-/** A displacement has no absolute position and may span the entire coordinate range. */
 public record Shift(int horizontal, int vertical) {
     public static final Shift NONE = new Shift(0, 0);
 

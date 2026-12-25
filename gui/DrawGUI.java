@@ -11,24 +11,10 @@ import javax.swing.JMenuBar;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
-
-
-/**
- * Graphical user interface for the Drawing editor "Draw"
- * 
- * @author Alex Lagerstedt
- * 
- */
-
+/** @author Alex Lagerstedt */
 public class DrawGUI extends JFrame {
 
-	/**
-	 * A simple container that contains a Drawing instance and keeps it
-	 * centered.
-	 * 
-	 * @author Alex Lagerstedt
-	 * 
-	 */
+	/** @author Alex Lagerstedt */
 	private class DrawingContainer extends JPanel {
 
 		private static final long serialVersionUID = 0;
@@ -70,8 +56,6 @@ public class DrawGUI extends JFrame {
 	private ToolBox tools;
 	private JScrollPane scrollpane;
 
-	// private StatusBar statusBar;
-
 	private static final long serialVersionUID = 0;
 
 	public static void main(String[] args) {
@@ -80,9 +64,6 @@ public class DrawGUI extends JFrame {
 
 	}
 
-	/**
-	 * Constructs a new graphical user interface for the program and shows it.
-	 */
 	public DrawGUI() {
 
 		this.setTitle("Draw 0.2");
@@ -96,11 +77,8 @@ public class DrawGUI extends JFrame {
 		tools = new ToolBox(controller);
 		controller.newDrawing(new Dimension(500, 380));
 
-		// statusBar = new StatusBar();
-
 		getContentPane().add(tools, BorderLayout.WEST);
 		getContentPane().add(scrollpane, BorderLayout.CENTER);
-		// getContentPane().add(statusBar, BorderLayout.SOUTH);
 
 		MenuListener mainMenuListener = new MenuListener(controller);
 		JMenuBar mainMenu = new MainMenu(mainMenuListener);
@@ -113,10 +91,6 @@ public class DrawGUI extends JFrame {
 
 	void syncFill() { tools.syncFill(); }
 
-	/**
-	 * Updates the GUI to show the Drawing instance that is currently controlled
-	 * by the DrawingController.
-	 */
 	public void updateDrawing() {
 
 		syncFill();
